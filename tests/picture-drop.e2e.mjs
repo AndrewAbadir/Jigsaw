@@ -45,13 +45,20 @@ try{
     pill:document.querySelector(".pill")?.textContent||"",
     imageStyle:document.querySelector("#board .tile .art")?.style.backgroundImage||""
   }));
+  const manifest=await desktop.evaluate(()=>fetch("assets/list.json").then(r=>r.json()));
+  if(!Array.isArray(manifest.images)||manifest.images.length!==100)throw new Error("Manifest must contain 100 images");
+  const firstBatch=manifest.images.slice(0,10);
+  if(new Set(firstBatch.map(x=>x.family)).size!==10)throw new Error("First image batch must use 10 distinct families");
+  if(firstBatch.some(x=>!x.family||!x.file.startsWith("assets/images/")||x.width<768||x.height<768||x.bytes<100000||x.bytes>200000))throw new Error("First batch WebP metadata is outside the required specs");
+  const readyImages=manifest.images.filter(x=>x.status==="ready");
+  if(manifest.images.some(x=>x.status!=="ready"&&x.status!=="pending"))throw new Error("Manifest contains an invalid image status");
   if(branding.title!=="SnapVille: Picture Puzzle"||branding.heading!=="SnapVille"||branding.pill!=="")throw new Error("SnapVille branding or duplicate pill removal is incorrect");
   const normalState=await desktop.evaluate(()=>window.__pictureDropTest.state());
   if(normalState.legacyMode){
     if(!branding.imageStyle.includes("data:image/webp;base64,"))throw new Error("Legacy fallback atlas did not load");
   }else{
     if(!branding.imageStyle.includes("assets/images/"))throw new Error("Separate WebP files are not used for tile art");
-    const fileStats=JSON.parse(require("fs").readFileSync("assets/list.json","utf8"));
+    if(readyImages.length<18)throw new Error("Image library enabled before 18 ready image families were uploaded");
   }
   if(normalState.rows!==4||normalState.cols!==4||normalState.targetPictures!==8||normalState.board.length!==16||normalState.levelScenes.length!==8||new Set(normalState.levelScenes).size!==8||normalState.stacks.length!==4||normalState.stacks.some(n=>n!==4))throw new Error("Normal level configuration or unique image selection is incorrect");
   if(!normalState.legacyMode&&new Set(normalState.levelFamilies).size!==8)throw new Error("Normal level repeats an image family");
