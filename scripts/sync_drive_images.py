@@ -99,6 +99,7 @@ def main() -> int:
     }
 
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+    imported = 0
 
     with tempfile.TemporaryDirectory(prefix="snapville-drive-") as temp_name:
         temp_root = Path(temp_name)
@@ -113,7 +114,7 @@ def main() -> int:
         )
         if not listing:
             print("Google Drive folder is empty.")
-            return 0
+            listing = []
 
         candidates = []
         for entry in listing:
@@ -135,9 +136,6 @@ def main() -> int:
             candidates.append((family, relative, file_id))
 
         candidates.sort(key=lambda row: (row[0], str(row[1]).lower(), row[2]))
-        imported = 0
-        skipped_invalid = 0
-
         for family, relative, file_id in candidates:
 
             source_path = temp_root / relative
@@ -153,7 +151,6 @@ def main() -> int:
             if not result or not source_path.exists():
                 print(f"SKIP download failed: {relative}")
                 ignored["download_failed"] += 1
-                skipped_invalid += 1
                 continue
 
             try:
@@ -192,7 +189,6 @@ def main() -> int:
             except (UnidentifiedImageError, OSError, ValueError) as error:
                 print(f"SKIP invalid/oversize image {relative}: {error}")
                 ignored["invalid_or_over_200kb"] += 1
-                skipped_invalid += 1
 
     manifest["library"] = "SnapVille"
     manifest["version"] = 2
