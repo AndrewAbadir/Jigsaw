@@ -145,7 +145,6 @@ def main() -> int:
                 output=str(source_path),
                 quiet=False,
                 use_cookies=False,
-                fuzzy=True,
                 retries=3,
             )
             if not result or not source_path.exists():
