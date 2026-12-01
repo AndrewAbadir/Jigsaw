@@ -51,7 +51,6 @@ try{
     if(!branding.imageStyle.includes("data:image/webp;base64,"))throw new Error("Legacy fallback atlas did not load");
   }else{
     if(!branding.imageStyle.includes("assets/images/"))throw new Error("Separate WebP files are not used for tile art");
-    if(!document.querySelector('.pill')){}
     const fileStats=JSON.parse(require("fs").readFileSync("assets/list.json","utf8"));
   }
   if(normalState.rows!==4||normalState.cols!==4||normalState.targetPictures!==8||normalState.board.length!==16||normalState.levelScenes.length!==8||new Set(normalState.levelScenes).size!==8||normalState.stacks.length!==4||normalState.stacks.some(n=>n!==4))throw new Error("Normal level configuration or unique image selection is incorrect");
