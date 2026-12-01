@@ -150,17 +150,17 @@ try{
     gallery:document.querySelectorAll("#gallery .gallery-item").length
   }));
   if(!result.shown||!/^[0-9]{2}:[0-9]{2}$/.test(result.time)||result.moves!=="12"||result.combo!=="4×"||result.reward!=="100 🪙"||result.gallery!==18)throw new Error("Hard level results screen is incomplete");
-  // Verify the new topic/mixed cadence with a synthetic library:
-  // 16 small families (one photo each) plus two eligible topic families (8 photos each).
+  // Verify numbered folders are separate topics but one family in mixed levels.
+  // 17 small families plus dogs1/dogs2 produce 18 mixed families.
   const syntheticSpec=[
-    ...Array.from({length:16},(_,i)=>({family:"SmallFamily"+String(i+1).padStart(2,"0"),count:1})),
-    {family:"Dogs",count:8},{family:"Cats",count:8}
+    {family:"Dogs1",count:8},{family:"Dogs2",count:8},
+    ...Array.from({length:17},(_,i)=>({family:"SmallFamily"+String(i+1).padStart(2,"0"),count:1}))
   ];
   const syntheticCount=await desktop.evaluate(spec=>window.__pictureDropTest.configureTestLibrary(spec),syntheticSpec);
-  if(syntheticCount!==32)throw new Error("Synthetic image library setup failed");
+  if(syntheticCount!==33)throw new Error("Synthetic image library setup failed");
   const selectionChecks=await desktop.evaluate(()=>{
     const originalRandom=Math.random;
-    Math.random=()=>0;
+    Math.random=()=>0.999;
     try{
       window.__pictureDropTest.setLevel(1);
       const one=window.__pictureDropTest.state();
@@ -179,13 +179,14 @@ try{
     }finally{Math.random=originalRandom;}
   });
   const {one,two,three,four,five,six}=selectionChecks;
-  if(one.levelMode!=="themed"||one.levelFamilies.length!==8||new Set(one.levelFamilies).size!==1||!["Dogs","Cats"].includes(one.levelTopic))throw new Error("Level 1 must use 8 pictures from one eligible topic family");
-  if(selectionChecks.titleOne!=="Level 1 · "+one.levelTopic)throw new Error("The topic name is not shown in the level title");
-  if(two.levelMode!=="themed"||two.levelTopic===one.levelTopic||new Set(two.levelFamilies).size!==1)throw new Error("Consecutive themed levels must use different eligible families");
-  if(three.levelMode!=="mixed"||three.levelFamilies.length!==8||new Set(three.levelFamilies).size!==8||!three.levelFamilies.some(f=>f.startsWith("SmallFamily")))throw new Error("Every third normal level must be mixed and may use small families");
-  if(four.levelMode!=="themed"||four.levelTopic===two.levelTopic)throw new Error("Themed family must not repeat after a mixed level");
-  if(five.levelMode!=="hard"||five.targetPictures!==18||five.levelFamilies.length!==18||new Set(five.levelFamilies).size!==18)throw new Error("Hard level 5 must remain mixed across 18 different families");
-  if(six.levelMode!=="themed"||six.levelTopic===four.levelTopic)throw new Error("Hard levels must not cause the previous themed family to repeat");
+  if(one.levelMode!=="themed"||one.levelFamilies.length!==8||new Set(one.levelFamilies).size!==1||!["Dogs1","Dogs2"].includes(one.levelTopic))throw new Error("Themed level must use 8 images from one exact numbered folder");
+  if(selectionChecks.titleOne!=="Level 1 · "+one.levelTopic.replace(/([a-z])([0-9]+)$/i,"$1 $2"))throw new Error("The numbered topic name is not shown in the level title");
+  if(two.levelMode!=="themed"||two.levelTopic===one.levelTopic||new Set(two.levelFamilies).size!==1)throw new Error("dogs1 and dogs2 must be eligible as separate consecutive topics");
+  if(three.levelMode!=="mixed"||three.levelFamilies.length!==8||new Set(three.levelFamilies.map(f=>f.replace(/\\d+$/,"").toLowerCase())).size!==8||!(three.levelFamilies.includes("Dogs1")||three.levelFamilies.includes("Dogs2")))throw new Error("Mixed level must select 8 base families and include the dogs family once");
+  if(three.levelFamilies.includes("Dogs1")&&three.levelFamilies.includes("Dogs2"))throw new Error("Mixed level must never select dogs1 and dogs2 together");
+  if(four.levelMode!=="themed"||four.levelTopic===two.levelTopic)throw new Error("Themed folder must not repeat the last themed folder after a mixed level");
+  if(five.levelMode!=="hard"||five.targetPictures!==18||five.levelFamilies.length!==18||new Set(five.levelFamilies.map(f=>f.replace(/\\d+$/,"").toLowerCase())).size!==18||(five.levelFamilies.includes("Dogs1")&&five.levelFamilies.includes("Dogs2")))throw new Error("Hard level must contain 18 distinct base families and only one dogs variant");
+  if(six.levelMode!=="themed"||six.levelTopic===four.levelTopic)throw new Error("Hard levels must not break the previous themed-folder memory");
   if(failures.length)throw new Error(failures.join("\\n"));
   console.log(JSON.stringify({status:"PASS",desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",normalConfig:{pictures:normalState.targetPictures,stackSizes:normalState.stacks,uniqueImages:new Set(normalState.levelScenes).size,uniqueFamilies:new Set(normalState.levelFamilies).size},hardConfig:{pictures:hardState.targetPictures,stackSizes:hardState.stacks,uniqueImages:new Set(hardState.levelScenes).size,uniqueFamilies:new Set(hardState.levelFamilies).size},legacyFallback:normalState.legacyMode,branding,hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
 }finally{
