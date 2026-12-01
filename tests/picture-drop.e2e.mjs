@@ -45,6 +45,18 @@ try{
      moved[0]!==String(moving.targetId)||moved[1]!==String(moving.targetId)){
     throw new Error("Welded group drag did not exchange the destination cells");
   }
+  const emptyMove=await desktop.evaluate(()=>window.__pictureDropTest.seedEmptyMoveCase());
+  const e0=await desktop.locator('[data-index="0"]').boundingBox();
+  const e4=await desktop.locator('[data-index="4"]').boundingBox();
+  await desktop.mouse.move(e0.x+e0.width/2,e0.y+e0.height/2);
+  await desktop.mouse.down();
+  await desktop.mouse.move(e4.x+e4.width/2,e4.y+e4.height/2,{steps:5});
+  await desktop.mouse.up();
+  const emptyResult=await desktop.evaluate(()=>({
+    sourceEmpty:document.querySelector('[data-index="0"]').classList.contains("empty")&&document.querySelector('[data-index="1"]').classList.contains("empty"),
+    targetIds:[4,5].map(i=>document.querySelector('[data-index="'+i+'"]').dataset.picture)
+  }));
+  if(!emptyResult.sourceEmpty||emptyResult.targetIds.some(id=>id!==String(emptyMove.movingId)))throw new Error("Welded group cannot move into empty cells");
   const comboWords=await desktop.evaluate(()=>[2,3,4].map(n=>window.__pictureDropTest.comboMessageForTest(n)));
   if(comboWords.join("|")!=="EXCELLENT!|AMAZING!|UNBELIEVABLE!")throw new Error("Combo encouragement messages are incorrect");
   const gravity=await desktop.evaluate(()=>window.__pictureDropTest.gravityCase());
