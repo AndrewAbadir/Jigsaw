@@ -18,8 +18,6 @@ import io
 import json
 import os
 import re
-import shutil
-import sys
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -31,10 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "assets" / "list.json"
 IMAGES_DIR = ROOT / "assets" / "images"
 SUPPORTED = {".jpg", ".jpeg", ".png", ".webp"}
-MIN_BYTES = 100 * 1024
 MAX_BYTES = 200 * 1024
 OUTPUT_SIZE = (1024, 1024)
-MAX_PER_FAMILY = 3
 
 
 def slug(value: str) -> str:
@@ -57,8 +53,7 @@ def load_manifest() -> dict[str, Any]:
         "version": 2,
         "count": 0,
         "minResolution": 1024,
-        "targetFileSizeKB": {"min": 100, "max": 200},
-        "maxImagesPerFamily": MAX_PER_FAMILY,
+        "targetFileSizeKB": {"max": 200},
         "familyRule": "A level may contain only one image from each family.",
         "images": [],
     }
@@ -74,24 +69,16 @@ def encode_webp(image: Image.Image) -> tuple[bytes, int]:
     image = image.crop((left, top, left + side, top + side))
     image = image.resize(OUTPUT_SIZE, Image.Resampling.LANCZOS)
 
-    # Search from highest to lowest quality to preserve as much detail as possible.
-    for quality in range(100, 34, -1):
+    # Start at quality 90 and reduce in five-point steps until under 200 KB.
+    for quality in range(90, 9, -5):
         buffer = io.BytesIO()
-        image.save(buffer, format="WEBP", quality=quality, method=6)
+        image.save(buffer, format="WEBP", quality=quality, method=4)
         data = buffer.getvalue()
-        if MIN_BYTES <= len(data) <= MAX_BYTES:
+        if len(data) <= MAX_BYTES:
             return data, quality
 
-    # Lossless may be larger than a high-quality lossy WebP for some artwork.
-    buffer = io.BytesIO()
-    image.save(buffer, format="WEBP", lossless=True, method=6)
-    data = buffer.getvalue()
-    if MIN_BYTES <= len(data) <= MAX_BYTES:
-        return data, 101
-
     raise ValueError(
-        "Could not encode this image within 100–200 KB at 1024×1024 "
-        "(try a less noisy/high-resolution source image)."
+        "Could not encode this image below 200 KB at 1024×1024, even at quality 10."
     )
 
 
@@ -103,10 +90,13 @@ def main() -> int:
     manifest = load_manifest()
     images: list[dict[str, Any]] = manifest["images"]
     seen_drive_ids = {str(item.get("sourceId")) for item in images if item.get("sourceId")}
-    family_counts: dict[str, int] = {}
-    for item in images:
-        family = slug(str(item["family"]))
-        family_counts[family] = family_counts.get(family, 0) + 1
+    ignored: dict[str, int] = {
+        "already_imported": 0,
+        "unsupported_extension": 0,
+        "missing_drive_metadata": 0,
+        "download_failed": 0,
+        "invalid_or_over_200kb": 0,
+    }
 
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -130,26 +120,25 @@ def main() -> int:
             file_id = str(getattr(entry, "id", "") or "")
             relative = Path(str(getattr(entry, "path", "") or ""))
             if not file_id or not relative.parts:
+                ignored["missing_drive_metadata"] += 1
                 continue
             if relative.suffix.lower() not in SUPPORTED:
+                ignored["unsupported_extension"] += 1
+                print(f"SKIP unsupported file type: {relative}")
                 continue
             # Expected path is family/original-filename.ext. Nested folders are
             # supported; the first path component is always the family name.
             family = slug(relative.parts[0])
             if file_id in seen_drive_ids:
+                ignored["already_imported"] += 1
                 continue
             candidates.append((family, relative, file_id))
 
         candidates.sort(key=lambda row: (row[0], str(row[1]).lower(), row[2]))
         imported = 0
-        skipped_family_limit = 0
         skipped_invalid = 0
 
         for family, relative, file_id in candidates:
-            if family_counts.get(family, 0) >= MAX_PER_FAMILY:
-                skipped_family_limit += 1
-                print(f"SKIP family limit ({MAX_PER_FAMILY}): {relative}")
-                continue
 
             source_path = temp_root / relative
             source_path.parent.mkdir(parents=True, exist_ok=True)
@@ -163,6 +152,7 @@ def main() -> int:
             )
             if not result or not source_path.exists():
                 print(f"SKIP download failed: {relative}")
+                ignored["download_failed"] += 1
                 skipped_invalid += 1
                 continue
 
@@ -197,19 +187,19 @@ def main() -> int:
                     "webpQuality": quality,
                 })
                 seen_drive_ids.add(file_id)
-                family_counts[family] = family_counts.get(family, 0) + 1
                 imported += 1
                 print(f"IMPORTED {image_id}: family={family}, size={len(webp_data)} bytes, quality={quality}")
             except (UnidentifiedImageError, OSError, ValueError) as error:
-                print(f"SKIP invalid/unsupported image {relative}: {error}")
+                print(f"SKIP invalid/oversize image {relative}: {error}")
+                ignored["invalid_or_over_200kb"] += 1
                 skipped_invalid += 1
 
     manifest["library"] = "SnapVille"
     manifest["version"] = 2
     manifest["count"] = len(images)
     manifest["minResolution"] = 1024
-    manifest["targetFileSizeKB"] = {"min": 100, "max": 200}
-    manifest["maxImagesPerFamily"] = MAX_PER_FAMILY
+    manifest["targetFileSizeKB"] = {"max": 200}
+    manifest.pop("maxImagesPerFamily", None)
     manifest["familyRule"] = "A level may contain only one image from each family."
     manifest["images"] = images
 
@@ -230,13 +220,17 @@ def main() -> int:
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(
-        f"Done: imported={imported}, total={len(images)}, "
-        f"families={len(ready_families)}, skipped_invalid={skipped_invalid}, "
-        f"skipped_family_limit={skipped_family_limit}."
-    )
-    if imported == 0 and skipped_invalid == 0 and skipped_family_limit == 0:
-        print("No new Drive images found; manifest unchanged except metadata.")
+    ignored_total = sum(ignored.values())
+    print("\\n========== SNAPVILLE DRIVE IMPORT SUMMARY ==========")
+    print(f"Added: {imported}")
+    print(f"Ignored: {ignored_total}")
+    for reason, count in ignored.items():
+        print(f"  - {reason}: {count}")
+    print(f"Total images in library: {len(images)}")
+    print(f"Distinct families: {len(ready_families)}")
+    print("====================================================")
+    if imported == 0:
+        print("No new images were added during this run.")
     return 0
 
 
