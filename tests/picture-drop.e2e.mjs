@@ -143,7 +143,9 @@ try{
   const reweld=await desktop.evaluate(()=>window.__pictureDropTest.state());
   if(!reweld.weldGroups.some(group=>group.join(",")==="0,1,5"))throw new Error("A released piece must rejoin the remaining welded subgroup after being returned to its correct position");
   const rigidConflict=await desktop.evaluate(()=>window.__pictureDropTest.seedRigidConflictCase());
-  if(rigidConflict.moved||rigidConflict.group.join(",")!=="0,1")throw new Error("A swap must never pull only one tile out of an existing welded group");
+  if(!rigidConflict.moved||rigidConflict.group.length!==0)throw new Error("Dropping onto one tile of a welded pair must automatically detach that tile and complete the swap");
+  const autoBreak=await desktop.evaluate(()=>window.__pictureDropTest.autoBreakWeldCase());
+  if(!autoBreak.moved||autoBreak.remaining.length!==1||autoBreak.remaining[0].join(",")!=="0,1"||autoBreak.board[5]?.id!==autoBreak.sourceId||autoBreak.board[9]?.id!==autoBreak.oldTileId)throw new Error("Dropping onto one tile of a three-piece welded group must split only the placed-on tile and preserve the remaining pair");
   const shuffleSeed=await desktop.evaluate(()=>window.__pictureDropTest.seedShuffleWeldCase());
   await desktop.locator("#shuffleBtn").click();
   const afterShuffle=await desktop.evaluate(()=>window.__pictureDropTest.state());
