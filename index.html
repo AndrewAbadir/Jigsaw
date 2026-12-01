@@ -491,6 +491,13 @@ function installE2EHooks(){
    board[0]=a;board[8]=b;settleAndRefill();render();
    return {a:a.id,b:b.id,group:getComponent(8).slice().sort((x,y)=>x-y),cells:[board[8]?.id,board[12]?.id]};
   },
+  refillWeldCase:()=>{
+   rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
+   const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY,incoming=makeSet(pool[0]);
+   for(let i=2;i<16;i++)board[i]=makeSet(pool[(i-1)%pool.length])[i%4];
+   stacks[0].push(incoming[0]);stacks[1].push(incoming[1]);settleAndRefill();render();
+   return {id:incoming[0].id,group:getComponent(0).slice().sort((a,b)=>a-b),cells:[board[0]?.id,board[1]?.id]};
+  },
   seedShuffleWeldCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
    const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY,pair=makeSet(pool[0]),singleA=makeSet(pool[1]),singleB=makeSet(pool[2]);
