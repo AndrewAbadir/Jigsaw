@@ -144,6 +144,7 @@ try{
   if(!reweld.weldGroups.some(group=>group.join(",")==="0,1,5"))throw new Error("A released piece must rejoin the remaining welded subgroup after being returned to its correct position");
   const rigidConflict=await desktop.evaluate(()=>window.__pictureDropTest.seedRigidConflictCase());
   if(!rigidConflict.moved||!rigidConflict.placed||!rigidConflict.displaced||rigidConflict.remaining.length!==1)throw new Error("Dropping onto one tile of a welded pair must automatically detach that tile and complete the swap");
+  if((await desktop.locator("#toast").textContent())!=="AUTO UNWELD + SWAP")throw new Error("Automatic partial unweld should be clearly indicated after the swap");
   const autoBreak=await desktop.evaluate(()=>window.__pictureDropTest.autoBreakWeldCase());
   if(!autoBreak.moved||autoBreak.remaining.length!==1||autoBreak.remaining[0].join(",")!=="0,1"||autoBreak.board[5]?.id!==autoBreak.sourceId||autoBreak.board[9]?.id!==autoBreak.oldTileId)throw new Error("Dropping onto one tile of a three-piece welded group must split only the placed-on tile and preserve the remaining pair");
   const groupOntoSingles=await desktop.evaluate(()=>window.__pictureDropTest.moveGroupOntoSinglesCase());
