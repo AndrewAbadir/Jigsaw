@@ -23,6 +23,7 @@ try{
   if(await desktop.locator("#board .tile").count()!==16)throw new Error("Normal board must contain 16 cells");
   if(await desktop.locator("#decks .deck").count()!==4)throw new Error("Normal mode must have 4 column stacks");
   if(await desktop.locator(".preview-row, .incoming, .qtag").count()!==0)throw new Error("Old preview row or corner labels remain");
+  const moving=await desktop.evaluate(()=>window.__pictureDropTest.seedWeldCase());
   const weldedEdges=await desktop.evaluate(()=>{
     const a=document.querySelector('[data-index="0"]'),b=document.querySelector('[data-index="1"]');
     return {
@@ -33,7 +34,6 @@ try{
     };
   });
   if(!weldedEdges.right||!weldedEdges.left||weldedEdges.rightBorder!=="rgba(0, 0, 0, 0)"||weldedEdges.leftBorder!=="rgba(0, 0, 0, 0)")throw new Error("Welded internal borders are not transparent: "+JSON.stringify(weldedEdges));
-  const moving=await desktop.evaluate(()=>window.__pictureDropTest.seedWeldCase());
   const p0=await desktop.locator('[data-index="0"]').boundingBox();
   const p4=await desktop.locator('[data-index="4"]').boundingBox();
   await desktop.mouse.move(p0.x+p0.width/2,p0.y+p0.height/2);
