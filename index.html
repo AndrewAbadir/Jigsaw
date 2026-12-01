@@ -221,6 +221,7 @@ function settleAndRefill(){
   for(let r=0;r<rows;r++)board[r*cols+c]=r<holes?(stacks[c].length?stacks[c].pop():null):compact[r-holes];
  }
 }
+function comboMessage(){return combo>=4?"UNBELIEVABLE!":combo===3?"AMAZING!":combo===2?"EXCELLENT!":"PICTURE COMPLETE!";}
 function toast(s,comboStyle){
  const t=$("toast");t.textContent=s;t.classList.toggle("combo-toast",!!comboStyle);t.classList.add("show");
  clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show","combo-toast"),1250);
@@ -232,7 +233,7 @@ function resolveMatches(matches){
  score+=matches.length*100+(combo>1?combo*50:0);
  matches.forEach(g=>{const p=board[g[0]];if(p)gallery.push(p.scene);});
  cells.forEach(i=>board[i]=null);selectedAnchor=-1;selectedCells=[];hintCells=[];
- toast(combo>=4?"UNBELIEVABLE!":combo===3?"AMAZING!":combo===2?"EXCELLENT!":"PICTURE COMPLETE!",combo>=2);
+ toast(comboMessage(),combo>=2);
  render();
  setTimeout(()=>{
   settleAndRefill();render();locked=false;
@@ -274,6 +275,7 @@ $("hintBtn").onclick=()=>{
 function installE2EHooks(){
  if(!new URLSearchParams(location.search).has("e2e"))return;
  window.__pictureDropTest={
+  comboMessageForTest:n=>{combo=n;return comboMessage();},
   state:()=>({rows,cols,board:board.map(p=>p?{id:p.id,q:p.q}:null),stacks:stacks.map(x=>x.length),level,levelClears,moves,combo,bestCombo}),
   setLevel:n=>{level=n;setupLevel();},
   seedWeldCase:()=>{
@@ -291,7 +293,7 @@ function installE2EHooks(){
   },
   forceFinish:()=>{
    board=Array(rows*cols).fill(null);stacks=Array.from({length:cols},()=>[]);
-   levelClears=targetPictures;gallery=Array.from({length:20},(_,i)=>(i%5)+1);
+   levelClears=targetPictures;moves=12;bestCombo=4;gallery=Array.from({length:20},(_,i)=>(i%5)+1);
    finishLevel();
   }
  };
