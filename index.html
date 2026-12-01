@@ -58,7 +58,7 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
  <section class="level-card"><div><h2 id="levelTitle">Level 1 · First Look</h2><p id="levelSub">Complete 8 pictures, then clear the board</p></div><div><div class="progress"><i id="progress"></i></div><p style="text-align:right;margin:5px 0 0;font-size:10px;color:#607181" id="progressText">0 / 8</p></div></section>
  <section class="decks-wrap"><div class="decks-title"><b>Incoming cards</b><span>Each column refills from its own stack</span></div><div class="decks" id="decks"></div></section>
  <section class="board-wrap"><div class="board" id="board" aria-label="4 by 4 game board"></div></section>
- <div class="controls"><button id="hintBtn">✦ HINT</button><button id="shuffleBtn">⟳ SHUFFLE</button><button class="primary" id="restartBtn">↻ RESTART</button></div>
+ <div class="controls"><button id="hintBtn">✦ HINT</button><button id="shuffleBtn">⟳ SHUFFLE</button><button id="unweldBtn" disabled>↗ UNWELD</button><button class="primary" id="restartBtn">↻ RESTART</button></div>
  <p class="tip"><b>GOAL:</b> Correct neighboring corners weld together and move as one piece.<br>Complete all pictures for this level, then clear the board. Empty spaces refill from the stack above the same column.<br><b>Drag & drop</b> a tile or welded group, or tap two positions to swap.</p>
 </main>
 <div class="toast" id="toast"></div>
@@ -85,7 +85,8 @@ let LEGACY_LIBRARY = Array.from({length:19},(_,i)=>({
 let legacyMode = true;
 let targetPictures = LEVEL_CONFIG.normal.pictures;
 let levelScenes = [];
-let rows=4,cols=4,board=[],stacks=[],selectedAnchor=-1,selectedCells=[],score=0,totalClears=0,coins=0,moves=0,combo=0,bestCombo=0,level=1,levelClears=0,locked=false,dragFrom=-1,dragPointer=null,suppressClick=false,gallery=[],pictureUid=0,pieceUid=0,levelStartedAt=Date.now(),currentReward=50,levelMode="mixed",levelTopic="",lastThemedFamily="";
+let rows=4,cols=4,board=[],stacks=[],selectedAnchor=-1,selectedCells=[],score=0,totalClears=0,coins=0,moves=0,combo=0,bestCombo=0,level=1,levelClears=0,locked=false,dragFrom=-1,dragPointer=null,dragState=null,suppressClick=false,gallery=[],pictureUid=0,pieceUid=0,levelStartedAt=Date.now(),currentReward=50,levelMode="mixed",levelTopic="",lastThemedFamily="";
+const releasedWelds=new Set();
 const artCache={};
 let hintCells=[];
 function makeEmergencyImageLibrary(count){
@@ -188,8 +189,9 @@ function formatFamilyTitle(family){
  return String(family||"").replace(/([a-z])([0-9]+)$/i,"$1 $2").replace(/[_-]+/g," ").trim().split(/\s+/).filter(Boolean).map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(" ");
 }
 function formatTime(ms){const t=Math.floor(ms/1000),m=Math.floor(t/60),s=t%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
+function weldKey(a,b){return [a.uid,b.uid].sort((x,y)=>x-y).join(":");}
 function canWeld(a,b,dir){
- if(!a||!b||a.id!==b.id)return false;
+ if(!a||!b||a.id!==b.id||releasedWelds.has(weldKey(a,b)))return false;
  if(dir==="right")return (a.q===0&&b.q===1)||(a.q===2&&b.q===3);
  if(dir==="left")return (a.q===1&&b.q===0)||(a.q===3&&b.q===2);
  if(dir==="down")return (a.q===0&&b.q===2)||(a.q===1&&b.q===3);
@@ -216,6 +218,24 @@ function getAllComponents(){
   const group=getComponent(i);group.forEach(cell=>seen.add(cell));groups.push(group);
  }
  return groups;
+}
+function pruneReleasedWelds(){
+ const adjacent=new Set();
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  const i=r*cols+c;if(!board[i])continue;
+  if(c<cols-1&&board[i+1])adjacent.add(weldKey(board[i],board[i+1]));
+  if(r<rows-1&&board[i+cols])adjacent.add(weldKey(board[i],board[i+cols]));
+ }
+ for(const key of releasedWelds)if(!adjacent.has(key))releasedWelds.delete(key);
+}
+function unweldSelectedGroup(){
+ if(locked||selectedAnchor<0||!board[selectedAnchor])return false;
+ const group=getComponent(selectedAnchor),members=new Set(group),seams=[];
+ if(group.length<2){toast("SELECT A WELDED GROUP FIRST");return false;}
+ group.forEach(cell=>cellNeighbors(cell).forEach(n=>{
+  if(members.has(n)&&cell<n)seams.push(weldKey(board[cell],board[n]));
+ }));
+ seams.forEach(key=>releasedWelds.add(key));selectedAnchor=-1;selectedCells=[];render();toast("GROUP UNWELDED");return true;
 }
 function getWeldFlags(){
  const flags=Array.from({length:board.length},()=>({left:false,right:false,top:false,bottom:false}));
@@ -257,14 +277,14 @@ function renderBoard(){
   if(f.left)cl.push("weld-left");if(f.right)cl.push("weld-right");if(f.top)cl.push("weld-top");if(f.bottom)cl.push("weld-bottom");
   if(selectedCells.includes(i))cl.push("group-selected","selected");if(i===selectedAnchor)cl.push("anchor-selected");if(hintCells.includes(i))cl.push("target");
   b.className=cl.join(" ");b.dataset.index=i;b.setAttribute("aria-label",p?"Picture tile":"Empty space");
-  if(p){b.dataset.picture=p.id;b.dataset.corner=p.q;const art=document.createElement("span");art.className="art";art.style.backgroundImage=p.art;art.style.backgroundSize=legacyMode?"1000% 800%":"200% 200%";art.style.backgroundPosition=tileBackgroundPosition(p.image,p.q);b.appendChild(art);const shine=document.createElement("span");shine.className="shine";b.appendChild(shine);}
+  if(p){b.dataset.picture=p.id;b.dataset.corner=p.q;b.dataset.uid=p.uid;const art=document.createElement("span");art.className="art";art.style.backgroundImage=p.art;art.style.backgroundSize=legacyMode?"1000% 800%":"200% 200%";art.style.backgroundPosition=tileBackgroundPosition(p.image,p.q);b.appendChild(art);const shine=document.createElement("span");shine.className="shine";b.appendChild(shine);}
   b.addEventListener("pointerdown",e=>pointerDown(e,i));b.addEventListener("click",()=>tap(i));el.appendChild(b);
  });
  // Draw one quiet outer frame around each welded component; internal seams stay hidden.
  const cellWidth=el.clientWidth/cols,cellHeight=el.clientHeight/rows;
  getAllComponents().filter(group=>group.length>1).forEach(group=>{
   const rs=group.map(i=>Math.floor(i/cols)),cs=group.map(i=>i%cols);
-  const frame=document.createElement("span");frame.className="weld-frame"+(group.some(i=>selectedCells.includes(i))?" active":"");
+  const frame=document.createElement("span");frame.className="weld-frame"+(group.some(i=>selectedCells.includes(i))?" active":"");frame.dataset.uids=group.map(i=>board[i].uid).sort((a,b)=>a-b).join(",");
   frame.style.left=(Math.min(...cs)*cellWidth)+"px";frame.style.top=(Math.min(...rs)*cellHeight)+"px";
   frame.style.width=((Math.max(...cs)-Math.min(...cs)+1)*cellWidth)+"px";
   frame.style.height=((Math.max(...rs)-Math.min(...rs)+1)*cellHeight)+"px";el.appendChild(frame);
@@ -272,8 +292,21 @@ function renderBoard(){
  renderDecks();updateStats();
 }
 function render(){renderBoard();}
+function captureTileRects(){
+ const rects=new Map();document.querySelectorAll("#board .tile[data-uid]").forEach(el=>{const r=el.getBoundingClientRect();rects.set(el.dataset.uid,{left:r.left,top:r.top});});return rects;
+}
+function animateBoardFrom(oldRects){
+ if(!oldRects||!oldRects.size)return;const moved=[];
+ document.querySelectorAll("#board .tile[data-uid]").forEach(el=>{const old=oldRects.get(el.dataset.uid);if(!old)return;const r=el.getBoundingClientRect(),dx=old.left-r.left,dy=old.top-r.top;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;el.style.transition="none";el.style.transform="translate3d("+dx+"px,"+dy+"px,0)";el.style.willChange="transform";moved.push(el);});
+ if(!moved.length)return;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>moved.forEach(el=>{el.style.transition="transform 190ms cubic-bezier(.2,.85,.25,1)";el.style.transform="translate3d(0,0,0)";const clean=()=>{el.style.transition="";el.style.transform="";el.style.willChange="";el.removeEventListener("transitionend",clean);};el.addEventListener("transitionend",clean);setTimeout(clean,260);}));
+}
+function animateDragBack(state){
+ if(!state)return;[...state.elements,state.frame].filter(Boolean).forEach(el=>{el.style.transition="transform 170ms cubic-bezier(.2,.85,.25,1),filter 170ms ease";el.style.transform="translate3d(0,0,0)";el.style.filter="";el.classList.remove("dragging");const clean=()=>{el.style.transition="";el.style.transform="";el.style.filter="";el.style.willChange="";el.style.zIndex="";el.removeEventListener("transitionend",clean);};el.addEventListener("transitionend",clean);setTimeout(clean,240);});
+}
 function setupLevel(){
  const cfg=isHardLevel(level)?LEVEL_CONFIG.hard:LEVEL_CONFIG.normal;
+ releasedWelds.clear();dragState=null;dragFrom=-1;dragPointer=null;
  rows=cols=cfg.boardSize;
  targetPictures=cfg.pictures;
  board=Array(rows*cols).fill(null);
@@ -302,6 +335,7 @@ function setupLevel(){
 }
 function translateGroup(anchor,target){
  if(locked||!board[anchor]||target<0||target>=board.length)return false;
+ const oldRects=captureTileRects();
  const group=getComponent(anchor);if(!group.length)return false;
  const dr=Math.floor(target/cols)-Math.floor(anchor/cols),dc=target%cols-anchor%cols;
  if(!dr&&!dc)return false;
@@ -329,19 +363,33 @@ function translateGroup(anchor,target){
  const old=board.slice();
  group.forEach((src,k)=>{board[dest[k]]=old[src];});
  srcOnly.forEach((src,k)=>{board[src]=old[dstOnly[k]];});
+ pruneReleasedWelds();
  moves++;combo=0;selectedAnchor=-1;selectedCells=[];hintCells=[];
  const matches=findMatches();
- if(matches.length)resolveMatches(matches);else{render();toast("GROUP SWAPPED");}
+ if(matches.length)resolveMatches(matches);else{render();animateBoardFrom(oldRects);toast("SWAPPED");}
  return true;
 }
-function pointerDown(e,i){if(locked||!board[i]||e.button!==0)return;e.preventDefault();dragFrom=i;dragPointer=e.pointerId;}
-document.addEventListener("pointerup",e=>{
- if(dragFrom<0||e.pointerId!==dragPointer)return;
- const from=dragFrom;dragFrom=-1;dragPointer=null;
- const hit=document.elementFromPoint(e.clientX,e.clientY),tile=hit&&hit.closest?hit.closest(".tile"):null,to=tile?Number(tile.dataset.index):-1;
- if(to>=0&&to!==from){suppressClick=true;translateGroup(from,to);setTimeout(()=>{suppressClick=false;},350);}
+function pointerDown(e,i){
+ if(locked||!board[i]||(e.button!==0&&e.pointerType!=="touch"))return;e.preventDefault();
+ const group=getComponent(i),boardRect=$("board").getBoundingClientRect(),tileRect=document.querySelector('[data-index="'+i+'"]').getBoundingClientRect();
+ const uids=group.map(cell=>board[cell].uid).sort((a,b)=>a-b).join(","),frame=[...document.querySelectorAll("#board .weld-frame")].find(el=>el.dataset.uids===uids)||null;
+ const elements=group.map(cell=>document.querySelector('[data-index="'+cell+'"]'));
+ dragFrom=i;dragPointer=e.pointerId;dragState={anchor:i,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,grabX:e.clientX-tileRect.left,grabY:e.clientY-tileRect.top,boardRect,cellW:boardRect.width/cols,cellH:boardRect.height/rows,elements,frame,moved:false};
+}
+document.addEventListener("pointermove",e=>{
+ const state=dragState;if(!state||e.pointerId!==state.pointerId)return;const dx=e.clientX-state.startX,dy=e.clientY-state.startY;
+ if(!state.moved&&Math.hypot(dx,dy)<4)return;state.moved=true;
+ state.elements.forEach(el=>{el.classList.add("dragging");el.style.transition="none";el.style.transform="translate3d("+dx+"px,"+dy+"px,0)";el.style.willChange="transform";el.style.zIndex="8";});
+ if(state.frame){state.frame.style.transition="none";state.frame.style.transform="translate3d("+dx+"px,"+dy+"px,0)";state.frame.style.willChange="transform";}
 });
-document.addEventListener("pointercancel",e=>{if(e.pointerId===dragPointer){dragFrom=-1;dragPointer=null;}});
+document.addEventListener("pointerup",e=>{
+ const state=dragState;if(!state||e.pointerId!==state.pointerId)return;dragFrom=-1;dragPointer=null;dragState=null;
+ if(!state.moved)return;suppressClick=true;setTimeout(()=>{suppressClick=false;},250);
+ const left=e.clientX-state.grabX-state.boardRect.left,top=e.clientY-state.grabY-state.boardRect.top,col=Math.round(left/state.cellW),row=Math.round(top/state.cellH);
+ const target=row>=0&&row<rows&&col>=0&&col<cols?row*cols+col:-1;
+ if(target<0||target===state.anchor||!translateGroup(state.anchor,target))animateDragBack(state);
+});
+document.addEventListener("pointercancel",e=>{if(dragState&&e.pointerId===dragState.pointerId){const state=dragState;dragState=null;dragFrom=-1;dragPointer=null;animateDragBack(state);}});
 function tap(i){
  if(suppressClick||locked)return;
  if(selectedAnchor<0){if(!board[i])return;selectedAnchor=i;selectedCells=getComponent(i);render();return;}
@@ -378,6 +426,7 @@ function settleAndRefill(){
   const cell=r*cols+c;
   if(!board[cell]&&stacks[c].length)board[cell]=stacks[c].pop();
  }
+ pruneReleasedWelds();
 }
 function comboMessage(){return combo>=4?"UNBELIEVABLE!":combo===3?"AMAZING!":combo===2?"EXCELLENT!":"PICTURE COMPLETE!";}
 function toast(s,comboStyle){
@@ -422,12 +471,14 @@ function finishLevel(){
 }
 function updateStats(){
  $("score").textContent=score.toLocaleString();$("clears").textContent=totalClears;$("moves").textContent=moves;$("coins").textContent=coins.toLocaleString();
+ const unweld=$("unweldBtn");if(unweld){const group=selectedAnchor>=0?getComponent(selectedAnchor):[];unweld.disabled=locked||group.length<2;unweld.textContent=group.length>1?"↗ UNWELD ("+group.length+")":"↗ UNWELD";}
  $("levelTitle").textContent="Level "+level+" · "+(levelMode==="themed"?formatFamilyTitle(levelTopic):(isHardLevel(level)?"HARD":"MIXED"));
  $("levelSub").textContent=(isHardLevel(level)?"6 × 6 HARD BOARD":"4 × 4 NORMAL BOARD")+" · "+levelClears+"/"+targetPictures+" pictures · "+currentReward+" coins";
  $("progress").style.width=Math.min(100,levelClears/targetPictures*100)+"%";$("progressText").textContent=levelClears+" / "+targetPictures;
 }
 function resetGame(){score=0;totalClears=0;coins=0;level=1;lastThemedFamily="";setupLevel();$("overlay").classList.remove("show");}
 $("restartBtn").onclick=resetGame;
+$("unweldBtn").onclick=unweldSelectedGroup;
 $("shuffleBtn").onclick=()=>{
  if(locked)return;
  // Shuffle only singleton pieces; welded components remain intact in place.
@@ -446,7 +497,7 @@ function installE2EHooks(){
  if(!new URLSearchParams(location.search).has("e2e"))return;
  window.__pictureDropTest={
   comboMessageForTest:n=>{combo=n;return comboMessage();},
-  state:()=>({rows,cols,board:board.map(p=>p?{id:p.id,q:p.q,scene:p.scene,family:p.family}:null),weldGroups:getAllComponents().filter(group=>group.length>1).map(group=>group.slice().sort((a,b)=>a-b)),stacks:stacks.map(x=>x.length),level,levelClears,targetPictures,legacyMode,levelScenes:levelScenes.map(x=>x.id),levelFamilies:levelScenes.map(x=>x.family),levelMode,levelTopic,lastThemedFamily,moves,combo,bestCombo}),
+  state:()=>({rows,cols,board:board.map(p=>p?{id:p.id,q:p.q,scene:p.scene,family:p.family}:null),weldGroups:getAllComponents().filter(group=>group.length>1).map(group=>group.slice().sort((a,b)=>a-b)),releasedWeldCount:releasedWelds.size,stacks:stacks.map(x=>x.length),level,levelClears,targetPictures,legacyMode,levelScenes:levelScenes.map(x=>x.id),levelFamilies:levelScenes.map(x=>x.family),levelMode,levelTopic,lastThemedFamily,moves,combo,bestCombo}),
   setLevel:n=>{level=n;setupLevel();},
   configureTestLibrary:spec=>{
    legacyMode=false;PUZZLE_LIBRARY=spec.flatMap(({family,count})=>Array.from({length:count},(_,i)=>({id:family+"-"+(i+1),index:i+1,title:family+" "+(i+1),file:"/synthetic/"+family+"-"+(i+1)+".webp",family})));
@@ -498,6 +549,7 @@ function installE2EHooks(){
    stacks[0].push(incoming[0]);stacks[1].push(incoming[1]);settleAndRefill();render();
    return {id:incoming[0].id,group:getComponent(0).slice().sort((a,b)=>a-b),cells:[board[0]?.id,board[1]?.id]};
   },
+  unweldSelectedGroup,
   seedShuffleWeldCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
    const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY,pair=makeSet(pool[0]),singleA=makeSet(pool[1]),singleB=makeSet(pool[2]);
