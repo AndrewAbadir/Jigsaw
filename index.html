@@ -14,7 +14,7 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,520px);display:flex;flex-
 .brand{display:flex;align-items:center;gap:10px}.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#ffe49b,#ffb75e);display:grid;place-items:center;color:#75451f;font-size:24px;box-shadow:0 5px 0 #b8783e}
 .brand h1{font-size:21px;line-height:1;margin:0;letter-spacing:.2px}.brand small{display:block;color:#b8d0db;font-size:10px;letter-spacing:2px;margin-top:5px;font-weight:800}
 .pill{border:1px solid #ffffff26;background:#ffffff12;padding:8px 12px;border-radius:99px;font-size:12px;color:#d8e8ec}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#ffffff12;border:1px solid #ffffff1a;border-radius:15px;padding:10px 12px}.stat span{display:block;color:#a9c4d0;font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}.stat strong{font-size:20px;display:block;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#ffffff12;border:1px solid #ffffff1a;border-radius:15px;padding:10px 12px}.stat span{display:block;color:#a9c4d0;font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}.stat strong{font-size:20px;display:block;margin-top:2px}
 .level-card{background:linear-gradient(115deg,#fff2d7,#f9dca9);color:var(--ink);border-radius:19px;padding:14px 16px;box-shadow:0 7px 0 #9c704b;display:flex;justify-content:space-between;align-items:center;gap:12px}.level-card h2{margin:0;font-size:17px}.level-card p{margin:4px 0 0;font-size:11px;color:#607181}.progress{width:112px;height:9px;background:#e6cba3;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#50b99d,#8bd8bd);border-radius:99px;transition:width .3s}
 .incoming{display:flex;justify-content:space-between;align-items:center;padding:0 3px}.incoming b{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#d8e8ec}.incoming span{font-size:10px;color:#9db9c6}
 .preview-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.preview{height:57px;border-radius:12px;border:1px dashed #ffffff4a;background:#ffffff0b;display:grid;place-items:center;position:relative;overflow:hidden}.preview::after{content:"↓";font-size:18px;color:#b5ced5;position:absolute;right:6px;bottom:1px}.preview .mini{width:30px;height:30px;border-radius:7px;box-shadow:0 2px 4px #0003}
@@ -36,13 +36,13 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,520px);display:flex;flex-
 <body>
 <main class="app">
  <header class="top"><div class="brand"><div class="logo">🧩</div><div><h1>Picture Drop</h1><small>SWAP • SOLVE • DROP</small></div></div><div class="pill">PROTOTYPE 01</div></header>
- <section class="stats"><div class="stat"><span>Score</span><strong id="score">0</strong></div><div class="stat"><span>Pictures</span><strong id="clears">0</strong></div><div class="stat"><span>Best combo</span><strong id="combo">0×</strong></div></section>
- <section class="level-card"><div><h2 id="levelTitle">Level 1 · First Look</h2><p id="levelSub">Complete 3 pictures to move on</p></div><div><div class="progress"><i id="progress"></i></div><p style="text-align:right;margin:5px 0 0;font-size:10px;color:#607181" id="progressText">0 / 3</p></div></section>
+ <section class="stats"><div class="stat"><span>Score</span><strong id="score">0</strong></div><div class="stat"><span>Pictures</span><strong id="clears">0</strong></div><div class="stat"><span>Best combo</span><strong id="combo">0×</strong></div><div class="stat"><span>Coins</span><strong id="coins">0</strong></div></section>
+ <section class="level-card"><div><h2 id="levelTitle">Level 1 · First Look</h2><p id="levelSub">Complete 20 pictures, then clear the board</p></div><div><div class="progress"><i id="progress"></i></div><p style="text-align:right;margin:5px 0 0;font-size:10px;color:#607181" id="progressText">0 / 3</p></div></section>
  <div class="incoming"><b>Next pieces</b><span>These 4 tiles drop into cleared spaces</span></div>
  <section class="preview-row" id="preview"></section>
  <section class="board-wrap"><div class="board" id="board" aria-label="4 by 4 game board"></div></section>
  <div class="controls"><button id="hintBtn">✦ HINT</button><button id="shuffleBtn">⟳ SHUFFLE</button><button class="primary" id="restartBtn">↻ RESTART</button></div>
- <p class="tip"><b>GOAL:</b> Find 4 tiles from the same picture and arrange them as a 2×2 square.<br>☀ Top-left · Top-right · Bottom-left · Bottom-right ☀<br><b>Drag & drop</b> a tile, or click two tiles to swap. A correct picture clears automatically.</p>
+ <p class="tip"><b>GOAL:</b> Complete 20 pictures. Each completed picture disappears and the next 4 pieces enter the board.<br>Arrange the four corners as a 2×2 square, then clear every remaining tile to finish the level.<br><b>Drag & drop</b> a tile, or click two tiles to swap.</p>
 </main>
 <div class="toast" id="toast"></div>
 <div class="overlay" id="overlay"><div class="modal"><div class="emoji" id="modalEmoji">🎉</div><h2 id="modalTitle">Picture complete!</h2><p id="modalText"></p><button id="modalBtn">CONTINUE</button></div></div>
@@ -58,9 +58,9 @@ const palettes=[
  ["#e6b96f","#79b9a6","#e58d79","#476b83"]
 ];
 const icons=["☀","🐚","🌴","⛵","🐠"];
-let board=[],next=[],selected=-1,score=0,clears=0,combo=0,bestCombo=0,level=1,levelClears=0,locked=false,dragFrom=-1,dragNode=null,suppressClick=false;
-const targets=[3,4,5,6,7];
-let uid=0;
+let board=[],next=[],pictureSets=[],nextSetIndex=0,selected=-1,score=0,clears=0,coins=0,combo=0,bestCombo=0,level=1,levelClears=0,locked=false,dragFrom=-1,dragNode=null,suppressClick=false;
+const targetPictures=20;
+let uid=0,pictureUid=0;
 function artSvg(id){
 const scenes=[
 '<rect width="240" height="240" fill="#a9dcf3"/><path d="M0 190Q120 150 240 190V240H0" fill="#73b777"/><circle cx="120" cy="54" r="28" fill="#d99a73"/><path d="M94 52Q91 17 124 18Q151 20 146 57L136 42L111 39Z" fill="#513b32"/><path d="M97 91L144 91L158 164L84 164Z" fill="#e85f59"/><path d="M96 158L144 158L153 221H128L118 180L107 221H82Z" fill="#354e70"/><path d="M90 111L61 151M146 111L174 146" stroke="#d99a73" stroke-width="13" stroke-linecap="round"/>',
@@ -72,11 +72,17 @@ const scenes=[
 return '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">'+scenes[(id-1)%scenes.length]+'</svg>';
 }
 const artCache={};
-function makePiece(id,q){return {uid:++uid,id,q,art:artCache[id]||(artCache[id]="url(\"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(artSvg(id))+"\")")};}
-function randomPiece(){return makePiece(1+Math.floor(Math.random()*5),Math.floor(Math.random()*4));}
-function makeSet(){const id=1+Math.floor(Math.random()*5);return [0,1,2,3].map(q=>makePiece(id,q));}
-function seedBoard(){board=Array.from({length:16},randomPiece);const cells=[5,6,9,10],set=makeSet();[1,0,3,2].forEach((q,i)=>board[cells[i]]=set[q]);}
-function setNext(){next=makeSet();renderPreview();}
+function makePiece(id,q,scene){return {uid:++uid,id,q,art:artCache[scene]||(artCache[scene]="url(\"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(artSvg(scene))+"\")")};}
+function makeSet(){const id=++pictureUid,scene=1+Math.floor(Math.random()*5);return [0,1,2,3].map(q=>makePiece(id,q,scene));}
+function shuffleArray(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
+function seedBoard(){
+ pictureUid=0;
+ pictureSets=Array.from({length:targetPictures},()=>makeSet());
+ board=shuffleArray(pictureSets.slice(0,4).flat());
+ nextSetIndex=4;
+ setNext();
+}
+function setNext(){next=pictureSets[nextSetIndex]?pictureSets[nextSetIndex].slice():[];renderPreview();}
 function renderPreview(){const el=$("preview");el.innerHTML="";next.forEach(p=>{const d=document.createElement("div");d.className="preview";const m=document.createElement("div");m.className="mini";m.style.backgroundImage=p.art;m.style.backgroundSize="200% 200%";m.style.backgroundPosition=["0% 0%","100% 0%","0% 100%","100% 100%"][p.q];d.appendChild(m);el.appendChild(d);});}
 function render(){const el=$("board");el.innerHTML="";board.forEach((p,i)=>{const b=document.createElement("button");b.className="tile"+(!p?" empty":"")+(selected===i?" selected":"")+(hintCells.includes(i)?" target":"");b.setAttribute("aria-label","Tile "+(i+1));b.dataset.index=i;b.addEventListener("pointerdown",e=>pointerDown(e,i));if(p){const a=document.createElement("span");a.className="art";a.style.backgroundImage=p.art;a.style.backgroundPosition=["0% 0%","100% 0%","0% 100%","100% 100%"][p.q];b.append(a);const sh=document.createElement("span");sh.className="shine";b.append(sh);const tag=document.createElement("span");tag.className="qtag";tag.textContent=["↖ TL","↗ TR","↙ BL","↘ BR"][p.q];b.append(tag);}b.addEventListener("click",()=>tap(i));el.appendChild(b);});updateStats();}
 function pointerDown(e,i){if(locked||!board[i]||e.button!==0)return;e.preventDefault();dragFrom=i;dragNode=e.currentTarget;dragPointer=e.pointerId;}
@@ -88,12 +94,72 @@ function swap(a,b){if(locked||!board[a]||!board[b]){selected=-1;render();return;
 let hintCells=[];
 function bestNearMatch(){let best=null;for(let r=0;r<3;r++)for(let c=0;c<3;c++){const cells=[r*4+c,r*4+c+1,(r+1)*4+c,(r+1)*4+c+1],ps=cells.map(i=>board[i]);for(const p of ps.filter(Boolean)){const count=ps.filter((x,k)=>x&&x.id===p.id&&x.q===k).length;if(count>=(best?.count||0))best={cells,count};}}return best&&best.count>0?best:null;}
 function findMatches(){const matches=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++){const ix=[r*4+c,r*4+c+1,(r+1)*4+c,(r+1)*4+c+1],ps=ix.map(i=>board[i]);if(ps.every(Boolean)){const id=ps[0].id;if(ps.every((p,k)=>p.id===id&&p.q===k))matches.push(ix);}}return matches;}
-function resolve(matches){if(locked)return;locked=true;const cells=[...new Set(matches.flat())];combo++;bestCombo=Math.max(bestCombo,combo);clears+=matches.length;levelClears+=matches.length;score+=matches.length*100+(combo>1?combo*50:0);cells.forEach(i=>board[i]=null);render();toast(matches.length>1?"PERFECT! "+matches.length+" PICTURES":"PICTURE COMPLETE!");setTimeout(()=>{let fresh=next.slice();while(fresh.length<cells.length)fresh.push(...makeSet());cells.forEach((cell,i)=>{board[cell]=fresh[i]||randomPiece();});setNext();render();locked=false;if(levelClears>=targets[level-1])levelComplete();else{const more=findMatches();if(more.length)resolve(more);}},430);}
-function levelComplete(){if(level>=5){showModal("🏆","You did it!","All five prototype levels are complete. Final score: "+score+".","PLAY AGAIN",reset);return;}showModal("🌟","Level "+level+" complete!","Great picture matching. Ready for "+names[level]+"?","NEXT LEVEL",()=>{level++;levelClears=0;combo=0;seedBoard();setNext();updateStats();render();});}
+function resolve(matches){
+ if(locked)return;
+ const groups=[],claimed=new Set();
+ matches.forEach(group=>{
+  if(group.every(i=>!claimed.has(i))){
+   groups.push(group);
+   group.forEach(i=>claimed.add(i));
+  }
+ });
+ if(!groups.length)return;
+ locked=true;
+ combo++;
+ bestCombo=Math.max(bestCombo,combo);
+ clears+=groups.length;
+ levelClears+=groups.length;
+ score+=groups.length*100+(combo>1?combo*50:0);
+ claimed.forEach(i=>board[i]=null);
+ render();
+ toast(groups.length>1?"PERFECT! "+groups.length+" PICTURES":"PICTURE COMPLETE!");
+ setTimeout(()=>{
+  groups.forEach(group=>{
+   const fresh=pictureSets[nextSetIndex];
+   if(fresh){
+    group.forEach((cell,i)=>board[cell]=fresh[i]);
+    nextSetIndex++;
+   }
+  });
+  setNext();
+  render();
+  locked=false;
+  if(levelClears>=targetPictures&&board.every(piece=>!piece))levelComplete();
+  else{
+   const more=findMatches();
+   if(more.length)resolve(more);
+  }
+ },430);
+}
+function isHardLevel(n){return n%5===0;}
+function levelComplete(){
+ const hard=isHardLevel(level);
+ const reward=hard?100:50;
+ coins+=reward;
+ updateStats();
+ showModal(hard?"🏆":"🌟",hard?"HARD LEVEL "+level+" COMPLETE!":"LEVEL "+level+" COMPLETE!","All 20 pictures are complete and the board is clear. Reward: "+reward+" coins. Total coins: "+coins+".","NEXT LEVEL",()=>{
+  level++;
+  levelClears=0;
+  combo=0;
+  seedBoard();
+  updateStats();
+  render();
+ });
+}
 function showModal(emoji,title,txt,btn,fn){$("modalEmoji").textContent=emoji;$("modalTitle").textContent=title;$("modalText").textContent=txt;$("modalBtn").textContent=btn;$("modalBtn").onclick=()=>{$("overlay").classList.remove("show");fn();};$("overlay").classList.add("show");}
-function updateStats(){$("score").textContent=score.toLocaleString();$("clears").textContent=clears;$("combo").textContent=bestCombo+"×";$("levelTitle").textContent="Level "+level+" · "+names[level-1];$("levelSub").textContent="Complete "+targets[level-1]+" pictures to move on";$("progress").style.width=Math.min(100,levelClears/targets[level-1]*100)+"%";$("progressText").textContent=levelClears+" / "+targets[level-1];}
+function updateStats(){
+ $("score").textContent=score.toLocaleString();
+ $("clears").textContent=clears;
+ $("combo").textContent=bestCombo+"×";
+ $("coins").textContent=coins.toLocaleString();
+ const hard=isHardLevel(level);
+ $("levelTitle").textContent="Level "+level+" · "+(hard?"HARD":names[(level-1)%names.length]);
+ $("levelSub").textContent=(hard?"Hard challenge":"Normal level")+" · Clear 20 pictures · Reward "+(hard?100:50)+" coins";
+ $("progress").style.width=Math.min(100,levelClears/targetPictures*100)+"%";
+ $("progressText").textContent=levelClears+" / "+targetPictures;
+}
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),1100);}
-function reset(){score=0;clears=0;combo=0;bestCombo=0;level=1;levelClears=0;selected=-1;locked=false;hintCells=[];seedBoard();setNext();render();$("overlay").classList.remove("show");}
+function reset(){score=0;clears=0;coins=0;combo=0;bestCombo=0;level=1;levelClears=0;selected=-1;locked=false;hintCells=[];seedBoard();updateStats();render();$("overlay").classList.remove("show");}
 $("restartBtn").onclick=reset;
 $("shuffleBtn").onclick=()=>{if(locked)return;for(let i=board.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[board[i],board[j]]=[board[j],board[i]];}selected=-1;combo=0;render();toast("BOARD SHUFFLED");};
 $("hintBtn").onclick=()=>{if(locked)return;const m=findMatches();if(m.length){m[0].forEach(i=>{const el=$("board").querySelector('[data-index="'+i+'"]');if(el)el.classList.add("hint");});toast("A PICTURE IS READY!");return;}const best=bestNearMatch();if(best){hintCells=best.cells;render();toast("HIGHLIGHTED SQUARE: "+best.count+" OF 4 CORNERS RIGHT");}else toast("Find 4 tiles from the same picture");};
