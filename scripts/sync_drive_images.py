@@ -137,7 +137,26 @@ def main() -> int:
             candidates.append((family, relative, file_id))
 
         candidates.sort(key=lambda row: (row[0], str(row[1]).lower(), row[2]))
+        # Interleave families (round-robin) so every run adds images across many families.
+        by_family: dict[str, list] = {}
+        for row in candidates:
+            by_family.setdefault(row[0], []).append(row)
+        queues = [by_family[k] for k in sorted(by_family)]
+        candidates = []
+        while any(queues):
+            for q in queues:
+                if q:
+                    candidates.append(q.pop(0))
+        max_new = int(os.environ.get("MAX_NEW_PER_RUN", "40"))
+        added_this_run = 0
+        consecutive_failures = 0
         for family, relative, file_id in candidates:
+            if added_this_run >= max_new:
+                print(f"STOP: reached {max_new} new images for this run. Run the workflow again for the rest.")
+                break
+            if consecutive_failures >= 5:
+                print("STOP: Google Drive is refusing downloads (rate limit). Saving progress; run again in about an hour.")
+                break
 
             source_path = temp_root / relative
             source_path.parent.mkdir(parents=True, exist_ok=True)
@@ -148,7 +167,7 @@ def main() -> int:
                     output=str(source_path),
                     quiet=False,
                     use_cookies=False,
-                    retries=3,
+                    retries=0,
                 )
             except Exception as exc:  # rate limit or permission error: skip, retry next run
                 print(f"SKIP download error ({type(exc).__name__}): {relative}")
@@ -156,7 +175,9 @@ def main() -> int:
             if not result or not source_path.exists():
                 print(f"SKIP download failed: {relative}")
                 ignored["download_failed"] += 1
+                consecutive_failures += 1
                 continue
+            consecutive_failures = 0
 
             try:
                 with Image.open(source_path) as opened:
@@ -191,6 +212,7 @@ def main() -> int:
                 seen_drive_ids.add(file_id)
                 imported += 1
                 print(f"IMPORTED {image_id}: family={family}, size={len(webp_data)} bytes, quality={quality}")
+                added_this_run += 1
             except (UnidentifiedImageError, OSError, ValueError) as error:
                 print(f"SKIP invalid/oversize image {relative}: {error}")
                 ignored["invalid_or_over_200kb"] += 1
