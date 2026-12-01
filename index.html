@@ -335,6 +335,7 @@ function setupLevel(){
 function translateGroup(anchor,target){
  if(locked||!board[anchor]||target<0||target>=board.length)return false;
  const oldRects=captureTileRects();
+ let autoUnweldCount=0;
  const group=getComponent(anchor);if(!group.length)return false;
  const dr=Math.floor(target/cols)-Math.floor(anchor/cols),dc=target%cols-anchor%cols;
  if(!dr&&!dc)return false;
@@ -361,7 +362,9 @@ function translateGroup(anchor,target){
   // Partial drops cut only the boundary. Full drops into a different shape
   // release internal seams rather than rejecting the player's move.
   displaced.forEach(cell=>cellNeighbors(cell).forEach(neighbor=>{
-   if(component.includes(neighbor)&&(!displacedSet.has(neighbor)||fullyDisplaced))releasedWelds.add(weldKey(board[cell],board[neighbor]));
+   if(component.includes(neighbor)&&(!displacedSet.has(neighbor)||fullyDisplaced)){
+    const key=weldKey(board[cell],board[neighbor]);if(!releasedWelds.has(key)){releasedWelds.add(key);autoUnweldCount++;}
+   }
   }));
  }
  const proj=i=>Math.floor(i/cols)*dr+(i%cols)*dc,perp=i=>Math.floor(i/cols)*dc-(i%cols)*dr;
@@ -373,7 +376,7 @@ function translateGroup(anchor,target){
  pruneReleasedWelds();
  moves++;combo=0;selectedAnchor=-1;selectedCells=[];hintCells=[];
  const matches=findMatches();
- if(matches.length)resolveMatches(matches);else{render();animateBoardFrom(oldRects);toast("SWAPPED");}
+ if(matches.length)resolveMatches(matches);else{render();animateBoardFrom(oldRects);toast(autoUnweldCount?"AUTO UNWELD + SWAP":"SWAPPED");}
  return true;
 }
 function pointerDown(e,i){
@@ -392,7 +395,8 @@ document.addEventListener("pointermove",e=>{
 document.addEventListener("pointerup",e=>{
  const state=dragState;if(!state||e.pointerId!==state.pointerId)return;dragFrom=-1;dragPointer=null;dragState=null;
  if(!state.moved)return;suppressClick=true;setTimeout(()=>{suppressClick=false;},250);
- const left=e.clientX-state.grabX-state.boardRect.left,top=e.clientY-state.grabY-state.boardRect.top,col=Math.round(left/state.cellW),row=Math.round(top/state.cellH);
+ const centerX=e.clientX+state.cellW/2-state.grabX,centerY=e.clientY+state.cellH/2-state.grabY;
+ const col=Math.floor((centerX-state.boardRect.left)/state.cellW),row=Math.floor((centerY-state.boardRect.top)/state.cellH);
  const target=row>=0&&row<rows&&col>=0&&col<cols?row*cols+col:-1;
  if(target<0||target===state.anchor||!translateGroup(state.anchor,target))animateDragBack(state);
 });
