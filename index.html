@@ -112,34 +112,45 @@ function galleryBackgroundPosition(scene){
  const index=scene.index-1,col=index%5,row=Math.floor(index/5);
  return (col/4*100)+"% "+(row/3*100)+"%";
 }
+function familyGroupKey(family){
+ // Numbered folders such as dogs1 and dogs2 remain separate themed topics,
+ // but are grouped under "dogs" for mixed and hard levels.
+ return String(family||"").replace(/\\d+$/,"").toLowerCase();
+}
 function pickLevelImages(count,levelNumber){
  const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY;
  const hard=isHardLevel(levelNumber);
  // The legacy atlas has no real folder-family metadata, so keep its preview levels mixed.
  if(legacyMode)return {images:shuffleArray(pool.slice()).slice(0,count),mode:hard?"hard":"mixed",topic:"",family:""};
- const byFamily=new Map();
+ const byFolder=new Map();
  pool.forEach(image=>{
-  if(!byFamily.has(image.family))byFamily.set(image.family,[]);
-  byFamily.get(image.family).push(image);
+  if(!byFolder.has(image.family))byFolder.set(image.family,[]);
+  byFolder.get(image.family).push(image);
  });
  const mode=hard?"hard":(normalLevelNumber(levelNumber)%3===0?"mixed":"themed");
  if(mode==="themed"){
-  // A themed level needs eight different pictures from the same Drive folder.
-  const eligible=[...byFamily.entries()].filter(([,images])=>images.length>=count);
+  // Themed levels use the exact folder, so dogs1 and dogs2 are different topics.
+  const eligible=[...byFolder.entries()].filter(([,images])=>images.length>=count);
   const alternatives=eligible.filter(([family])=>family!==lastThemedFamily);
   if(!alternatives.length){
-   throw new Error("No eligible topic family is available for this level. A topic needs at least "+count+" images, and the previous topic cannot repeat.");
+   throw new Error("No eligible topic folder is available for this level. A topic needs at least "+count+" images, and the previous topic folder cannot repeat.");
   }
   const [family,choices]=shuffleArray(alternatives)[0];
   return {images:shuffleArray(choices.slice()).slice(0,count),mode:"themed",topic:family,family};
  }
- if(byFamily.size<count){
-  throw new Error("Level requires "+count+" different image families, but only "+byFamily.size+" are available.");
+ // Mixed and hard levels merge folders that share the same base name.
+ const byMixedFamily=new Map();
+ pool.forEach(image=>{
+  const key=familyGroupKey(image.family);
+  if(!byMixedFamily.has(key))byMixedFamily.set(key,[]);
+  byMixedFamily.get(key).push(image);
+ });
+ if(byMixedFamily.size<count){
+  throw new Error("Level requires "+count+" different image families, but only "+byMixedFamily.size+" are available.");
  }
- // Mixed normal levels need 8 families; hard levels need 18.
- const selectedFamilies=shuffleArray([...byFamily.keys()]).slice(0,count);
+ const selectedFamilies=shuffleArray([...byMixedFamily.keys()]).slice(0,count);
  const images=shuffleArray(selectedFamilies.map(family=>{
-  const choices=byFamily.get(family);
+  const choices=byMixedFamily.get(family);
   return choices[Math.floor(Math.random()*choices.length)];
  }));
  return {images,mode,topic:"",family:""};
@@ -148,7 +159,7 @@ function shuffleArray(items){for(let i=items.length-1;i>0;i--){const j=Math.floo
 function isHardLevel(n){return n%5===0;}
 function normalLevelNumber(n){return n-Math.floor(n/5);}
 function formatFamilyTitle(family){
- return String(family||"").replace(/[_-]+/g," ").trim().split(/\s+/).filter(Boolean).map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(" ");
+ return String(family||"").replace(/([a-z])([0-9]+)$/i,"$1 $2").replace(/[_-]+/g," ").trim().split(/\\s+/).filter(Boolean).map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(" ");
 }
 function formatTime(ms){const t=Math.floor(ms/1000),m=Math.floor(t/60),s=t%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
 function canWeld(a,b,dir){
@@ -432,12 +443,12 @@ async function bootGame(){
    }));
    readyImages.push(...checked.filter(Boolean));
   }
-  const readyFamilies=new Set(readyImages.map(image=>image.family));
+  const readyMixedFamilies=new Set(readyImages.map(image=>familyGroupKey(image.family)));
   const familyImageCounts=new Map();
   readyImages.forEach(image=>familyImageCounts.set(image.family,(familyImageCounts.get(image.family)||0)+1));
   const eligibleTopicFamilies=[...familyImageCounts.values()].filter(count=>count>=8).length;
-  if(readyImages.length<18||readyFamilies.size<18||eligibleTopicFamilies<2){
-   throw new Error("Need 18 ready images from 18 different families, plus at least 2 families with 8 images each for themed levels; found "+readyImages.length+" images across "+readyFamilies.size+" families and "+eligibleTopicFamilies+" eligible topic families.");
+  if(readyImages.length<18||readyMixedFamilies.size<18||eligibleTopicFamilies<2){
+   throw new Error("Need 18 ready images from 18 different mixed families, plus at least 2 exact folders with 8 images each for themed levels; found "+readyImages.length+" images across "+readyMixedFamilies.size+" mixed families and "+eligibleTopicFamilies+" eligible topic folders.");
   }
   PUZZLE_LIBRARY=readyImages;
   legacyMode=false;
