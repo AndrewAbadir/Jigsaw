@@ -387,11 +387,13 @@ async function bootGame(){
   if(!Array.isArray(manifest.images)||manifest.images.length!==100)throw new Error("Image manifest must describe the 100-image library");
   for(const image of manifest.images){
    if(!image.id||!image.title||!image.family||!image.file||!image.file.startsWith("assets/images/"))throw new Error("Invalid image manifest entry");
+   if(image.status!=="pending"&&image.status!=="ready")throw new Error("Invalid image readiness status");
   }
-  // Validate actual files, not just manifest rows. Missing batch files remain inactive.
+  // Only probe batches marked ready. Pending images must not create 404 requests.
+  const candidates=manifest.images.filter(image=>image.status==="ready");
   const readyImages=[];
-  for(let i=0;i<manifest.images.length;i+=10){
-   const batch=manifest.images.slice(i,i+10);
+  for(let i=0;i<candidates.length;i+=10){
+   const batch=candidates.slice(i,i+10);
    const checked=await Promise.all(batch.map(async image=>{
     try{
      const probe=await fetch(image.file,{method:"HEAD",cache:"no-store"});
