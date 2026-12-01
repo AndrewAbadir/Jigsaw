@@ -13,7 +13,6 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
 .top{display:flex;align-items:center;justify-content:space-between;padding:4px 2px}
 .brand{display:flex;align-items:center;gap:10px}.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#ffe49b,#ffb75e);display:grid;place-items:center;color:#75451f;font-size:24px;box-shadow:0 5px 0 #b8783e}
 .brand h1{font-size:21px;line-height:1;margin:0;letter-spacing:.2px}.brand small{display:block;color:#b8d0db;font-size:10px;letter-spacing:2px;margin-top:5px;font-weight:800}
-.pill{border:1px solid #ffffff26;background:#ffffff12;padding:8px 12px;border-radius:99px;font-size:12px;color:#d8e8ec}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.stat{background:#ffffff12;border:1px solid #ffffff1a;border-radius:13px;padding:9px 10px;min-width:0}.stat span{display:block;color:#a9c4d0;font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}.stat strong{font-size:20px;display:block;margin-top:2px}
 .level-card{background:linear-gradient(115deg,#fff2d7,#f9dca9);color:var(--ink);border-radius:19px;padding:14px 16px;box-shadow:0 7px 0 #9c704b;display:flex;justify-content:space-between;align-items:center;gap:12px}.level-card h2{margin:0;font-size:17px}.level-card p{margin:4px 0 0;font-size:11px;color:#607181}.progress{width:112px;height:9px;background:#e6cba3;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#50b99d,#8bd8bd);border-radius:99px;transition:width .3s}
 .incoming{display:flex;justify-content:space-between;align-items:center;padding:0 3px}.incoming b{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#d8e8ec}.incoming span{font-size:10px;color:#9db9c6}
@@ -383,21 +382,40 @@ async function bootGame(){
  let loaded=false;
  try{
   const response=await fetch("assets/list.json",{cache:"no-store"});
-  if(!response.ok)throw new Error("assets/list.json is not available yet");
+  if(!response.ok)throw new Error("assets/list.json is not available");
   const manifest=await response.json();
-  if(!Array.isArray(manifest.images)||manifest.images.length!==100)throw new Error("Image manifest must contain exactly 100 images");
-  const families=new Set(manifest.images.map(image=>image.family));
-  if(families.size<18)throw new Error("The library needs at least 18 distinct image families for Hard levels");
+  if(!Array.isArray(manifest.images)||manifest.images.length!==100)throw new Error("Image manifest must describe the 100-image library");
   for(const image of manifest.images){
    if(!image.id||!image.title||!image.family||!image.file||!image.file.startsWith("assets/images/"))throw new Error("Invalid image manifest entry");
+   if(!Number.isInteger(image.width)||!Number.isInteger(image.height)||image.width<768||image.height<768)throw new Error("Every image must be at least 768×768");
+   if(!Number.isInteger(image.bytes)||image.bytes<100000||image.bytes>200000)throw new Error("Every image must be between 100KB and 200KB");
   }
-  const probe=await fetch(manifest.images[0].file,{method:"HEAD",cache:"no-store"});
-  if(!probe.ok)throw new Error("Individual WebP image files have not been uploaded yet");
-  PUZZLE_LIBRARY=manifest.images;
+  // Validate actual files, not just manifest rows. Missing batch files remain inactive.
+  const readyImages=[];
+  for(let i=0;i<manifest.images.length;i+=10){
+   const batch=manifest.images.slice(i,i+10);
+   const checked=await Promise.all(batch.map(async image=>{
+    try{
+     const probe=await fetch(image.file,{method:"HEAD",cache:"no-store"});
+     if(!probe.ok)return null;
+     const type=(probe.headers.get("content-type")||"").toLowerCase();
+     const bytes=Number(probe.headers.get("content-length")||image.bytes);
+     if(type&&!type.includes("image/webp"))return null;
+     if(bytes<100000||bytes>200000)return null;
+     return image;
+    }catch{return null;}
+   }));
+   readyImages.push(...checked.filter(Boolean));
+  }
+  const readyFamilies=new Set(readyImages.map(image=>image.family));
+  if(readyImages.length<18||readyFamilies.size<18){
+   throw new Error("Only "+readyImages.length+" of 100 WebP files are uploaded across "+readyFamilies.size+" families; Hard levels require at least 18 ready families.");
+  }
+  PUZZLE_LIBRARY=readyImages;
   legacyMode=false;
   loaded=true;
  }catch(error){
-  console.warn("SnapVille high-resolution image library is not installed yet; using legacy preview until assets/images is uploaded.",error.message);
+  console.warn("SnapVille is using the temporary preview image set until 18+ complete high-resolution image families are uploaded.",error.message);
   await loadLegacyAtlas();
   PUZZLE_LIBRARY=LEGACY_LIBRARY;
   legacyMode=true;
