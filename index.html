@@ -271,6 +271,32 @@ $("hintBtn").onclick=()=>{
  if(matches.length){hintCells=matches[0];render();toast("A PICTURE IS READY!");return;}
  const best=findBestNear();if(best){hintCells=best.cells;render();toast("CLOSE! "+best.count+" OF 4 CORNERS");}else toast("WELD MATCHING CORNERS TOGETHER");
 };
+function installE2EHooks(){
+ if(!new URLSearchParams(location.search).has("e2e"))return;
+ window.__pictureDropTest={
+  state:()=>({rows,cols,board:board.map(p=>p?{id:p.id,q:p.q}:null),stacks:stacks.map(x=>x.length),level,levelClears,moves,combo,bestCombo}),
+  setLevel:n=>{level=n;setupLevel();},
+  seedWeldCase:()=>{
+   rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
+   const moving=makeSet(),target=makeSet();
+   board[0]=moving[0];board[1]=moving[1];board[4]=target[0];board[5]=target[1];
+   render();return {movingId:moving[0].id,targetId:target[0].id};
+  },
+  gravityCase:()=>{
+   rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
+   const a=makeSet()[0],b=makeSet()[1],c=makeSet()[2],d=makeSet()[3];
+   board[0]=a;board[8]=b;board[12]=c;stacks[0].push(d);
+   settleAndRefill();render();
+   return {top:board[0]?.id,afterGravity:[board[4]?.id,board[8]?.id,board[12]?.id],deck:stacks[0].length,expected:{a:a.id,b:b.id,c:c.id,d:d.id}};
+  },
+  forceFinish:()=>{
+   board=Array(rows*cols).fill(null);stacks=Array.from({length:cols},()=>[]);
+   levelClears=targetPictures;gallery=Array.from({length:20},(_,i)=>(i%5)+1);
+   finishLevel();
+  }
+ };
+}
+installE2EHooks();
 resetGame();
 })();</script>
 </body>
