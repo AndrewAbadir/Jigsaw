@@ -50,6 +50,8 @@ try{
   if(manifest.version!==2||("maxImagesPerFamily" in manifest)||typeof manifest.legacyAtlasRemoved!=="boolean")throw new Error("Drive-managed manifest settings are incorrect");
   const readyImages=manifest.images.filter(x=>x.status==="ready");
   if(branding.title!=="SnapVille: Picture Puzzle"||branding.heading!=="SnapVille"||branding.pill!=="")throw new Error("SnapVille branding or duplicate pill removal is incorrect");
+  const boardStyle=await desktop.evaluate(()=>({gap:getComputedStyle(document.getElementById("board")).gap,border:getComputedStyle(document.querySelector("#board .tile")).borderTopWidth,radius:getComputedStyle(document.querySelector("#board .tile")).borderRadius}));
+  if(boardStyle.gap!=="0px"||boardStyle.border!=="0px"||boardStyle.radius!=="0px")throw new Error("Puzzle pieces must form one continuous board with no gaps or tile borders: "+JSON.stringify(boardStyle));
   const normalState=await desktop.evaluate(()=>window.__pictureDropTest.state());
   if(normalState.legacyMode){
     if(!branding.imageStyle.includes("data:image/webp;base64,"))throw new Error("Legacy fallback atlas did not load");
@@ -66,6 +68,14 @@ try{
   if(await desktop.locator("#board .tile").count()!==16)throw new Error("Normal board must contain 16 cells");
   if(await desktop.locator("#decks .deck").count()!==4)throw new Error("Normal mode must have 4 column stacks");
   if(await desktop.locator(".preview-row, .incoming, .qtag").count()!==0)throw new Error("Old preview row or corner labels remain");
+  const horizontal=await desktop.evaluate(()=>window.__pictureDropTest.seedHorizontalWeldCase());
+  if(horizontal.group.join(",")!=="5,6")throw new Error("Correct horizontal half-picture neighbors must weld immediately");
+  const horizontalFlags=await desktop.evaluate(()=>({right:document.querySelector('[data-index="5"]').classList.contains("weld-right"),left:document.querySelector('[data-index="6"]').classList.contains("weld-left")}));
+  if(!horizontalFlags.right||!horizontalFlags.left)throw new Error("Horizontal welded seam must disappear on both sides");
+  const vertical=await desktop.evaluate(()=>window.__pictureDropTest.seedVerticalWeldCase());
+  if(vertical.group.join(",")!=="5,9")throw new Error("Correct vertical half-picture neighbors must weld immediately");
+  const verticalFlags=await desktop.evaluate(()=>({bottom:document.querySelector('[data-index="5"]').classList.contains("weld-bottom"),top:document.querySelector('[data-index="9"]').classList.contains("weld-top")}));
+  if(!verticalFlags.bottom||!verticalFlags.top)throw new Error("Vertical welded seam must disappear on both sides");
   const moving=await desktop.evaluate(()=>window.__pictureDropTest.seedWeldCase());
   const weldedEdges=await desktop.evaluate(()=>{
     const a=document.querySelector('[data-index="0"]'),b=document.querySelector('[data-index="1"]');
@@ -100,8 +110,22 @@ try{
     targetIds:[4,5].map(i=>document.querySelector('[data-index="'+i+'"]').dataset.picture)
   }));
   if(!emptyResult.sourceEmpty||emptyResult.targetIds.some(id=>id!==String(emptyMove.movingId)))throw new Error("Welded group cannot move into empty cells");
+  const triple=await desktop.evaluate(()=>window.__pictureDropTest.seedTripleWeldCase());
+  if(triple.group.join(",")!=="0,1,5")throw new Error("Three correctly adjoining corners must form one welded component");
+  const t5=await desktop.locator('[data-index="5"]').boundingBox();
+  const t10=await desktop.locator('[data-index="10"]').boundingBox();
+  await desktop.mouse.move(t5.x+t5.width/2,t5.y+t5.height/2);
+  await desktop.mouse.down();
+  await desktop.mouse.move(t10.x+t10.width/2,t10.y+t10.height/2,{steps:5});
+  await desktop.mouse.up();
+  const tripleMoved=await desktop.evaluate(()=>window.__pictureDropTest.state());
+  if([5,6,10].some(i=>tripleMoved.board[i]?.id!==triple.id)||!tripleMoved.weldGroups.some(g=>g.join(",")==="5,6,10"))throw new Error("Dragging any part of a three-piece weld must move the complete group together");
+  const rigidConflict=await desktop.evaluate(()=>window.__pictureDropTest.seedRigidConflictCase());
+  if(rigidConflict.moved||rigidConflict.group.join(",")!=="0,1")throw new Error("A swap must never pull only one tile out of an existing welded group");
   const comboWords=await desktop.evaluate(()=>[2,3,4].map(n=>window.__pictureDropTest.comboMessageForTest(n)));
   if(comboWords.join("|")!=="EXCELLENT!|AMAZING!|UNBELIEVABLE!")throw new Error("Combo encouragement messages are incorrect");
+  const gravityWeld=await desktop.evaluate(()=>window.__pictureDropTest.gravityWeldCase());
+  if(gravityWeld.cells[0]!==gravityWeld.a||gravityWeld.cells[1]!==gravityWeld.b||gravityWeld.group.join(",")!=="8,12")throw new Error("Two pieces that become correct vertical neighbors through gravity must weld automatically");
   const gravity=await desktop.evaluate(()=>window.__pictureDropTest.gravityCase());
   if(gravity.top!==gravity.expected.d||gravity.afterGravity[0]!==gravity.expected.a||
      gravity.afterGravity[1]!==gravity.expected.b||gravity.afterGravity[2]!==gravity.expected.c||gravity.deck!==0){
