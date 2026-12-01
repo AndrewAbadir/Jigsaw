@@ -146,6 +146,8 @@ try{
   if(!rigidConflict.moved||!rigidConflict.placed||!rigidConflict.displaced||rigidConflict.remaining.length!==1)throw new Error("Dropping onto one tile of a welded pair must automatically detach that tile and complete the swap");
   const autoBreak=await desktop.evaluate(()=>window.__pictureDropTest.autoBreakWeldCase());
   if(!autoBreak.moved||autoBreak.remaining.length!==1||autoBreak.remaining[0].join(",")!=="0,1"||autoBreak.board[5]?.id!==autoBreak.sourceId||autoBreak.board[9]?.id!==autoBreak.oldTileId)throw new Error("Dropping onto one tile of a three-piece welded group must split only the placed-on tile and preserve the remaining pair");
+  const groupOntoSingles=await desktop.evaluate(()=>window.__pictureDropTest.moveGroupOntoSinglesCase());
+  if(!groupOntoSingles.moved||groupOntoSingles.board[4]!==groupOntoSingles.sourceId||groupOntoSingles.board[5]!==groupOntoSingles.sourceId||groupOntoSingles.board[0]!==groupOntoSingles.firstId||groupOntoSingles.board[1]!==groupOntoSingles.secondId||!groupOntoSingles.weldGroups.some(g=>g.join(",")==="4,5"))throw new Error("A welded group must still be swappable onto independent destination tiles");
   const shuffleSeed=await desktop.evaluate(()=>window.__pictureDropTest.seedShuffleWeldCase());
   await desktop.locator("#shuffleBtn").click();
   const afterShuffle=await desktop.evaluate(()=>window.__pictureDropTest.state());
