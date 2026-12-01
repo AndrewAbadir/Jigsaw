@@ -433,8 +433,11 @@ async function bootGame(){
    readyImages.push(...checked.filter(Boolean));
   }
   const readyFamilies=new Set(readyImages.map(image=>image.family));
-  if(readyImages.length<18||readyFamilies.size<18){
-   throw new Error("Need 18 ready images from 18 different families; found "+readyImages.length+" images across "+readyFamilies.size+" families.");
+  const familyImageCounts=new Map();
+  readyImages.forEach(image=>familyImageCounts.set(image.family,(familyImageCounts.get(image.family)||0)+1));
+  const eligibleTopicFamilies=[...familyImageCounts.values()].filter(count=>count>=8).length;
+  if(readyImages.length<18||readyFamilies.size<18||eligibleTopicFamilies<2){
+   throw new Error("Need 18 ready images from 18 different families, plus at least 2 families with 8 images each for themed levels; found "+readyImages.length+" images across "+readyFamilies.size+" families and "+eligibleTopicFamilies+" eligible topic families.");
   }
   PUZZLE_LIBRARY=readyImages;
   legacyMode=false;
