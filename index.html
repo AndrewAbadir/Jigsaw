@@ -416,6 +416,7 @@ function settleAndRefill(){
    });
    if(!canDrop)continue;
    const old=board.slice();group.forEach(cell=>board[cell]=null);group.forEach(cell=>board[cell+cols]=old[cell]);
+   pruneReleasedWelds();
    moved=true;break;
   }
   if(!moved)break;
