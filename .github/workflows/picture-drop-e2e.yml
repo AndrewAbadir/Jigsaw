@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "assets/list.json"
+      - "assets/images/**"
       - "tests/picture-drop.e2e.mjs"
       - ".github/workflows/picture-drop-e2e.yml"
   workflow_dispatch:
