@@ -357,7 +357,12 @@ function installE2EHooks(){
  window.__pictureDropTest={
   comboMessageForTest:n=>{combo=n;return comboMessage();},
   state:()=>({rows,cols,board:board.map(p=>p?{id:p.id,q:p.q,scene:p.scene,family:p.family}:null),stacks:stacks.map(x=>x.length),level,levelClears,targetPictures,legacyMode,levelScenes:levelScenes.map(x=>x.id),levelFamilies:levelScenes.map(x=>x.family),levelMode,levelTopic,lastThemedFamily,moves,combo,bestCombo}),
-  setLevel:n=>{level=n;setupLevel();},\n  configureTestLibrary:spec=>{\n   legacyMode=false;PUZZLE_LIBRARY=spec.flatMap(({family,count})=>Array.from({length:count},(_,i)=>({id:family+"-"+(i+1),index:i+1,title:family+" "+(i+1),file:"/synthetic/"+family+"-"+(i+1)+".webp",family})));\n   return PUZZLE_LIBRARY.length;\n  },
+  setLevel:n=>{level=n;setupLevel();},
+  configureTestLibrary:spec=>{
+   legacyMode=false;PUZZLE_LIBRARY=spec.flatMap(({family,count})=>Array.from({length:count},(_,i)=>({id:family+"-"+(i+1),index:i+1,title:family+" "+(i+1),file:"/synthetic/"+family+"-"+(i+1)+".webp",family})));
+   lastThemedFamily="";
+   return PUZZLE_LIBRARY.length;
+  },
   seedWeldCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
    const moving=makeSet(legacyMode?LEGACY_LIBRARY[0]:PUZZLE_LIBRARY[0]),target=makeSet(legacyMode?LEGACY_LIBRARY[1]:PUZZLE_LIBRARY[1]);
