@@ -72,10 +72,12 @@ try{
   if(horizontal.group.join(",")!=="5,6")throw new Error("Correct horizontal half-picture neighbors must weld immediately");
   const horizontalFlags=await desktop.evaluate(()=>({right:document.querySelector('[data-index="5"]').classList.contains("weld-right"),left:document.querySelector('[data-index="6"]').classList.contains("weld-left")}));
   if(!horizontalFlags.right||!horizontalFlags.left)throw new Error("Horizontal welded seam must disappear on both sides");
+  if(await desktop.locator("#board .weld-frame").count()!==1)throw new Error("A welded pair must have one shared outer frame");
   const vertical=await desktop.evaluate(()=>window.__pictureDropTest.seedVerticalWeldCase());
   if(vertical.group.join(",")!=="5,9")throw new Error("Correct vertical half-picture neighbors must weld immediately");
   const verticalFlags=await desktop.evaluate(()=>({bottom:document.querySelector('[data-index="5"]').classList.contains("weld-bottom"),top:document.querySelector('[data-index="9"]').classList.contains("weld-top")}));
   if(!verticalFlags.bottom||!verticalFlags.top)throw new Error("Vertical welded seam must disappear on both sides");
+  if(await desktop.locator("#board .weld-frame").count()!==1)throw new Error("A vertical welded pair must have one shared outer frame");
   const moving=await desktop.evaluate(()=>window.__pictureDropTest.seedWeldCase());
   const weldedEdges=await desktop.evaluate(()=>{
     const a=document.querySelector('[data-index="0"]'),b=document.querySelector('[data-index="1"]');
