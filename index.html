@@ -335,7 +335,7 @@ async function bootGame(){
    })
   )
  );
- const base64=parts.join("").replace(/\\s/g,"");
+ const base64=parts.join("").replace(/\s/g,"");
  if(base64.length!==27456||!base64.startsWith("UklGR"))throw new Error("SnapVille image atlas data is incomplete");
  const imageUrl="data:image/webp;base64,"+base64;
  const imageProbe=new Image();
