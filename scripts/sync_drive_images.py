@@ -55,7 +55,7 @@ def load_manifest() -> dict[str, Any]:
         "count": 0,
         "minResolution": 1024,
         "targetFileSizeKB": {"max": 200},
-        "familyRule": "A themed normal level uses 8 images from one family; mixed normal and hard levels use one image from each of 8 or 18 different families.",
+        "familyRule": "Themed normal levels require 8 images from one exact folder. Mixed normal and hard levels select one image from as many different base families as possible, then fill remaining slots from unused images; an image is reused only when the library has fewer images than the level needs.",
         "images": [],
     }
 
@@ -223,7 +223,7 @@ def main() -> int:
     manifest["minResolution"] = 1024
     manifest["targetFileSizeKB"] = {"max": 200}
     manifest.pop("maxImagesPerFamily", None)
-    manifest["familyRule"] = "A themed normal level uses 8 images from one family; mixed normal and hard levels use one image from each of 8 or 18 different families."
+    manifest["familyRule"] = "Themed normal levels require 8 images from one exact folder. Mixed normal and hard levels select one image from as many different base families as possible, then fill remaining slots from unused images; an image is reused only when the library has fewer images than the level needs."
     manifest["images"] = images
 
     ready_families = {item["family"] for item in images if item.get("status") == "ready"}
