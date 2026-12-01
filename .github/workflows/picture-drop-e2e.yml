@@ -6,6 +6,8 @@ on:
       - "index.html"
       - "assets/list.json"
       - "assets/images/**"
+      - "scripts/**"
+      - ".github/workflows/sync-drive-images.yml"
       - "tests/picture-drop.e2e.mjs"
       - ".github/workflows/picture-drop-e2e.yml"
   workflow_dispatch:
