@@ -54,7 +54,7 @@ def load_manifest() -> dict[str, Any]:
         "count": 0,
         "minResolution": 1024,
         "targetFileSizeKB": {"max": 200},
-        "familyRule": "A level may contain only one image from each family.",
+        "familyRule": "A themed normal level uses 8 images from one family; mixed normal and hard levels use one image from each of 8 or 18 different families.",
         "images": [],
     }
 
@@ -196,7 +196,7 @@ def main() -> int:
     manifest["minResolution"] = 1024
     manifest["targetFileSizeKB"] = {"max": 200}
     manifest.pop("maxImagesPerFamily", None)
-    manifest["familyRule"] = "A level may contain only one image from each family."
+    manifest["familyRule"] = "A themed normal level uses 8 images from one family; mixed normal and hard levels use one image from each of 8 or 18 different families."
     manifest["images"] = images
 
     ready_families = {item["family"] for item in images if item.get("status") == "ready"}
