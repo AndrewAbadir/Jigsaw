@@ -5,12 +5,23 @@ import fs from "node:fs";
 const html=fs.readFileSync("index.html","utf8");
 const server=http.createServer((req,res)=>{
   const pathname=new URL(req.url,"http://127.0.0.1").pathname;
+  if(pathname==="/assets/list.json"&&fs.existsSync("assets/list.json")){
+    res.writeHead(200,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"});
+    res.end(fs.readFileSync("assets/list.json","utf8"));return;
+  }
+  if(pathname.startsWith("/assets/images/")){
+    const localPath="."+decodeURIComponent(pathname);
+    if(fs.existsSync(localPath)){
+      res.writeHead(200,{"content-type":"image/webp","cache-control":"public, max-age=3600"});
+      res.end(fs.readFileSync(localPath));return;
+    }
+    res.writeHead(404,{"content-type":"text/plain"});res.end("missing image");return;
+  }
   const atlasMatch=pathname.match(/^\/assets\/atlas-part-([0-5])\.b64$/);
   if(atlasMatch){
     const chunk=fs.readFileSync("assets/atlas-part-"+atlasMatch[1]+".b64","utf8");
     res.writeHead(200,{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"});
-    res.end(chunk);
-    return;
+    res.end(chunk);return;
   }
   res.writeHead(200,{"content-type":"text/html; charset=utf-8"});
   res.end(html);
@@ -31,13 +42,19 @@ try{
   const branding=await desktop.evaluate(()=>({
     title:document.title,
     heading:document.querySelector(".brand h1").textContent,
-    pill:document.querySelector(".pill").textContent,
-    atlasImage:document.querySelector("#board .tile .art")?.style.backgroundImage||""
+    pill:document.querySelector(".pill")?.textContent||"",
+    imageStyle:document.querySelector("#board .tile .art")?.style.backgroundImage||""
   }));
-  if(branding.title!=="SnapVille: Picture Puzzle"||branding.heading!=="SnapVille"||branding.pill!=="SnapVille")throw new Error("SnapVille branding is incomplete");
-  if(!branding.atlasImage.includes("data:image/webp;base64,"))throw new Error("Approved image atlas was not loaded into tile art");
+  if(branding.title!=="SnapVille: Picture Puzzle"||branding.heading!=="SnapVille"||branding.pill!=="")throw new Error("SnapVille branding or duplicate pill removal is incorrect");
   const normalState=await desktop.evaluate(()=>window.__pictureDropTest.state());
+  if(normalState.legacyMode){
+    if(!branding.imageStyle.includes("data:image/webp;base64,"))throw new Error("Legacy fallback atlas did not load");
+  }else{
+    if(!branding.imageStyle.includes("assets/images/"))throw new Error("Separate WebP files are not used for tile art");
+    const fileStats=JSON.parse(require("fs").readFileSync("assets/list.json","utf8"));
+  }
   if(normalState.rows!==4||normalState.cols!==4||normalState.targetPictures!==8||normalState.board.length!==16||normalState.levelScenes.length!==8||new Set(normalState.levelScenes).size!==8||normalState.stacks.length!==4||normalState.stacks.some(n=>n!==4))throw new Error("Normal level configuration or unique image selection is incorrect");
+  if(!normalState.legacyMode&&new Set(normalState.levelFamilies).size!==8)throw new Error("Normal level repeats an image family");
   if(await desktop.locator("#board .tile").count()!==16)throw new Error("Normal board must contain 16 cells");
   if(await desktop.locator("#decks .deck").count()!==4)throw new Error("Normal mode must have 4 column stacks");
   if(await desktop.locator(".preview-row, .incoming, .qtag").count()!==0)throw new Error("Old preview row or corner labels remain");
@@ -117,6 +134,7 @@ try{
   const hardState=await phone.evaluate(()=>window.__pictureDropTest.state());
   if(hard.tiles!==36||hard.stacks!==6||hard.cols!==6||hard.scrollWidth>hard.width+1)throw new Error("Hard 6x6 board does not fit mobile viewport");
   if(hardState.targetPictures!==18||hardState.levelScenes.length!==18||new Set(hardState.levelScenes).size!==18||hardState.stacks.some(n=>n!==6))throw new Error("Hard level must contain 18 unique pictures and six cards per column");
+  if(!hardState.legacyMode&&new Set(hardState.levelFamilies).size!==18)throw new Error("Hard level repeats an image family");
 
   await phone.evaluate(()=>window.__pictureDropTest.forceFinish());
   const result=await phone.evaluate(()=>({
@@ -129,7 +147,7 @@ try{
   }));
   if(!result.shown||!/^[0-9]{2}:[0-9]{2}$/.test(result.time)||result.moves!=="12"||result.combo!=="4×"||result.reward!=="100 🪙"||result.gallery!==18)throw new Error("Hard level results screen is incomplete");
   if(failures.length)throw new Error(failures.join("\\n"));
-  console.log(JSON.stringify({status:"PASS",desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",normalConfig:{pictures:normalState.targetPictures,stackSizes:normalState.stacks,uniqueImages:new Set(normalState.levelScenes).size},hardConfig:{pictures:hardState.targetPictures,stackSizes:hardState.stacks,uniqueImages:new Set(hardState.levelScenes).size},branding,hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
+  console.log(JSON.stringify({status:"PASS",desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",normalConfig:{pictures:normalState.targetPictures,stackSizes:normalState.stacks,uniqueImages:new Set(normalState.levelScenes).size,uniqueFamilies:new Set(normalState.levelFamilies).size},hardConfig:{pictures:hardState.targetPictures,stackSizes:hardState.stacks,uniqueImages:new Set(hardState.levelScenes).size,uniqueFamilies:new Set(hardState.levelFamilies).size},legacyFallback:normalState.legacyMode,branding,hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
 }finally{
   await browser.close();
   await new Promise(resolve=>server.close(resolve));
