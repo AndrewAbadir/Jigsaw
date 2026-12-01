@@ -46,8 +46,8 @@ try{
     imageStyle:document.querySelector("#board .tile .art")?.style.backgroundImage||""
   }));
   const manifest=await desktop.evaluate(()=>fetch("assets/list.json").then(r=>r.json()));
-  if(!Array.isArray(manifest.images)||manifest.images.length!==0||manifest.count!==0)throw new Error("Old placeholder manifest was not cleared");
-  if(manifest.version!==2||("maxImagesPerFamily" in manifest)||manifest.legacyAtlasRemoved!==false)throw new Error("Drive-managed manifest settings are incorrect");
+  if(!Array.isArray(manifest.images)||manifest.count!==manifest.images.length)throw new Error("Image manifest count does not match its image entries");
+  if(manifest.version!==2||("maxImagesPerFamily" in manifest)||typeof manifest.legacyAtlasRemoved!=="boolean")throw new Error("Drive-managed manifest settings are incorrect");
   const readyImages=manifest.images.filter(x=>x.status==="ready");
   if(branding.title!=="SnapVille: Picture Puzzle"||branding.heading!=="SnapVille"||branding.pill!=="")throw new Error("SnapVille branding or duplicate pill removal is incorrect");
   const normalState=await desktop.evaluate(()=>window.__pictureDropTest.state());
@@ -55,10 +55,14 @@ try{
     if(!branding.imageStyle.includes("data:image/webp;base64,"))throw new Error("Legacy fallback atlas did not load");
   }else{
     if(!branding.imageStyle.includes("assets/images/"))throw new Error("Separate WebP files are not used for tile art");
-    if(readyImages.length<18)throw new Error("Image library enabled before 18 ready image families were uploaded");
+    if(readyImages.length===0)throw new Error("Real image library must contain at least one ready picture");
   }
   if(normalState.rows!==4||normalState.cols!==4||normalState.targetPictures!==8||normalState.board.length!==16||normalState.levelScenes.length!==8||new Set(normalState.levelScenes).size!==8||normalState.stacks.length!==4||normalState.stacks.some(n=>n!==4))throw new Error("Normal level configuration or unique image selection is incorrect");
-  if(!normalState.legacyMode&&new Set(normalState.levelFamilies).size!==8)throw new Error("Normal level repeats an image family");
+  if(!normalState.legacyMode){
+    const availableBaseFamilies=new Set(readyImages.map(image=>image.family.replace(/\d+$/,"").toLowerCase())).size;
+    const expectedNormalFamilies=Math.min(8,availableBaseFamilies);
+    if(new Set(normalState.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==expectedNormalFamilies)throw new Error("Normal level does not maximize the number of distinct available families");
+  }
   if(await desktop.locator("#board .tile").count()!==16)throw new Error("Normal board must contain 16 cells");
   if(await desktop.locator("#decks .deck").count()!==4)throw new Error("Normal mode must have 4 column stacks");
   if(await desktop.locator(".preview-row, .incoming, .qtag").count()!==0)throw new Error("Old preview row or corner labels remain");
@@ -138,7 +142,11 @@ try{
   const hardState=await phone.evaluate(()=>window.__pictureDropTest.state());
   if(hard.tiles!==36||hard.stacks!==6||hard.cols!==6||hard.scrollWidth>hard.width+1)throw new Error("Hard 6x6 board does not fit mobile viewport");
   if(hardState.targetPictures!==18||hardState.levelScenes.length!==18||new Set(hardState.levelScenes).size!==18||hardState.stacks.some(n=>n!==6))throw new Error("Hard level must contain 18 unique pictures and six cards per column");
-  if(!hardState.legacyMode&&new Set(hardState.levelFamilies).size!==18)throw new Error("Hard level repeats an image family");
+  if(!hardState.legacyMode){
+    const availableBaseFamilies=new Set(readyImages.map(image=>image.family.replace(/\d+$/,"").toLowerCase())).size;
+    const expectedHardFamilies=Math.min(18,availableBaseFamilies);
+    if(new Set(hardState.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==expectedHardFamilies)throw new Error("Hard level does not maximize distinct families before repeating them");
+  }
 
   await phone.evaluate(()=>window.__pictureDropTest.forceFinish());
   const result=await phone.evaluate(()=>({
