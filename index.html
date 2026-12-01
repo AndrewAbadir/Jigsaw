@@ -88,6 +88,15 @@ let levelScenes = [];
 let rows=4,cols=4,board=[],stacks=[],selectedAnchor=-1,selectedCells=[],score=0,totalClears=0,coins=0,moves=0,combo=0,bestCombo=0,level=1,levelClears=0,locked=false,dragFrom=-1,dragPointer=null,suppressClick=false,gallery=[],pictureUid=0,pieceUid=0,levelStartedAt=Date.now(),currentReward=50,levelMode="mixed",levelTopic="",lastThemedFamily="";
 const artCache={};
 let hintCells=[];
+function makeEmergencyImageLibrary(count){
+ const library=[];
+ for(let i=0;i<count;i++){
+  const hue=(i*137.508)%360;
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="hsl('+hue+',72%,78%)"/><stop offset="1" stop-color="hsl('+((hue+55)%360)+',65%,43%)"/></linearGradient></defs><rect width="1024" height="1024" rx="90" fill="url(#g)"/><circle cx="512" cy="512" r="'+(180+(i%4)*38)+'" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="34"/><path d="M180 720 Q512 '+(120+i*13)+' 844 720" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="30" stroke-linecap="round"/><circle cx="'+(310+(i%5)*75)+'" cy="'+(280+(i%3)*95)+'" r="54" fill="#fff" fill-opacity=".7"/></svg>';
+  library.push({id:"fallback-"+(i+1),index:i+1,title:"Picture "+(i+1),family:"fallback-"+(i+1),file:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+ }
+ return library;
+}
 function makePiece(id,q,scene){
  const url=legacyMode?PUZZLE_ATLAS:scene.file;
  return {uid:++pieceUid,id,q,scene:scene.id,image:scene,family:scene.family,art:"url("+url+")"};
@@ -119,6 +128,7 @@ function familyGroupKey(family){
 }
 function pickLevelImages(count,levelNumber){
  const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY;
+ if(!pool.length)throw new Error("No puzzle images are available.");
  const hard=isHardLevel(levelNumber);
  // The legacy atlas has no real folder-family metadata, so keep its preview levels mixed.
  if(legacyMode)return {images:shuffleArray(pool.slice()).slice(0,count),mode:hard?"hard":"mixed",topic:"",family:""};
@@ -127,16 +137,18 @@ function pickLevelImages(count,levelNumber){
   if(!byFolder.has(image.family))byFolder.set(image.family,[]);
   byFolder.get(image.family).push(image);
  });
- const mode=hard?"hard":(normalLevelNumber(levelNumber)%3===0?"mixed":"themed");
+ let mode=hard?"hard":(normalLevelNumber(levelNumber)%3===0?"mixed":"themed");
  if(mode==="themed"){
-  // Themed levels use the exact folder, so dogs1 and dogs2 are different topics.
+  // Only enable themed levels when at least two eligible folders exist.
   const eligible=[...byFolder.entries()].filter(([,images])=>images.length>=count);
   const alternatives=eligible.filter(([family])=>family!==lastThemedFamily);
-  if(!alternatives.length){
-   throw new Error("No eligible topic folder is available for this level. A topic needs at least "+count+" images, and the previous topic folder cannot repeat.");
+  if(alternatives.length){
+   const [family,choices]=shuffleArray(alternatives)[0];
+   return {images:shuffleArray(choices.slice()).slice(0,count),mode:"themed",topic:family,family};
   }
-  const [family,choices]=shuffleArray(alternatives)[0];
-  return {images:shuffleArray(choices.slice()).slice(0,count),mode:"themed",topic:family,family};
+  // Not enough topic folders (or no alternative to the previous topic):
+  // gracefully turn this normal level into a mixed level.
+  mode="mixed";
  }
  // Mixed and hard levels merge folders that share the same base name.
  const byMixedFamily=new Map();
@@ -145,15 +157,29 @@ function pickLevelImages(count,levelNumber){
   if(!byMixedFamily.has(key))byMixedFamily.set(key,[]);
   byMixedFamily.get(key).push(image);
  });
- if(byMixedFamily.size<count){
-  throw new Error("Level requires "+count+" different image families, but only "+byMixedFamily.size+" are available.");
+ // First take one distinct image from as many different families as possible.
+ const familyKeys=shuffleArray([...byMixedFamily.keys()]);
+ const images=[];
+ const usedIds=new Set();
+ familyKeys.slice(0,count).forEach(family=>{
+  const choices=shuffleArray(byMixedFamily.get(family).filter(image=>!usedIds.has(image.id)));
+  if(choices.length){
+   const picked=choices[0];
+   images.push(picked);
+   usedIds.add(picked.id);
+  }
+ });
+ // Then fill remaining slots with unused images, allowing family repeats.
+ const extras=shuffleArray(pool.filter(image=>!usedIds.has(image.id)));
+ while(images.length<count&&extras.length){
+  const picked=extras.pop();
+  images.push(picked);
+  usedIds.add(picked.id);
  }
- const selectedFamilies=shuffleArray([...byMixedFamily.keys()]).slice(0,count);
- const images=shuffleArray(selectedFamilies.map(family=>{
-  const choices=byMixedFamily.get(family);
-  return choices[Math.floor(Math.random()*choices.length)];
- }));
- return {images,mode,topic:"",family:""};
+ // If there are fewer source images than slots, reuse images only as a last resort.
+ const reusable=shuffleArray(pool.slice());
+ while(images.length<count)images.push(reusable[(images.length-count+reusable.length)%reusable.length]);
+ return {images:shuffleArray(images),mode,topic:"",family:""};
 }
 function shuffleArray(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
 function isHardLevel(n){return n%5===0;}
@@ -443,23 +469,22 @@ async function bootGame(){
    }));
    readyImages.push(...checked.filter(Boolean));
   }
-  const readyMixedFamilies=new Set(readyImages.map(image=>familyGroupKey(image.family)));
-  const familyImageCounts=new Map();
-  readyImages.forEach(image=>familyImageCounts.set(image.family,(familyImageCounts.get(image.family)||0)+1));
-  const eligibleTopicFamilies=[...familyImageCounts.values()].filter(count=>count>=8).length;
-  if(readyImages.length<18||readyMixedFamilies.size<18||eligibleTopicFamilies<2){
-   throw new Error("Need 18 ready images from 18 different mixed families, plus at least 2 exact folders with 8 images each for themed levels; found "+readyImages.length+" images across "+readyMixedFamilies.size+" mixed families and "+eligibleTopicFamilies+" eligible topic folders.");
-  }
-  PUZZLE_LIBRARY=readyImages;
+  // Image quantity/family shortages are not fatal. The level picker adapts:
+  // normal levels become mixed, while hard levels reuse families when necessary.
+  PUZZLE_LIBRARY=readyImages.length?readyImages:makeEmergencyImageLibrary(18);
+  if(!readyImages.length)console.warn("No valid library photos were found; using built-in fallback pictures.");
   legacyMode=false;
  }catch(error){
   if(manifest&&manifest.legacyAtlasRemoved){
-   throw new Error("The real SnapVille image library is not ready and the legacy atlas has already been removed: "+error.message);
+   console.warn("The real library could not be read; using built-in fallback pictures.",error.message);
+   PUZZLE_LIBRARY=makeEmergencyImageLibrary(18);
+   legacyMode=false;
+  }else{
+   console.warn("SnapVille is using the temporary legacy preview set.",error.message);
+   await loadLegacyAtlas();
+   PUZZLE_LIBRARY=LEGACY_LIBRARY;
+   legacyMode=true;
   }
-  console.warn("SnapVille is using the temporary legacy preview set until 18 real image families are available.",error.message);
-  await loadLegacyAtlas();
-  PUZZLE_LIBRARY=LEGACY_LIBRARY;
-  legacyMode=true;
  }
  resetGame();
 }
