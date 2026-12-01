@@ -177,7 +177,7 @@ function setupLevel(){
  render();
 }
 function translateGroup(anchor,target){
- if(locked||!board[anchor]||!board[target])return false;
+ if(locked||!board[anchor]||target<0||target>=board.length)return false;
  const group=getComponent(anchor);if(!group.length)return false;
  const dr=Math.floor(target/cols)-Math.floor(anchor/cols),dc=target%cols-anchor%cols;
  if(!dr&&!dc)return false;
@@ -284,6 +284,11 @@ function installE2EHooks(){
    const moving=makeSet(),target=makeSet();
    board[0]=moving[0];board[1]=moving[1];board[4]=target[0];board[5]=target[1];
    render();return {movingId:moving[0].id,targetId:target[0].id};
+  },
+  seedEmptyMoveCase:()=>{
+   rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
+   const moving=makeSet();board[0]=moving[0];board[1]=moving[1];
+   render();return {movingId:moving[0].id};
   },
   gravityCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
