@@ -11,63 +11,93 @@
   "images": [
     {
       "id": "puzzle-001",
-      "title": "SnapVille Scene 001",
+      "title": "Desert Oasis",
       "file": "assets/images/puzzle-001.webp",
-      "family": "aurora_snow"
+      "family": "desert_oasis",
+      "width": 1280,
+      "height": 1280,
+      "bytes": 110682
     },
     {
       "id": "puzzle-002",
-      "title": "SnapVille Scene 002",
+      "title": "Autumn Creek",
       "file": "assets/images/puzzle-002.webp",
-      "family": "aurora_snow"
+      "family": "autumn_woodland",
+      "width": 1280,
+      "height": 1280,
+      "bytes": 116262
     },
     {
       "id": "puzzle-003",
-      "title": "SnapVille Scene 003",
+      "title": "Sunflower Farm",
       "file": "assets/images/puzzle-003.webp",
-      "family": "aurora_snow"
+      "family": "sunflower_country",
+      "width": 1280,
+      "height": 1280,
+      "bytes": 102568
     },
     {
       "id": "puzzle-004",
-      "title": "SnapVille Scene 004",
+      "title": "Aurora Snow Lake",
       "file": "assets/images/puzzle-004.webp",
-      "family": "autumn_woodland"
+      "family": "aurora_snow",
+      "width": 1280,
+      "height": 1280,
+      "bytes": 102834
     },
     {
       "id": "puzzle-005",
-      "title": "SnapVille Scene 005",
+      "title": "Coral Reef",
       "file": "assets/images/puzzle-005.webp",
-      "family": "aurora_snow"
+      "family": "coral_reef",
+      "width": 1280,
+      "height": 1280,
+      "bytes": 105432
     },
     {
       "id": "puzzle-006",
-      "title": "SnapVille Scene 006",
+      "title": "Tulip Windmill",
       "file": "assets/images/puzzle-006.webp",
-      "family": "aurora_snow"
+      "family": "tulip_windmill",
+      "width": 1280,
+      "height": 1280,
+      "bytes": 112398
     },
     {
       "id": "puzzle-007",
-      "title": "SnapVille Scene 007",
+      "title": "Bamboo Garden",
       "file": "assets/images/puzzle-007.webp",
-      "family": "aurora_snow"
+      "family": "bamboo_temple_garden",
+      "width": 1280,
+      "height": 1280,
+      "bytes": 107286
     },
     {
       "id": "puzzle-008",
-      "title": "SnapVille Scene 008",
+      "title": "Tropical Sunset Beach",
       "file": "assets/images/puzzle-008.webp",
-      "family": "aurora_snow"
+      "family": "tropical_beach",
+      "width": 1280,
+      "height": 1280,
+      "bytes": 115302
     },
     {
       "id": "puzzle-009",
-      "title": "SnapVille Scene 009",
+      "title": "Rainbow Canyon Falls",
       "file": "assets/images/puzzle-009.webp",
-      "family": "aurora_snow"
+      "family": "rainbow_canyon",
+      "width": 1280,
+      "height": 1280,
+      "bytes": 112800
     },
     {
       "id": "puzzle-010",
-      "title": "SnapVille Scene 010",
+      "title": "Lavender Provence",
       "file": "assets/images/puzzle-010.webp",
-      "family": "aurora_snow"
+      "family": "lavender_provence",
+      "width": 1280,
+      "height": 1280,
+      "bytes": 112566
     },
     {
       "id": "puzzle-011",
