@@ -387,8 +387,6 @@ async function bootGame(){
   if(!Array.isArray(manifest.images)||manifest.images.length!==100)throw new Error("Image manifest must describe the 100-image library");
   for(const image of manifest.images){
    if(!image.id||!image.title||!image.family||!image.file||!image.file.startsWith("assets/images/"))throw new Error("Invalid image manifest entry");
-   if(!Number.isInteger(image.width)||!Number.isInteger(image.height)||image.width<768||image.height<768)throw new Error("Every image must be at least 768×768");
-   if(!Number.isInteger(image.bytes)||image.bytes<100000||image.bytes>200000)throw new Error("Every image must be between 100KB and 200KB");
   }
   // Validate actual files, not just manifest rows. Missing batch files remain inactive.
   const readyImages=[];
@@ -399,8 +397,9 @@ async function bootGame(){
      const probe=await fetch(image.file,{method:"HEAD",cache:"no-store"});
      if(!probe.ok)return null;
      const type=(probe.headers.get("content-type")||"").toLowerCase();
-     const bytes=Number(probe.headers.get("content-length")||image.bytes);
+     const bytes=Number(probe.headers.get("content-length")||image.bytes||0);
      if(type&&!type.includes("image/webp"))return null;
+     if(!Number.isInteger(image.width)||!Number.isInteger(image.height)||image.width<768||image.height<768)return null;
      if(bytes<100000||bytes>200000)return null;
      return image;
     }catch{return null;}
