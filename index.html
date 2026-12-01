@@ -546,7 +546,7 @@ function installE2EHooks(){
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
    const group=makeSet((legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY)[0]),single=makeSet((legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY)[1]);
    board[0]=group[0];board[1]=group[1];board[8]=single[0];
-   const moved=translateGroup(8,0);render();return {moved,group:getComponent(0).slice().sort((a,b)=>a-b),id:group[0].id};
+   const moved=translateGroup(8,0);render();return {moved,remaining:getComponent(1).slice().sort((a,b)=>a-b),placed:board[0]?.id===single[0].id,displaced:board[8]?.id===group[0].id,id:group[0].id};
   },
   autoBreakWeldCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);releasedWelds.clear();
