@@ -379,18 +379,16 @@ async function loadLegacyAtlas(){
  PUZZLE_ATLAS=imageUrl;
 }
 async function bootGame(){
- let loaded=false;
+ let manifest=null;
  try{
   const response=await fetch("assets/list.json",{cache:"no-store"});
   if(!response.ok)throw new Error("assets/list.json is not available");
-  const manifest=await response.json();
-  if(!Array.isArray(manifest.images)||manifest.images.length!==100)throw new Error("Image manifest must describe the 100-image library");
-  for(const image of manifest.images){
-   if(!image.id||!image.title||!image.family||!image.file||!image.file.startsWith("assets/images/"))throw new Error("Invalid image manifest entry");
-   if(image.status!=="pending"&&image.status!=="ready")throw new Error("Invalid image readiness status");
-  }
-  // Only probe batches marked ready. Pending images must not create 404 requests.
+  manifest=await response.json();
+  if(!Array.isArray(manifest.images))throw new Error("Image manifest must contain an images array");
   const candidates=manifest.images.filter(image=>image.status==="ready");
+  for(const image of candidates){
+   if(!image.id||!image.title||!image.family||!image.file||!image.file.startsWith("assets/images/"))throw new Error("Invalid image manifest entry");
+  }
   const readyImages=[];
   for(let i=0;i<candidates.length;i+=10){
    const batch=candidates.slice(i,i+10);
@@ -401,8 +399,8 @@ async function bootGame(){
      const type=(probe.headers.get("content-type")||"").toLowerCase();
      const bytes=Number(probe.headers.get("content-length")||image.bytes||0);
      if(type&&!type.includes("image/webp"))return null;
-     if(!Number.isInteger(image.width)||!Number.isInteger(image.height)||image.width<768||image.height<768)return null;
-     if(bytes<100000||bytes>200000)return null;
+     if(image.width!==1024||image.height!==1024)return null;
+     if(bytes<100*1024||bytes>200*1024)return null;
      return image;
     }catch{return null;}
    }));
@@ -410,19 +408,20 @@ async function bootGame(){
   }
   const readyFamilies=new Set(readyImages.map(image=>image.family));
   if(readyImages.length<18||readyFamilies.size<18){
-   throw new Error("Only "+readyImages.length+" of 100 WebP files are uploaded across "+readyFamilies.size+" families; Hard levels require at least 18 ready families.");
+   throw new Error("Need 18 ready images from 18 different families; found "+readyImages.length+" images across "+readyFamilies.size+" families.");
   }
   PUZZLE_LIBRARY=readyImages;
   legacyMode=false;
-  loaded=true;
  }catch(error){
-  console.warn("SnapVille is using the temporary preview image set until 18+ complete high-resolution image families are uploaded.",error.message);
+  if(manifest&&manifest.legacyAtlasRemoved){
+   throw new Error("The real SnapVille image library is not ready and the legacy atlas has already been removed: "+error.message);
+  }
+  console.warn("SnapVille is using the temporary legacy preview set until 18 real image families are available.",error.message);
   await loadLegacyAtlas();
   PUZZLE_LIBRARY=LEGACY_LIBRARY;
   legacyMode=true;
-  loaded=true;
  }
- if(loaded)resetGame();
+ resetGame();
 }
 bootGame().catch(error=>{
  console.error("SnapVille could not initialize:",error);
