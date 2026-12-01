@@ -1,0 +1,15 @@
+import { cp, mkdir, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
+
+const required = ["index.html", "assets/list.json"];
+for (const path of required) {
+  if (!existsSync(path)) {
+    throw new Error(`Required SnapVille web asset is missing: ${path}`);
+  }
+}
+
+await rm("www", { recursive: true, force: true });
+await mkdir("www", { recursive: true });
+await cp("index.html", "www/index.html");
+await cp("assets", "www/assets", { recursive: true });
+console.log("SnapVille web game copied to www/ for Capacitor.");
