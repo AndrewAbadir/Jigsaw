@@ -154,7 +154,7 @@ try{
   // 17 small families plus dogs1/dogs2 produce 18 mixed families.
   const syntheticSpec=[
     {family:"Dogs1",count:8},{family:"Dogs2",count:8},
-    ...Array.from({length:17},(_,i)=>({family:"SmallFamily"+String(i+1).padStart(2,"0"),count:1}))
+    ...Array.from({length:17},(_,i)=>({family:"SmallFamily"+String.fromCharCode(65+i),count:1}))
   ];
   const syntheticCount=await desktop.evaluate(spec=>window.__pictureDropTest.configureTestLibrary(spec),syntheticSpec);
   if(syntheticCount!==33)throw new Error("Synthetic image library setup failed");
