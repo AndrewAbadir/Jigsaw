@@ -54,7 +54,7 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
 </head>
 <body>
 <main class="app">
- <header class="top"><div class="brand"><div class="logo">🧩</div><div><h1>SnapVille</h1><small>PICTURE PUZZLE</small></div></div><div class="pill">SnapVille</div></header>
+ <header class="top"><div class="brand"><div class="logo">🧩</div><div><h1>SnapVille</h1><small>PICTURE PUZZLE</small></div></div></header>
  <section class="stats"><div class="stat"><span>Score</span><strong id="score">0</strong></div><div class="stat"><span>Pictures</span><strong id="clears">0</strong></div><div class="stat"><span>Moves</span><strong id="moves">0</strong></div><div class="stat"><span>Coins</span><strong id="coins">0</strong></div></section>
  <section class="level-card"><div><h2 id="levelTitle">Level 1 · First Look</h2><p id="levelSub">Complete 8 pictures, then clear the board</p></div><div><div class="progress"><i id="progress"></i></div><p style="text-align:right;margin:5px 0 0;font-size:10px;color:#607181" id="progressText">0 / 8</p></div></section>
  <section class="decks-wrap"><div class="decks-title"><b>Incoming cards</b><span>Each column refills from its own stack</span></div><div class="decks" id="decks"></div></section>
@@ -76,28 +76,57 @@ const LEVEL_CONFIG = Object.freeze({
  normal: { boardSize: 4, pictures: 8, cardsPerColumn: 4, reward: 50 },
  hard:   { boardSize: 6, pictures: 18, cardsPerColumn: 6, reward: 100 }
 });
-const AVAILABLE_PUZZLES = 19;
+const AVAILABLE_PUZZLES = 100;
 let PUZZLE_ATLAS = "";
+let PUZZLE_LIBRARY = [];
+let LEGACY_LIBRARY = Array.from({length:19},(_,i)=>({
+ id:"legacy-"+(i+1),index:i+1,title:"Legacy picture "+(i+1),
+ file:"",family:"legacy-"+(i+1),palette:"legacy"
+}));
+let legacyMode = true;
 let targetPictures = LEVEL_CONFIG.normal.pictures;
 let levelScenes = [];
 let rows=4,cols=4,board=[],stacks=[],selectedAnchor=-1,selectedCells=[],score=0,totalClears=0,coins=0,moves=0,combo=0,bestCombo=0,level=1,levelClears=0,locked=false,dragFrom=-1,dragPointer=null,suppressClick=false,gallery=[],pictureUid=0,pieceUid=0,levelStartedAt=Date.now(),currentReward=50;
 const artCache={};
 let hintCells=[];
 function makePiece(id,q,scene){
- return {uid:++pieceUid,id,q,scene,art:"url("+PUZZLE_ATLAS+")"};
+ const url=legacyMode?PUZZLE_ATLAS:scene.file;
+ return {uid:++pieceUid,id,q,scene:scene.id,image:scene,family:scene.family,art:"url("+url+")"};
 }
-function makeSet(scene=1+Math.floor(Math.random()*AVAILABLE_PUZZLES)){
+function makeSet(scene=null){
+ if(!scene){
+  const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY;
+  scene=pool[Math.floor(Math.random()*pool.length)];
+ }
  const id=++pictureUid;
  return [0,1,2,3].map(q=>makePiece(id,q,scene));
 }
 function tileBackgroundPosition(scene,q){
- const index=scene-1,col=index%5,row=Math.floor(index/5);
- const x=col*2+(q%2),y=row*2+Math.floor(q/2);
- return (x/9*100)+"% "+(y/7*100)+"%";
+ if(legacyMode){
+  const index=scene.index-1,col=index%5,row=Math.floor(index/5);
+  const x=col*2+(q%2),y=row*2+Math.floor(q/2);
+  return (x/9*100)+"% "+(y/7*100)+"%";
+ }
+ return (q%2===0?"0%":"100%")+" "+(q<2?"0%":"100%");
 }
 function galleryBackgroundPosition(scene){
- const index=scene-1,col=index%5,row=Math.floor(index/5);
+ const index=scene.index-1,col=index%5,row=Math.floor(index/5);
  return (col/4*100)+"% "+(row/3*100)+"%";
+}
+function pickLevelImages(count){
+ const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY;
+ if(legacyMode)return shuffleArray(pool.slice()).slice(0,count);
+ const byFamily=new Map();
+ pool.forEach(image=>{
+  if(!byFamily.has(image.family))byFamily.set(image.family,[]);
+  byFamily.get(image.family).push(image);
+ });
+ if(byFamily.size<count)throw new Error("Level requires "+count+" distinct families, but only "+byFamily.size+" are available.");
+ const selectedFamilies=shuffleArray([...byFamily.keys()]).slice(0,count);
+ return shuffleArray(selectedFamilies.map(family=>{
+  const choices=byFamily.get(family);
+  return choices[Math.floor(Math.random()*choices.length)];
+ }));
 }
 function shuffleArray(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
 function isHardLevel(n){return n%5===0;}
@@ -164,7 +193,7 @@ function renderBoard(){
   if(f.left)cl.push("weld-left");if(f.right)cl.push("weld-right");if(f.top)cl.push("weld-top");if(f.bottom)cl.push("weld-bottom");
   if(selectedCells.includes(i))cl.push("group-selected","selected");if(hintCells.includes(i))cl.push("target");
   b.className=cl.join(" ");b.dataset.index=i;b.setAttribute("aria-label",p?"Picture tile":"Empty space");
-  if(p){b.dataset.picture=p.id;b.dataset.corner=p.q;const art=document.createElement("span");art.className="art";art.style.backgroundImage=p.art;art.style.backgroundPosition=tileBackgroundPosition(p.scene,p.q);b.appendChild(art);const shine=document.createElement("span");shine.className="shine";b.appendChild(shine);}
+  if(p){b.dataset.picture=p.id;b.dataset.corner=p.q;const art=document.createElement("span");art.className="art";art.style.backgroundImage=p.art;art.style.backgroundPosition=tileBackgroundPosition(p.image,p.q);b.appendChild(art);const shine=document.createElement("span");shine.className="shine";b.appendChild(shine);}
   b.addEventListener("pointerdown",e=>pointerDown(e,i));b.addEventListener("click",()=>tap(i));el.appendChild(b);
  });
  renderDecks();updateStats();
@@ -179,7 +208,7 @@ function setupLevel(){
  selectedAnchor=-1;selectedCells=[];hintCells=[];locked=false;dragFrom=-1;dragPointer=null;
  moves=0;combo=0;bestCombo=0;levelClears=0;gallery=[];pictureUid=0;pieceUid=0;levelStartedAt=Date.now();
  // Pick without replacement: a picture can appear only once in this level.
- levelScenes=shuffleArray(Array.from({length:AVAILABLE_PUZZLES},(_,i)=>i+1)).slice(0,targetPictures);
+ levelScenes=pickLevelImages(targetPictures);
  const sets=levelScenes.map(scene=>makeSet(scene));
  const initialPictures=(rows*cols)/4;
  board=shuffleArray(sets.slice(0,initialPictures).flat());
@@ -267,7 +296,15 @@ function resolveMatches(matches){
 }
 function formatGallery(){
  const host=$("gallery");host.innerHTML="";
- gallery.forEach((scene,i)=>{const item=document.createElement("div");item.className="gallery-item";item.style.backgroundImage="url("+PUZZLE_ATLAS+")";item.style.backgroundSize="500% 400%";item.style.backgroundPosition=galleryBackgroundPosition(scene);item.title="Completed picture "+(i+1);host.appendChild(item);});
+ gallery.forEach((sceneId,i)=>{
+  const scene=(legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY).find(image=>image.id===sceneId);
+  if(!scene)return;
+  const item=document.createElement("div");item.className="gallery-item";
+  item.style.backgroundImage="url("+(legacyMode?PUZZLE_ATLAS:scene.file)+")";
+  item.style.backgroundSize=legacyMode?"500% 400%":"cover";
+  item.style.backgroundPosition=legacyMode?galleryBackgroundPosition(scene):"center";
+  item.title=scene.title||("Completed picture "+(i+1));host.appendChild(item);
+ });
 }
 function finishLevel(){
  locked=true;const elapsed=Date.now()-levelStartedAt;coins+=currentReward;
@@ -299,61 +336,78 @@ function installE2EHooks(){
  if(!new URLSearchParams(location.search).has("e2e"))return;
  window.__pictureDropTest={
   comboMessageForTest:n=>{combo=n;return comboMessage();},
-  state:()=>({rows,cols,board:board.map(p=>p?{id:p.id,q:p.q,scene:p.scene}:null),stacks:stacks.map(x=>x.length),level,levelClears,targetPictures,levelScenes:levelScenes.slice(),moves,combo,bestCombo}),
+  state:()=>({rows,cols,board:board.map(p=>p?{id:p.id,q:p.q,scene:p.scene,family:p.family}:null),stacks:stacks.map(x=>x.length),level,levelClears,targetPictures,legacyMode,levelScenes:levelScenes.map(x=>x.id),levelFamilies:levelScenes.map(x=>x.family),moves,combo,bestCombo}),
   setLevel:n=>{level=n;setupLevel();},
   seedWeldCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
-   const moving=makeSet(1),target=makeSet(2);
+   const moving=makeSet(legacyMode?LEGACY_LIBRARY[0]:PUZZLE_LIBRARY[0]),target=makeSet(legacyMode?LEGACY_LIBRARY[1]:PUZZLE_LIBRARY[1]);
    board[0]=moving[0];board[1]=moving[1];board[4]=target[0];board[5]=target[1];
    render();return {movingId:moving[0].id,targetId:target[0].id};
   },
   seedEmptyMoveCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
-   const moving=makeSet();board[0]=moving[0];board[1]=moving[1];
+   const moving=makeSet(legacyMode?LEGACY_LIBRARY[2]:PUZZLE_LIBRARY[2]);board[0]=moving[0];board[1]=moving[1];
    render();return {movingId:moving[0].id};
   },
   gravityCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
-   const a=makeSet(3)[0],b=makeSet(4)[1],c=makeSet(5)[2],d=makeSet(6)[3];
+   const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY;
+    const a=makeSet(pool[2])[0],b=makeSet(pool[3])[1],c=makeSet(pool[4])[2],d=makeSet(pool[5])[3];
    board[0]=a;board[8]=b;board[12]=c;stacks[0].push(d);
    settleAndRefill();render();
    return {top:board[0]?.id,afterGravity:[board[4]?.id,board[8]?.id,board[12]?.id],deck:stacks[0].length,expected:{a:a.id,b:b.id,c:c.id,d:d.id}};
   },
   forceFinish:()=>{
    board=Array(rows*cols).fill(null);stacks=Array.from({length:cols},()=>[]);
-   levelClears=targetPictures;moves=12;bestCombo=4;gallery=levelScenes.slice();
+   levelClears=targetPictures;moves=12;bestCombo=4;gallery=levelScenes.map(image=>image.id);
    finishLevel();
   }
  };
 }
 installE2EHooks();
-async function bootGame(){
- const parts=await Promise.all(
-  Array.from({length:6},(_,i)=>
-   fetch("assets/atlas-part-"+i+".b64",{cache:"force-cache"}).then(response=>{
-    if(!response.ok)throw new Error("Puzzle atlas chunk "+i+" returned "+response.status);
-    return response.text();
-   })
-  )
- );
+async function loadLegacyAtlas(){
+ const parts=await Promise.all(Array.from({length:6},(_,i)=>
+  fetch("assets/atlas-part-"+i+".b64",{cache:"force-cache"}).then(response=>{
+   if(!response.ok)throw new Error("Legacy atlas chunk "+i+" returned "+response.status);
+   return response.text();
+  })
+ ));
  const base64=parts.join("").replace(/\s/g,"");
- if(base64.length!==27456||!base64.startsWith("UklGR"))throw new Error("SnapVille image atlas data is incomplete");
+ if(!base64.startsWith("UklGR"))throw new Error("Legacy atlas data is incomplete");
  const imageUrl="data:image/webp;base64,"+base64;
- const imageProbe=new Image();
- imageProbe.src=imageUrl;
- await imageProbe.decode();
- if(imageProbe.width!==360||imageProbe.height!==288)throw new Error("Unexpected SnapVille image atlas dimensions");
+ const probe=new Image();probe.src=imageUrl;await probe.decode();
+ if(probe.width!==360||probe.height!==288)throw new Error("Unexpected legacy atlas dimensions");
  PUZZLE_ATLAS=imageUrl;
- resetGame();
+}
+async function bootGame(){
+ let loaded=false;
+ try{
+  const response=await fetch("assets/list.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("assets/list.json is not available yet");
+  const manifest=await response.json();
+  if(!Array.isArray(manifest.images)||manifest.images.length!==100)throw new Error("Image manifest must contain exactly 100 images");
+  const families=new Set(manifest.images.map(image=>image.family));
+  if(families.size<18)throw new Error("The library needs at least 18 distinct image families for Hard levels");
+  for(const image of manifest.images){
+   if(!image.id||!image.title||!image.family||!image.file||!image.file.startsWith("assets/images/"))throw new Error("Invalid image manifest entry");
+  }
+  const probe=await fetch(manifest.images[0].file,{method:"HEAD",cache:"no-store"});
+  if(!probe.ok)throw new Error("Individual WebP image files have not been uploaded yet");
+  PUZZLE_LIBRARY=manifest.images;
+  legacyMode=false;
+  loaded=true;
+ }catch(error){
+  console.warn("SnapVille high-resolution image library is not installed yet; using legacy preview until assets/images is uploaded.",error.message);
+  await loadLegacyAtlas();
+  PUZZLE_LIBRARY=LEGACY_LIBRARY;
+  legacyMode=true;
+  loaded=true;
+ }
+ if(loaded)resetGame();
 }
 bootGame().catch(error=>{
- console.error("SnapVille failed to load approved puzzle images:",error);
- const boardEl=$("board");
- boardEl.innerHTML="";
- const message=document.createElement("p");
- message.style.cssText="grid-column:1/-1;text-align:center;color:#704f32;padding:24px 12px";
- message.textContent="Could not load the puzzle pictures. Please reload the game.";
- boardEl.appendChild(message);
+ console.error("SnapVille could not initialize:",error);
+ $("board").innerHTML="<p style='grid-column:1/-1;text-align:center;color:#704f32;padding:24px 12px'>Could not load the puzzle pictures. Please reload the game.</p>";
 });
 })();</script>
 </body>
