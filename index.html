@@ -353,20 +353,16 @@ function translateGroup(anchor,target){
  const sourceShape=group.slice().sort((a,b)=>a-b).join(",");
  for(const component of destinationGroups.values()){
   const displaced=component.filter(cell=>dstOnly.includes(cell));
-  const remains=component.filter(cell=>!dstSet.has(cell));
-  if(!remains.length){
-   // A complete destination group may be exchanged as one rigid shape.
-   if(component.length!==group.length)return false;
-   const translatedBack=component.map(cell=>cell-dr*cols-dc).sort((a,b)=>a-b).join(",");
-   if(translatedBack!==sourceShape)return false;
-  }else{
-   // Dropping onto only part of a welded group automatically releases the
-   // seams around the displaced tile(s); the untouched remainder stays welded.
-   const displacedSet=new Set(displaced);
-   displaced.forEach(cell=>cellNeighbors(cell).forEach(neighbor=>{
-    if(component.includes(neighbor)&&!displacedSet.has(neighbor))releasedWelds.add(weldKey(board[cell],board[neighbor]));
-   }));
-  }
+  if(!displaced.length)continue;
+  const displacedSet=new Set(displaced),fullyDisplaced=displaced.length===component.length;
+  const translatedBack=component.map(cell=>cell-dr*cols-dc).sort((a,b)=>a-b).join(",");
+  const sameRigidShape=fullyDisplaced&&component.length===group.length&&translatedBack===sourceShape;
+  if(sameRigidShape)continue;
+  // Partial drops cut only the boundary. Full drops into a different shape
+  // release internal seams rather than rejecting the player's move.
+  displaced.forEach(cell=>cellNeighbors(cell).forEach(neighbor=>{
+   if(component.includes(neighbor)&&(!displacedSet.has(neighbor)||fullyDisplaced))releasedWelds.add(weldKey(board[cell],board[neighbor]));
+  }));
  }
  const proj=i=>Math.floor(i/cols)*dr+(i%cols)*dc,perp=i=>Math.floor(i/cols)*dc-(i%cols)*dr;
  const order=(a,b)=>proj(a)-proj(b)||perp(a)-perp(b);
@@ -554,6 +550,13 @@ function installE2EHooks(){
    board[0]=merged[0];board[1]=merged[1];board[5]=merged[3];board[9]=single[0];
    const moved=translateGroup(9,5);render();
    return {moved,sourceId:single[0].id,oldTileId:merged[3].id,remaining:getAllComponents().filter(g=>g.length>1).map(g=>g.slice().sort((a,b)=>a-b)),board:board.map(p=>p?{id:p.id,q:p.q}:null),releasedWeldCount:releasedWelds.size};
+  },
+  moveGroupOntoSinglesCase:()=>{
+   rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);releasedWelds.clear();
+   const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY,source=makeSet(pool[0]),first=makeSet(pool[1]),second=makeSet(pool[2]);
+   board[0]=source[0];board[1]=source[1];board[4]=first[0];board[5]=second[0];
+   const moved=translateGroup(0,4);render();
+   return {moved,sourceId:source[0].id,firstId:first[0].id,secondId:second[0].id,board:board.map(p=>p?.id||null),weldGroups:getAllComponents().filter(g=>g.length>1).map(g=>g.slice().sort((a,b)=>a-b))};
   },
   gravityWeldCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
