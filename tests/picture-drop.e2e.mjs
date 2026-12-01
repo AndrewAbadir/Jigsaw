@@ -187,6 +187,44 @@ try{
   if(four.levelMode!=="themed"||four.levelTopic===two.levelTopic)throw new Error("Themed folder must not repeat the last themed folder after a mixed level");
   if(five.levelMode!=="hard"||five.targetPictures!==18||five.levelFamilies.length!==18||new Set(five.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==18||(five.levelFamilies.includes("Dogs1")&&five.levelFamilies.includes("Dogs2")))throw new Error("Hard level must contain 18 distinct base families and only one dogs variant");
   if(six.levelMode!=="themed"||six.levelTopic===four.levelTopic)throw new Error("Hard levels must not break the previous themed-folder memory");
+  // Small-library regression: no folder has 8 images and only 10 mixed families exist.
+  const smallLibrarySpec=Array.from({length:10},(_,i)=>({
+    family:"SmallFamily"+String.fromCharCode(65+i),count:2
+  }));
+  const smallLibraryCount=await desktop.evaluate(spec=>window.__pictureDropTest.configureTestLibrary(spec),smallLibrarySpec);
+  if(smallLibraryCount!==20)throw new Error("Small test library setup failed");
+  const smallLibraryChecks=await desktop.evaluate(()=>{
+    const originalRandom=Math.random;
+    Math.random=()=>0.999;
+    try{
+      window.__pictureDropTest.setLevel(1);
+      const normal1=window.__pictureDropTest.state();
+      window.__pictureDropTest.setLevel(2);
+      const normal2=window.__pictureDropTest.state();
+      window.__pictureDropTest.setLevel(3);
+      const normal3=window.__pictureDropTest.state();
+      window.__pictureDropTest.setLevel(5);
+      const hard=window.__pictureDropTest.state();
+      return {normal1,normal2,normal3,hard};
+    }finally{Math.random=originalRandom;}
+  });
+  for(const [name,state] of Object.entries({
+    level1:smallLibraryChecks.normal1,
+    level2:smallLibraryChecks.normal2,
+    level3:smallLibraryChecks.normal3
+  })){
+    if(state.levelMode!=="mixed"||state.levelScenes.length!==8||new Set(state.levelScenes).size!==8||new Set(state.levelFamilies).size!==8){
+      throw new Error(name+" must stay playable as a mixed 8-picture level when no folder has 8 images");
+    }
+  }
+  const smallHard=smallLibraryChecks.hard;
+  const smallHardFamilyCounts=smallHard.levelFamilies.reduce((map,family)=>map.set(family,(map.get(family)||0)+1),new Map());
+  if(smallHard.levelMode!=="hard"||smallHard.targetPictures!==18||smallHard.levelScenes.length!==18||new Set(smallHard.levelScenes).size!==18){
+    throw new Error("Hard level must fill all 18 picture slots from available unique images");
+  }
+  if(smallHardFamilyCounts.size!==10||![...smallHardFamilyCounts.values()].some(count=>count>1)){
+    throw new Error("Hard level must use all 10 available families and repeat families to reach 18 pictures");
+  }
   if(failures.length)throw new Error(failures.join("\\n"));
   console.log(JSON.stringify({status:"PASS",desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",normalConfig:{pictures:normalState.targetPictures,stackSizes:normalState.stacks,uniqueImages:new Set(normalState.levelScenes).size,uniqueFamilies:new Set(normalState.levelFamilies).size},hardConfig:{pictures:hardState.targetPictures,stackSizes:hardState.stacks,uniqueImages:new Set(hardState.levelScenes).size,uniqueFamilies:new Set(hardState.levelFamilies).size},legacyFallback:normalState.legacyMode,branding,hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
 }finally{
