@@ -46,15 +46,9 @@ try{
     imageStyle:document.querySelector("#board .tile .art")?.style.backgroundImage||""
   }));
   const manifest=await desktop.evaluate(()=>fetch("assets/list.json").then(r=>r.json()));
-  if(!Array.isArray(manifest.images)||manifest.images.length!==100)throw new Error("Manifest must contain 100 images");
-  const firstBatch=manifest.images.slice(0,10);
-  if(new Set(firstBatch.map(x=>x.family)).size!==10)throw new Error("First image batch must use 10 distinct families");
-  const familyCounts=manifest.images.reduce((counts,image)=>{counts[image.family]=(counts[image.family]||0)+1;return counts;},{});
-  if(Object.keys(familyCounts).length<40)throw new Error("Image library must contain at least 40 distinct families");
-  if(Math.max(...Object.values(familyCounts))>3)throw new Error("No image family may contain more than three images");
-  if(firstBatch.some(x=>!x.family||!x.file.startsWith("assets/images/")||x.width<768||x.height<768||x.bytes<100000||x.bytes>200000))throw new Error("First batch WebP metadata is outside the required specs");
+  if(!Array.isArray(manifest.images)||manifest.images.length!==0||manifest.count!==0)throw new Error("Old placeholder manifest was not cleared");
+  if(manifest.version!==2||manifest.maxImagesPerFamily!==3||manifest.legacyAtlasRemoved!==false)throw new Error("Drive-managed manifest settings are incorrect");
   const readyImages=manifest.images.filter(x=>x.status==="ready");
-  if(manifest.images.some(x=>x.status!=="ready"&&x.status!=="pending"))throw new Error("Manifest contains an invalid image status");
   if(branding.title!=="SnapVille: Picture Puzzle"||branding.heading!=="SnapVille"||branding.pill!=="")throw new Error("SnapVille branding or duplicate pill removal is incorrect");
   const normalState=await desktop.evaluate(()=>window.__pictureDropTest.state());
   if(normalState.legacyMode){
