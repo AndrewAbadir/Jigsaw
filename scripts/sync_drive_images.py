@@ -19,6 +19,7 @@ import json
 import os
 import re
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -140,13 +141,18 @@ def main() -> int:
 
             source_path = temp_root / relative
             source_path.parent.mkdir(parents=True, exist_ok=True)
-            result = gdown.download(
-                id=file_id,
-                output=str(source_path),
-                quiet=False,
-                use_cookies=False,
-                retries=3,
-            )
+            time.sleep(1.5)  # be gentle with Google Drive to avoid rate limits
+            try:
+                result = gdown.download(
+                    id=file_id,
+                    output=str(source_path),
+                    quiet=False,
+                    use_cookies=False,
+                    retries=3,
+                )
+            except Exception as exc:  # rate limit or permission error: skip, retry next run
+                print(f"SKIP download error ({type(exc).__name__}): {relative}")
+                result = None
             if not result or not source_path.exists():
                 print(f"SKIP download failed: {relative}")
                 ignored["download_failed"] += 1
