@@ -352,9 +352,21 @@ function translateGroup(anchor,target){
  }
  const sourceShape=group.slice().sort((a,b)=>a-b).join(",");
  for(const component of destinationGroups.values()){
-  if(component.length!==group.length||component.some(cell=>!dstSet.has(cell)))return false;
-  const translatedBack=component.map(cell=>cell-dr*cols-dc).sort((a,b)=>a-b).join(",");
-  if(translatedBack!==sourceShape)return false;
+  const displaced=component.filter(cell=>dstOnly.includes(cell));
+  const remains=component.filter(cell=>!dstSet.has(cell));
+  if(!remains.length){
+   // A complete destination group may be exchanged as one rigid shape.
+   if(component.length!==group.length)return false;
+   const translatedBack=component.map(cell=>cell-dr*cols-dc).sort((a,b)=>a-b).join(",");
+   if(translatedBack!==sourceShape)return false;
+  }else{
+   // Dropping onto only part of a welded group automatically releases the
+   // seams around the displaced tile(s); the untouched remainder stays welded.
+   const displacedSet=new Set(displaced);
+   displaced.forEach(cell=>cellNeighbors(cell).forEach(neighbor=>{
+    if(component.includes(neighbor)&&!displacedSet.has(neighbor))releasedWelds.add(weldKey(board[cell],board[neighbor]));
+   }));
+  }
  }
  const proj=i=>Math.floor(i/cols)*dr+(i%cols)*dc,perp=i=>Math.floor(i/cols)*dc-(i%cols)*dr;
  const order=(a,b)=>proj(a)-proj(b)||perp(a)-perp(b);
@@ -535,6 +547,13 @@ function installE2EHooks(){
    const group=makeSet((legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY)[0]),single=makeSet((legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY)[1]);
    board[0]=group[0];board[1]=group[1];board[8]=single[0];
    const moved=translateGroup(8,0);render();return {moved,group:getComponent(0).slice().sort((a,b)=>a-b),id:group[0].id};
+  },
+  autoBreakWeldCase:()=>{
+   rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);releasedWelds.clear();
+   const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY,merged=makeSet(pool[0]),single=makeSet(pool[1]);
+   board[0]=merged[0];board[1]=merged[1];board[5]=merged[3];board[9]=single[0];
+   const moved=translateGroup(9,5);render();
+   return {moved,sourceId:single[0].id,oldTileId:merged[3].id,remaining:getAllComponents().filter(g=>g.length>1).map(g=>g.slice().sort((a,b)=>a-b)),board:board.map(p=>p?{id:p.id,q:p.q}:null),releasedWeldCount:releasedWelds.size};
   },
   gravityWeldCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
