@@ -56,7 +56,7 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
 <main class="app">
  <header class="top"><div class="brand"><div class="logo">🧩</div><div><h1>SnapVille</h1><small>PICTURE PUZZLE</small></div></div><div class="pill">SnapVille</div></header>
  <section class="stats"><div class="stat"><span>Score</span><strong id="score">0</strong></div><div class="stat"><span>Pictures</span><strong id="clears">0</strong></div><div class="stat"><span>Moves</span><strong id="moves">0</strong></div><div class="stat"><span>Coins</span><strong id="coins">0</strong></div></section>
- <section class="level-card"><div><h2 id="levelTitle">Level 1 · First Look</h2><p id="levelSub">Complete 20 pictures, then clear the board</p></div><div><div class="progress"><i id="progress"></i></div><p style="text-align:right;margin:5px 0 0;font-size:10px;color:#607181" id="progressText">0 / 3</p></div></section>
+ <section class="level-card"><div><h2 id="levelTitle">Level 1 · First Look</h2><p id="levelSub">Complete 8 pictures, then clear the board</p></div><div><div class="progress"><i id="progress"></i></div><p style="text-align:right;margin:5px 0 0;font-size:10px;color:#607181" id="progressText">0 / 8</p></div></section>
  <section class="decks-wrap"><div class="decks-title"><b>Incoming cards</b><span>Each column refills from its own stack</span></div><div class="decks" id="decks"></div></section>
  <section class="board-wrap"><div class="board" id="board" aria-label="4 by 4 game board"></div></section>
  <div class="controls"><button id="hintBtn">✦ HINT</button><button id="shuffleBtn">⟳ SHUFFLE</button><button class="primary" id="restartBtn">↻ RESTART</button></div>
@@ -76,7 +76,7 @@ const LEVEL_CONFIG = Object.freeze({
  hard:   { boardSize: 6, pictures: 18, cardsPerColumn: 6, reward: 100 }
 });
 const AVAILABLE_PUZZLES = 19;
-const PUZZLE_ATLAS = "assets/puzzle-atlas.webp";
+let PUZZLE_ATLAS = "";
 let targetPictures = LEVEL_CONFIG.normal.pictures;
 let levelScenes = [];
 let rows=4,cols=4,board=[],stacks=[],selectedAnchor=-1,selectedCells=[],score=0,totalClears=0,coins=0,moves=0,combo=0,bestCombo=0,level=1,levelClears=0,locked=false,dragFrom=-1,dragPointer=null,suppressClick=false,gallery=[],pictureUid=0,pieceUid=0,levelStartedAt=Date.now(),currentReward=50;
@@ -326,7 +326,34 @@ function installE2EHooks(){
  };
 }
 installE2EHooks();
-resetGame();
+async function bootGame(){
+ const parts=await Promise.all(
+  Array.from({length:6},(_,i)=>
+   fetch("assets/atlas-part-"+i+".b64",{cache:"force-cache"}).then(response=>{
+    if(!response.ok)throw new Error("Puzzle atlas chunk "+i+" returned "+response.status);
+    return response.text();
+   })
+  )
+ );
+ const base64=parts.join("").replace(/\\s/g,"");
+ if(base64.length!==27456||!base64.startsWith("UklGR"))throw new Error("SnapVille image atlas data is incomplete");
+ const imageUrl="data:image/webp;base64,"+base64;
+ const imageProbe=new Image();
+ imageProbe.src=imageUrl;
+ await imageProbe.decode();
+ if(imageProbe.width!==360||imageProbe.height!==288)throw new Error("Unexpected SnapVille image atlas dimensions");
+ PUZZLE_ATLAS=imageUrl;
+ resetGame();
+}
+bootGame().catch(error=>{
+ console.error("SnapVille failed to load approved puzzle images:",error);
+ const boardEl=$("board");
+ boardEl.innerHTML="";
+ const message=document.createElement("p");
+ message.style.cssText="grid-column:1/-1;text-align:center;color:#704f32;padding:24px 12px";
+ message.textContent="Could not load the puzzle pictures. Please reload the game.";
+ boardEl.appendChild(message);
+});
 })();</script>
 </body>
 </html>
