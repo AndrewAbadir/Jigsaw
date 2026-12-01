@@ -7,7 +7,7 @@ if (!existsSync(manifestPath)) {
 }
 
 let manifest = await readFile(manifestPath, "utf8");
-const activity = manifest.match(/<activity\\b[\\s\\S]*?android:name="\\.MainActivity"[\\s\\S]*?>/);
+const activity = manifest.match(/<activity\b[\s\S]*?android:name="\.MainActivity"[\s\S]*?>/);
 if (!activity) {
   throw new Error("Could not locate the Capacitor MainActivity in AndroidManifest.xml.");
 }
