@@ -47,7 +47,7 @@ try{
   }));
   const manifest=await desktop.evaluate(()=>fetch("assets/list.json").then(r=>r.json()));
   if(!Array.isArray(manifest.images)||manifest.images.length!==0||manifest.count!==0)throw new Error("Old placeholder manifest was not cleared");
-  if(manifest.version!==2||manifest.maxImagesPerFamily!==3||manifest.legacyAtlasRemoved!==false)throw new Error("Drive-managed manifest settings are incorrect");
+  if(manifest.version!==2||("maxImagesPerFamily" in manifest)||manifest.legacyAtlasRemoved!==false)throw new Error("Drive-managed manifest settings are incorrect");
   const readyImages=manifest.images.filter(x=>x.status==="ready");
   if(branding.title!=="SnapVille: Picture Puzzle"||branding.heading!=="SnapVille"||branding.pill!=="")throw new Error("SnapVille branding or duplicate pill removal is incorrect");
   const normalState=await desktop.evaluate(()=>window.__pictureDropTest.state());
@@ -150,6 +150,42 @@ try{
     gallery:document.querySelectorAll("#gallery .gallery-item").length
   }));
   if(!result.shown||!/^[0-9]{2}:[0-9]{2}$/.test(result.time)||result.moves!=="12"||result.combo!=="4×"||result.reward!=="100 🪙"||result.gallery!==18)throw new Error("Hard level results screen is incomplete");
+  // Verify the new topic/mixed cadence with a synthetic library:
+  // 16 small families (one photo each) plus two eligible topic families (8 photos each).
+  const syntheticSpec=[
+    ...Array.from({length:16},(_,i)=>({family:"SmallFamily"+String(i+1).padStart(2,"0"),count:1})),
+    {family:"Dogs",count:8},{family:"Cats",count:8}
+  ];
+  const syntheticCount=await desktop.evaluate(spec=>window.__pictureDropTest.configureTestLibrary(spec),syntheticSpec);
+  if(syntheticCount!==32)throw new Error("Synthetic image library setup failed");
+  const selectionChecks=await desktop.evaluate(()=>{
+    const originalRandom=Math.random;
+    Math.random=()=>0;
+    try{
+      window.__pictureDropTest.setLevel(1);
+      const one=window.__pictureDropTest.state();
+      const titleOne=document.getElementById("levelTitle").textContent;
+      window.__pictureDropTest.setLevel(2);
+      const two=window.__pictureDropTest.state();
+      window.__pictureDropTest.setLevel(3);
+      const three=window.__pictureDropTest.state();
+      window.__pictureDropTest.setLevel(4);
+      const four=window.__pictureDropTest.state();
+      window.__pictureDropTest.setLevel(5);
+      const five=window.__pictureDropTest.state();
+      window.__pictureDropTest.setLevel(6);
+      const six=window.__pictureDropTest.state();
+      return {one,two,three,four,five,six,titleOne};
+    }finally{Math.random=originalRandom;}
+  });
+  const {one,two,three,four,five,six}=selectionChecks;
+  if(one.levelMode!=="themed"||one.levelFamilies.length!==8||new Set(one.levelFamilies).size!==1||!["Dogs","Cats"].includes(one.levelTopic))throw new Error("Level 1 must use 8 pictures from one eligible topic family");
+  if(selectionChecks.titleOne!=="Level 1 · "+one.levelTopic)throw new Error("The topic name is not shown in the level title");
+  if(two.levelMode!=="themed"||two.levelTopic===one.levelTopic||new Set(two.levelFamilies).size!==1)throw new Error("Consecutive themed levels must use different eligible families");
+  if(three.levelMode!=="mixed"||three.levelFamilies.length!==8||new Set(three.levelFamilies).size!==8||!three.levelFamilies.some(f=>f.startsWith("SmallFamily")))throw new Error("Every third normal level must be mixed and may use small families");
+  if(four.levelMode!=="themed"||four.levelTopic===two.levelTopic)throw new Error("Themed family must not repeat after a mixed level");
+  if(five.levelMode!=="hard"||five.targetPictures!==18||five.levelFamilies.length!==18||new Set(five.levelFamilies).size!==18)throw new Error("Hard level 5 must remain mixed across 18 different families");
+  if(six.levelMode!=="themed"||six.levelTopic===four.levelTopic)throw new Error("Hard levels must not cause the previous themed family to repeat");
   if(failures.length)throw new Error(failures.join("\\n"));
   console.log(JSON.stringify({status:"PASS",desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",normalConfig:{pictures:normalState.targetPictures,stackSizes:normalState.stacks,uniqueImages:new Set(normalState.levelScenes).size,uniqueFamilies:new Set(normalState.levelFamilies).size},hardConfig:{pictures:hardState.targetPictures,stackSizes:hardState.stacks,uniqueImages:new Set(hardState.levelScenes).size,uniqueFamilies:new Set(hardState.levelFamilies).size},legacyFallback:normalState.legacyMode,branding,hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
 }finally{
