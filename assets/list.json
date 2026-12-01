@@ -4,11 +4,9 @@
   "count": 0,
   "minResolution": 1024,
   "targetFileSizeKB": {
-    "min": 100,
     "max": 200
   },
-  "maxImagesPerFamily": 3,
-  "familyRule": "A level may contain only one image from each family.",
+  "familyRule": "A themed normal level uses 8 images from one family; mixed normal and hard levels use one image from each of 8 or 18 different families.",
   "legacyAtlasRemoved": false,
   "images": []
 }
