@@ -122,6 +122,10 @@ try{
   if([5,6,10].some(i=>tripleMoved.board[i]?.id!==triple.id)||!tripleMoved.weldGroups.some(g=>g.join(",")==="5,6,10"))throw new Error("Dragging any part of a three-piece weld must move the complete group together");
   const rigidConflict=await desktop.evaluate(()=>window.__pictureDropTest.seedRigidConflictCase());
   if(rigidConflict.moved||rigidConflict.group.join(",")!=="0,1")throw new Error("A swap must never pull only one tile out of an existing welded group");
+  const shuffleSeed=await desktop.evaluate(()=>window.__pictureDropTest.seedShuffleWeldCase());
+  await desktop.locator("#shuffleBtn").click();
+  const afterShuffle=await desktop.evaluate(()=>window.__pictureDropTest.state());
+  if(afterShuffle.board[0]?.id!==shuffleSeed.id||afterShuffle.board[1]?.id!==shuffleSeed.id||!afterShuffle.weldGroups.some(g=>g.join(",")==="0,1"))throw new Error("Shuffle must preserve welded groups as rigid units");
   const comboWords=await desktop.evaluate(()=>[2,3,4].map(n=>window.__pictureDropTest.comboMessageForTest(n)));
   if(comboWords.join("|")!=="EXCELLENT!|AMAZING!|UNBELIEVABLE!")throw new Error("Combo encouragement messages are incorrect");
   const gravityWeld=await desktop.evaluate(()=>window.__pictureDropTest.gravityWeldCase());
