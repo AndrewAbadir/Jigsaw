@@ -20,7 +20,7 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
 .board-wrap{background:linear-gradient(145deg,#f9e5c2,#dfbd8d);padding:10px;border-radius:22px;box-shadow:0 9px 0 #8d6746,0 18px 35px #07162666}
 .board{position:relative;display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:0;touch-action:none;overflow:hidden;border-radius:10px}
 .tile{--edge-right:#ffffff30;--edge-bottom:#ffffff30;aspect-ratio:1;min-width:0;min-height:0;border:0;border-radius:0;position:relative;overflow:hidden;padding:0;background:#a8b9b7;box-shadow:none;transition:filter .13s;user-select:none;-webkit-user-select:none;touch-action:none}.tile::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(90deg,transparent calc(100% - 1px),var(--edge-right) 0),linear-gradient(0deg,transparent calc(100% - 1px),var(--edge-bottom) 0)}.tile.weld-right{--edge-right:transparent}.tile.weld-bottom{--edge-bottom:transparent}
-.tile.selected{transform:none;filter:brightness(1.12);outline:2px solid #ffbd55;outline-offset:-2px;z-index:2}.tile.hint{animation:pulse .8s ease 2}.tile .art{position:absolute;inset:0;background-repeat:no-repeat;background-size:200% 200%;pointer-events:none}.tile .shine{position:absolute;inset:0;background:linear-gradient(135deg,#ffffff35,transparent 48%,#00000012);pointer-events:none}.tile.target{outline:3px solid #ffcf70;outline-offset:-3px}
+.tile.selected{transform:none;filter:brightness(1.12);outline:0;outline-offset:0;z-index:2}.tile.anchor-selected{outline:2px solid #ffbd55;outline-offset:-2px}.tile.hint{animation:pulse .8s ease 2}.tile .art{position:absolute;inset:0;background-repeat:no-repeat;background-size:200% 200%;pointer-events:none}.tile .shine{position:absolute;inset:0;background:linear-gradient(135deg,#ffffff35,transparent 48%,#00000012);pointer-events:none}.tile.target{outline:3px solid #ffcf70;outline-offset:-3px}
 .tile.empty{background:#c7ad85;box-shadow:none;border:0}.tile.empty:after{content:"";position:absolute;inset:30%;border:1px dashed #a1845f;border-radius:8px}
 @keyframes pulse{50%{transform:scale(.94);box-shadow:0 0 0 4px #ffcb65}}
 @keyframes drop{from{transform:translateY(-34px);opacity:.3}to{transform:translateY(0);opacity:1}}
@@ -40,7 +40,7 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
 .deck.empty{opacity:.35;filter:grayscale(1)}.board-wrap{padding:8px}.board{width:100%;background:#b58e64}.tile{border-radius:7px}
 .tile.weld-left{border-left-color:transparent;border-top-left-radius:0;border-bottom-left-radius:0}.tile.weld-right{border-right-color:transparent;border-top-right-radius:0;border-bottom-right-radius:0}.tile.weld-top{border-top-color:transparent;border-top-left-radius:0;border-top-right-radius:0}.tile.weld-bottom{border-bottom-color:transparent;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .tile.weld-left,.tile.weld-top{box-shadow:none}
-.tile.selected{z-index:2;filter:brightness(1.13);outline:2px solid #ffbd55;outline-offset:-2px}.tile.group-selected{filter:brightness(1.12)}.weld-frame{position:absolute;pointer-events:none;z-index:4;border:1px solid #fff9;border-radius:2px;box-shadow:0 0 2px #142b4266}
+.tile.selected{z-index:2;filter:brightness(1.13);outline:0;outline-offset:0}.tile.anchor-selected{outline:2px solid #ffbd55;outline-offset:-2px}.tile.group-selected{filter:brightness(1.12)}.weld-frame{position:absolute;pointer-events:none;z-index:4;border:1px solid #fff9;border-radius:2px;box-shadow:0 0 2px #142b4266}.weld-frame.active{border-color:#ffbd55;box-shadow:0 0 3px #ffbd5566}
 .results-modal{max-height:92vh;overflow:auto;width:min(100%,430px);padding:20px}
 .result-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0}.result-stats>div{background:#ffffff82;border:1px solid #cba879;border-radius:12px;padding:9px 3px;min-width:0}
 .result-stats small{display:block;font-size:8px;letter-spacing:.6px;font-weight:900;color:#71808a}.result-stats b{display:block;font-size:15px;margin-top:5px;white-space:nowrap}
@@ -255,7 +255,7 @@ function renderBoard(){
   const b=document.createElement("button"),f=flags[i],cl=["tile"];
   if(!p)cl.push("empty");
   if(f.left)cl.push("weld-left");if(f.right)cl.push("weld-right");if(f.top)cl.push("weld-top");if(f.bottom)cl.push("weld-bottom");
-  if(selectedCells.includes(i))cl.push("group-selected","selected");if(hintCells.includes(i))cl.push("target");
+  if(selectedCells.includes(i))cl.push("group-selected","selected");if(i===selectedAnchor)cl.push("anchor-selected");if(hintCells.includes(i))cl.push("target");
   b.className=cl.join(" ");b.dataset.index=i;b.setAttribute("aria-label",p?"Picture tile":"Empty space");
   if(p){b.dataset.picture=p.id;b.dataset.corner=p.q;const art=document.createElement("span");art.className="art";art.style.backgroundImage=p.art;art.style.backgroundSize=legacyMode?"1000% 800%":"200% 200%";art.style.backgroundPosition=tileBackgroundPosition(p.image,p.q);b.appendChild(art);const shine=document.createElement("span");shine.className="shine";b.appendChild(shine);}
   b.addEventListener("pointerdown",e=>pointerDown(e,i));b.addEventListener("click",()=>tap(i));el.appendChild(b);
@@ -264,7 +264,7 @@ function renderBoard(){
  const cellWidth=el.clientWidth/cols,cellHeight=el.clientHeight/rows;
  getAllComponents().filter(group=>group.length>1).forEach(group=>{
   const rs=group.map(i=>Math.floor(i/cols)),cs=group.map(i=>i%cols);
-  const frame=document.createElement("span");frame.className="weld-frame";
+  const frame=document.createElement("span");frame.className="weld-frame"+(group.some(i=>selectedCells.includes(i))?" active":"");
   frame.style.left=(Math.min(...cs)*cellWidth)+"px";frame.style.top=(Math.min(...rs)*cellHeight)+"px";
   frame.style.width=((Math.max(...cs)-Math.min(...cs)+1)*cellWidth)+"px";
   frame.style.height=((Math.max(...rs)-Math.min(...rs)+1)*cellHeight)+"px";el.appendChild(frame);
