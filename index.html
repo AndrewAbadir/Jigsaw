@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#142b42">
-<title>Picture Drop — Prototype</title>
+<title>SnapVille: Picture Puzzle</title>
 <style>
 :root{--navy:#142b42;--deep:#0c1d30;--cream:#fff4df;--gold:#ffd16b;--mint:#a9e5d2;--coral:#ff927f;--ink:#20384d}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--cream)}
@@ -21,7 +21,7 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
 .board-wrap{background:linear-gradient(145deg,#f9e5c2,#dfbd8d);padding:10px;border-radius:22px;box-shadow:0 9px 0 #8d6746,0 18px 35px #07162666}
 .board{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:0;touch-action:none;overflow:hidden;border-radius:10px}
 .tile{aspect-ratio:1;min-width:0;min-height:0;border:2px solid #fff8;border-radius:8px;position:relative;overflow:hidden;padding:0;background:#a8b9b7;box-shadow:0 2px 4px #5c422c44;transition:transform .13s,filter .13s;user-select:none;-webkit-user-select:none;touch-action:none}
-.tile.selected{transform:scale(.94);filter:brightness(1.2);outline:4px solid #ffbd55;z-index:2}.tile.hint{animation:pulse .8s ease 2}.tile .art{position:absolute;inset:0;background-repeat:no-repeat;background-size:200% 200%;pointer-events:none}.tile .shine{position:absolute;inset:0;background:linear-gradient(135deg,#ffffff35,transparent 48%,#00000012);pointer-events:none}.tile.target{outline:3px solid #ffcf70;outline-offset:-3px}
+.tile.selected{transform:scale(.94);filter:brightness(1.2);outline:4px solid #ffbd55;z-index:2}.tile.hint{animation:pulse .8s ease 2}.tile .art{position:absolute;inset:0;background-repeat:no-repeat;background-size:1000% 800%;pointer-events:none}.tile .shine{position:absolute;inset:0;background:linear-gradient(135deg,#ffffff35,transparent 48%,#00000012);pointer-events:none}.tile.target{outline:3px solid #ffcf70;outline-offset:-3px}
 .tile.empty{background:#c7ad85;box-shadow:inset 0 0 0 2px #fff5;border:2px dashed #987a55}.tile.empty:after{content:"";position:absolute;inset:30%;border:2px dashed #a1845f;border-radius:8px}
 @keyframes pulse{50%{transform:scale(.94);box-shadow:0 0 0 4px #ffcb65}}
 @keyframes drop{from{transform:translateY(-34px);opacity:.3}to{transform:translateY(0);opacity:1}}
@@ -54,13 +54,13 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
 </head>
 <body>
 <main class="app">
- <header class="top"><div class="brand"><div class="logo">🧩</div><div><h1>Picture Drop</h1><small>SWAP • SOLVE • DROP</small></div></div><div class="pill">PROTOTYPE 01</div></header>
+ <header class="top"><div class="brand"><div class="logo">🧩</div><div><h1>SnapVille</h1><small>PICTURE PUZZLE</small></div></div><div class="pill">SnapVille</div></header>
  <section class="stats"><div class="stat"><span>Score</span><strong id="score">0</strong></div><div class="stat"><span>Pictures</span><strong id="clears">0</strong></div><div class="stat"><span>Moves</span><strong id="moves">0</strong></div><div class="stat"><span>Coins</span><strong id="coins">0</strong></div></section>
  <section class="level-card"><div><h2 id="levelTitle">Level 1 · First Look</h2><p id="levelSub">Complete 20 pictures, then clear the board</p></div><div><div class="progress"><i id="progress"></i></div><p style="text-align:right;margin:5px 0 0;font-size:10px;color:#607181" id="progressText">0 / 3</p></div></section>
  <section class="decks-wrap"><div class="decks-title"><b>Incoming cards</b><span>Each column refills from its own stack</span></div><div class="decks" id="decks"></div></section>
  <section class="board-wrap"><div class="board" id="board" aria-label="4 by 4 game board"></div></section>
  <div class="controls"><button id="hintBtn">✦ HINT</button><button id="shuffleBtn">⟳ SHUFFLE</button><button class="primary" id="restartBtn">↻ RESTART</button></div>
- <p class="tip"><b>GOAL:</b> Correct neighboring corners weld together and move as one piece.<br>Complete 20 pictures, then clear the board. Empty spaces refill from the stack above the same column.<br><b>Drag & drop</b> a tile or welded group, or tap two positions to swap.</p>
+ <p class="tip"><b>GOAL:</b> Correct neighboring corners weld together and move as one piece.<br>Complete all pictures for this level, then clear the board. Empty spaces refill from the stack above the same column.<br><b>Drag & drop</b> a tile or welded group, or tap two positions to swap.</p>
 </main>
 <div class="toast" id="toast"></div>
 <div class="overlay" id="overlay"><div class="modal results-modal"><div class="emoji" id="modalEmoji">🎉</div><h2 id="modalTitle">Level complete!</h2><p id="modalText"></p><div class="result-stats"><div><small>TIME</small><b id="resultTime">00:00</b></div><div><small>MOVES</small><b id="resultMoves">0</b></div><div><small>BEST COMBO</small><b id="resultCombo">0×</b></div><div><small>REWARD</small><b id="resultReward">50 🪙</b></div></div><h3 class="gallery-title">Completed pictures</h3><div class="gallery" id="gallery"></div><button id="modalBtn">NEXT LEVEL</button></div></div>
@@ -68,27 +68,35 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
 (()=>{
 const $=id=>document.getElementById(id);
 const names=["First Look","Sunny Shores","Little Wonders","Island Life","Picture Perfect"];
-const targetPictures=20;
+// EASY-TO-EDIT LEVEL SETTINGS
+// Normal: 4x4 board + 4 cards per column = 8 pictures total.
+// Hard:   6x6 board + 6 cards per column = 18 pictures total.
+const LEVEL_CONFIG = Object.freeze({
+ normal: { boardSize: 4, pictures: 8, cardsPerColumn: 4, reward: 50 },
+ hard:   { boardSize: 6, pictures: 18, cardsPerColumn: 6, reward: 100 }
+});
+const AVAILABLE_PUZZLES = 19;
+const PUZZLE_ATLAS = "assets/puzzle-atlas.webp";
+let targetPictures = LEVEL_CONFIG.normal.pictures;
+let levelScenes = [];
 let rows=4,cols=4,board=[],stacks=[],selectedAnchor=-1,selectedCells=[],score=0,totalClears=0,coins=0,moves=0,combo=0,bestCombo=0,level=1,levelClears=0,locked=false,dragFrom=-1,dragPointer=null,suppressClick=false,gallery=[],pictureUid=0,pieceUid=0,levelStartedAt=Date.now(),currentReward=50;
 const artCache={};
 let hintCells=[];
-function artSvg(id){
-const scenes=[
-'<rect width="240" height="240" fill="#a9dcf3"/><path d="M0 190Q120 150 240 190V240H0" fill="#73b777"/><circle cx="120" cy="54" r="28" fill="#d99a73"/><path d="M94 52Q91 17 124 18Q151 20 146 57L136 42L111 39Z" fill="#513b32"/><path d="M97 91L144 91L158 164L84 164Z" fill="#e85f59"/><path d="M96 158L144 158L153 221H128L118 180L107 221H82Z" fill="#354e70"/><path d="M90 111L61 151M146 111L174 146" stroke="#d99a73" stroke-width="13" stroke-linecap="round"/>',
-'<rect width="240" height="240" fill="#a6d9ef"/><path d="M0 175H240V240H0Z" fill="#687d87"/><path d="M0 205H240" stroke="#f8e6a5" stroke-width="5" stroke-dasharray="20 14"/><path d="M37 159L52 115Q58 99 78 99H157Q176 99 186 122L204 158V184H30V169Z" fill="#df4844"/><path d="M72 105L88 77H147L170 105Z" fill="#8bc6d8"/><circle cx="70" cy="184" r="21" fill="#263745"/><circle cx="165" cy="184" r="21" fill="#263745"/><circle cx="70" cy="184" r="9" fill="#dce7e9"/><circle cx="165" cy="184" r="9" fill="#dce7e9"/>',
-'<rect width="240" height="240" fill="#a8dcf1"/><path d="M0 174Q120 150 240 174V240H0" fill="#78b977"/><path d="M37 112L120 39L203 112Z" fill="#bd594b"/><path d="M54 105L120 50L186 105V203H54Z" fill="#f4d39a"/><path d="M101 203V139Q101 126 120 126Q139 126 139 139V203Z" fill="#865b43"/><rect x="69" y="122" width="32" height="34" fill="#83c7df" stroke="#fff1d1" stroke-width="6"/><rect x="139" y="122" width="32" height="34" fill="#83c7df" stroke="#fff1d1" stroke-width="6"/>',
-'<rect width="240" height="240" fill="#f4d9a9"/><path d="M0 178Q120 153 240 178V240H0" fill="#83bd75"/><path d="M57 163Q55 112 99 111Q137 104 157 139Q177 170 153 190H68Z" fill="#c58b58"/><circle cx="111" cy="104" r="43" fill="#d39a68"/><path d="M78 83Q49 55 56 112Q62 132 82 124ZM139 80Q171 55 162 112Q156 132 140 124Z" fill="#a96e47"/><ellipse cx="111" cy="122" rx="25" ry="19" fill="#f1d3ae"/><circle cx="97" cy="103" r="5" fill="#2e3844"/><circle cx="126" cy="103" r="5" fill="#2e3844"/><ellipse cx="112" cy="119" rx="7" ry="5" fill="#493a34"/>',
-'<rect width="240" height="240" fill="#263c70"/><g fill="#fff2bd"><circle cx="30" cy="42" r="3"/><circle cx="70" cy="75" r="3"/><circle cx="205" cy="93" r="3"/><circle cx="42" cy="144" r="3"/><circle cx="174" cy="28" r="3"/></g><path d="M120 34Q144 56 146 117L169 169L120 198L71 169L94 117Q96 56 120 34Z" fill="#f2f0e7"/><path d="M120 35Q138 56 139 99H101Q102 56 120 35Z" fill="#e66b59"/><circle cx="120" cy="123" r="17" fill="#73c9df" stroke="#c9eff4" stroke-width="7"/><path d="M93 177L107 205L120 193L133 205L147 177Z" fill="#f3a64b"/>'
-];
-return '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">'+scenes[(id-1)%scenes.length]+'</svg>';
-}
 function makePiece(id,q,scene){
- const art=artCache[scene]||(artCache[scene]="url(\"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(artSvg(scene))+"\")");
- return {uid:++pieceUid,id,q,scene,art};
+ return {uid:++pieceUid,id,q,scene,art:"url("+PUZZLE_ATLAS+")"};
 }
-function makeSet(){
- const id=++pictureUid,scene=1+Math.floor(Math.random()*5);
+function makeSet(scene=1+Math.floor(Math.random()*AVAILABLE_PUZZLES)){
+ const id=++pictureUid;
  return [0,1,2,3].map(q=>makePiece(id,q,scene));
+}
+function tileBackgroundPosition(scene,q){
+ const index=scene-1,col=index%5,row=Math.floor(index/5);
+ const x=col*2+(q%2),y=row*2+Math.floor(q/2);
+ return (x/9*100)+"% "+(y/7*100)+"%";
+}
+function galleryBackgroundPosition(scene){
+ const index=scene-1,col=index%5,row=Math.floor(index/5);
+ return (col/4*100)+"% "+(row/3*100)+"%";
 }
 function shuffleArray(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
 function isHardLevel(n){return n%5===0;}
@@ -155,25 +163,38 @@ function renderBoard(){
   if(f.left)cl.push("weld-left");if(f.right)cl.push("weld-right");if(f.top)cl.push("weld-top");if(f.bottom)cl.push("weld-bottom");
   if(selectedCells.includes(i))cl.push("group-selected","selected");if(hintCells.includes(i))cl.push("target");
   b.className=cl.join(" ");b.dataset.index=i;b.setAttribute("aria-label",p?"Picture tile":"Empty space");
-  if(p){b.dataset.picture=p.id;b.dataset.corner=p.q;const art=document.createElement("span");art.className="art";art.style.backgroundImage=p.art;art.style.backgroundPosition=["0% 0%","100% 0%","0% 100%","100% 100%"][p.q];b.appendChild(art);const shine=document.createElement("span");shine.className="shine";b.appendChild(shine);}
+  if(p){b.dataset.picture=p.id;b.dataset.corner=p.q;const art=document.createElement("span");art.className="art";art.style.backgroundImage=p.art;art.style.backgroundPosition=tileBackgroundPosition(p.scene,p.q);b.appendChild(art);const shine=document.createElement("span");shine.className="shine";b.appendChild(shine);}
   b.addEventListener("pointerdown",e=>pointerDown(e,i));b.addEventListener("click",()=>tap(i));el.appendChild(b);
  });
  renderDecks();updateStats();
 }
 function render(){renderBoard();}
 function setupLevel(){
- rows=cols=isHardLevel(level)?6:4;
- board=Array(rows*cols).fill(null);stacks=Array.from({length:cols},()=>[]);
+ const cfg=isHardLevel(level)?LEVEL_CONFIG.hard:LEVEL_CONFIG.normal;
+ rows=cols=cfg.boardSize;
+ targetPictures=cfg.pictures;
+ board=Array(rows*cols).fill(null);
+ stacks=Array.from({length:cols},()=>[]);
  selectedAnchor=-1;selectedCells=[];hintCells=[];locked=false;dragFrom=-1;dragPointer=null;
  moves=0;combo=0;bestCombo=0;levelClears=0;gallery=[];pictureUid=0;pieceUid=0;levelStartedAt=Date.now();
- const sets=Array.from({length:targetPictures},()=>makeSet()),initial=(rows*cols)/4;
- board=shuffleArray(sets.slice(0,initial).flat());
- shuffleArray(sets.slice(initial)).forEach(set=>{
-  const columns=shuffleArray(Array.from({length:cols},(_,i)=>i)).slice(0,4);
-  set.forEach((p,i)=>stacks[columns[i]].push(p));
+ // Pick without replacement: a picture can appear only once in this level.
+ levelScenes=shuffleArray(Array.from({length:AVAILABLE_PUZZLES},(_,i)=>i+1)).slice(0,targetPictures);
+ const sets=levelScenes.map(scene=>makeSet(scene));
+ const initialPictures=(rows*cols)/4;
+ board=shuffleArray(sets.slice(0,initialPictures).flat());
+ // Distribute queued cards evenly, with exactly cfg.cardsPerColumn in every stack.
+ const capacity=Array(cols).fill(cfg.cardsPerColumn);
+ shuffleArray(sets.slice(initialPictures)).forEach(set=>{
+  const columns=shuffleArray(Array.from({length:cols},(_,i)=>i))
+   .filter(c=>capacity[c]>0)
+   .sort((a,b)=>capacity[b]-capacity[a])
+   .slice(0,4);
+  if(columns.length!==4)throw new Error("Unable to balance column card stacks");
+  set.forEach((piece,i)=>{stacks[columns[i]].push(piece);capacity[columns[i]]--;});
  });
+ if(capacity.some(n=>n!==0))throw new Error("Column stacks do not match the configured level length");
  let tries=0;while(findMatches().length&&tries++<100)shuffleArray(board);
- currentReward=isHardLevel(level)?100:50;
+ currentReward=cfg.reward;
  render();
 }
 function translateGroup(anchor,target){
@@ -245,7 +266,7 @@ function resolveMatches(matches){
 }
 function formatGallery(){
  const host=$("gallery");host.innerHTML="";
- gallery.forEach((scene,i)=>{const item=document.createElement("div");item.className="gallery-item";item.style.backgroundImage=artCache[scene];item.title="Completed picture "+(i+1);host.appendChild(item);});
+ gallery.forEach((scene,i)=>{const item=document.createElement("div");item.className="gallery-item";item.style.backgroundImage="url("+PUZZLE_ATLAS+")";item.style.backgroundSize="500% 400%";item.style.backgroundPosition=galleryBackgroundPosition(scene);item.title="Completed picture "+(i+1);host.appendChild(item);});
 }
 function finishLevel(){
  locked=true;const elapsed=Date.now()-levelStartedAt;coins+=currentReward;
@@ -277,11 +298,11 @@ function installE2EHooks(){
  if(!new URLSearchParams(location.search).has("e2e"))return;
  window.__pictureDropTest={
   comboMessageForTest:n=>{combo=n;return comboMessage();},
-  state:()=>({rows,cols,board:board.map(p=>p?{id:p.id,q:p.q}:null),stacks:stacks.map(x=>x.length),level,levelClears,moves,combo,bestCombo}),
+  state:()=>({rows,cols,board:board.map(p=>p?{id:p.id,q:p.q,scene:p.scene}:null),stacks:stacks.map(x=>x.length),level,levelClears,targetPictures,levelScenes:levelScenes.slice(),moves,combo,bestCombo}),
   setLevel:n=>{level=n;setupLevel();},
   seedWeldCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
-   const moving=makeSet(),target=makeSet();
+   const moving=makeSet(1),target=makeSet(2);
    board[0]=moving[0];board[1]=moving[1];board[4]=target[0];board[5]=target[1];
    render();return {movingId:moving[0].id,targetId:target[0].id};
   },
@@ -292,14 +313,14 @@ function installE2EHooks(){
   },
   gravityCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
-   const a=makeSet()[0],b=makeSet()[1],c=makeSet()[2],d=makeSet()[3];
+   const a=makeSet(3)[0],b=makeSet(4)[1],c=makeSet(5)[2],d=makeSet(6)[3];
    board[0]=a;board[8]=b;board[12]=c;stacks[0].push(d);
    settleAndRefill();render();
    return {top:board[0]?.id,afterGravity:[board[4]?.id,board[8]?.id,board[12]?.id],deck:stacks[0].length,expected:{a:a.id,b:b.id,c:c.id,d:d.id}};
   },
   forceFinish:()=>{
    board=Array(rows*cols).fill(null);stacks=Array.from({length:cols},()=>[]);
-   levelClears=targetPictures;moves=12;bestCombo=4;gallery=Array.from({length:20},(_,i)=>(i%5)+1);
+   levelClears=targetPictures;moves=12;bestCombo=4;gallery=levelScenes.slice();
    finishLevel();
   }
  };
