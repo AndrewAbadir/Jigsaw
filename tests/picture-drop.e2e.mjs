@@ -83,7 +83,7 @@ try{
     reward:document.getElementById("resultReward").textContent,
     gallery:document.querySelectorAll("#gallery .gallery-item").length
   }));
-  if(!result.shown||!/^\\d{2}:\\d{2}$/.test(result.time)||result.reward!=="100 🪙"||result.gallery!==20)throw new Error("Hard level results screen is incomplete");
+  if(!result.shown||!/^[0-9]{2}:[0-9]{2}$/.test(result.time)||result.reward!=="100 🪙"||result.gallery!==20)throw new Error("Hard level results screen is incomplete");
   if(failures.length)throw new Error(failures.join("\\n"));
   console.log(JSON.stringify({status:"PASS",desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
 }finally{
