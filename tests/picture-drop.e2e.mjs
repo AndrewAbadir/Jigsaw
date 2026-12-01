@@ -5,7 +5,7 @@ import fs from "node:fs";
 const html=fs.readFileSync("index.html","utf8");
 const server=http.createServer((req,res)=>{
   const pathname=new URL(req.url,"http://127.0.0.1").pathname;
-  const atlasMatch=pathname.match(/^\\/assets\\/atlas-part-([0-5])\\.b64$/);
+  const atlasMatch=pathname.match(/^\/assets\/atlas-part-([0-5])\.b64$/);
   if(atlasMatch){
     const chunk=fs.readFileSync("assets/atlas-part-"+atlasMatch[1]+".b64","utf8");
     res.writeHead(200,{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"});
