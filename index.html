@@ -230,12 +230,11 @@ function pruneReleasedWelds(){
 }
 function unweldSelectedGroup(){
  if(locked||selectedAnchor<0||!board[selectedAnchor])return false;
- const group=getComponent(selectedAnchor),members=new Set(group),seams=[];
- if(group.length<2){toast("SELECT A WELDED GROUP FIRST");return false;}
- group.forEach(cell=>cellNeighbors(cell).forEach(n=>{
-  if(members.has(n)&&cell<n)seams.push(weldKey(board[cell],board[n]));
- }));
- seams.forEach(key=>releasedWelds.add(key));selectedAnchor=-1;selectedCells=[];render();toast("GROUP UNWELDED");return true;
+ const group=getComponent(selectedAnchor),neighbors=cellNeighbors(selectedAnchor),seams=[];
+ if(group.length<2||!neighbors.length){toast("SELECT A WELDED PIECE FIRST");return false;}
+ // Unlink only the selected piece; every other weld in the same component stays intact.
+ neighbors.forEach(n=>seams.push(weldKey(board[selectedAnchor],board[n])));
+ seams.forEach(key=>releasedWelds.add(key));selectedAnchor=-1;selectedCells=[];render();toast("PIECE UNWELDED");return true;
 }
 function getWeldFlags(){
  const flags=Array.from({length:board.length},()=>({left:false,right:false,top:false,bottom:false}));
