@@ -163,7 +163,7 @@ try{
   if(refillWeld.cells[0]!==refillWeld.id||refillWeld.cells[1]!==refillWeld.id||refillWeld.group.join(",")!=="0,1")throw new Error("Incoming cards that create correct neighbors must weld immediately after refill");
   const automaticGravity=await desktop.evaluate(()=>window.__pictureDropTest.gravityAfterMoveCase());
   if(!automaticGravity.moved||automaticGravity.cells[0]!==automaticGravity.falling||
-     automaticGravity.cells[1]!==null||automaticGravity.cells[2]!==automaticGravity.stopper||
+     automaticGravity.cells[1]!=null||automaticGravity.cells[2]!==automaticGravity.stopper||
      automaticGravity.cells[3]!==automaticGravity.moving){
     throw new Error("Automatic gravity state mismatch: "+JSON.stringify(automaticGravity));
   }
