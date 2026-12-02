@@ -636,6 +636,8 @@ function installE2EHooks(){
   },
   gravityAfterMoveCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);releasedWelds.clear();
+   // Isolate this scenario from selection, drag, and lock state left by earlier E2E cases.
+   locked=false;selectedAnchor=-1;selectedCells=[];hintCells=[];dragState=null;dragFrom=-1;dragPointer=null;
    const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY;
    const falling=makeSet(pool[2])[0],moving=makeSet(pool[3])[1],stopper=makeSet(pool[4])[2];
    board[0]=falling;board[4]=moving;board[12]=stopper;
