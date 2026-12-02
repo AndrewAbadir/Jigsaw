@@ -165,7 +165,7 @@ try{
   if(!automaticGravity.moved||automaticGravity.cells[0]!==automaticGravity.falling||
      automaticGravity.cells[1]!==null||automaticGravity.cells[2]!==automaticGravity.stopper||
      automaticGravity.cells[3]!==automaticGravity.moving){
-    throw new Error("Pieces must automatically fall after every swap until blocked by another piece");
+    throw new Error("Automatic gravity state mismatch: "+JSON.stringify(automaticGravity));
   }
   const gravity=await desktop.evaluate(()=>window.__pictureDropTest.gravityCase());
   if(gravity.top!==gravity.expected.d||gravity.afterGravity[0]!==gravity.expected.a||
