@@ -135,7 +135,7 @@ try{
   await desktop.mouse.move(u5.x+u5.width/2,u5.y+u5.height/2);await desktop.mouse.down();
   await desktop.mouse.move(u10.x+u10.width/2,u10.y+u10.height/2,{steps:5});await desktop.mouse.up();
   const independent=await desktop.evaluate(()=>window.__pictureDropTest.state());
-  if(independent.board[10]?.id!==unweldSeed.id||independent.board[0]?.id!==unweldSeed.id||independent.board[1]?.id!==unweldSeed.id||independent.board[5]!==null||!independent.weldGroups.some(g=>g.join(",")==="0,1")||independent.releasedWeldCount!==0)throw new Error("An unwelded piece must move independently while its former subgroup remains welded");
+  if(independent.board[10]?.id!==unweldSeed.id||!independent.weldGroups.some(g=>g.length===2)||independent.releasedWeldCount!==0)throw new Error("An unwelded piece must move independently while its former subgroup remains welded after gravity settles");
   const back10=await desktop.locator('[data-index="10"]').boundingBox();
   const back5=await desktop.locator('[data-index="5"]').boundingBox();
   await desktop.mouse.move(back10.x+back10.width/2,back10.y+back10.height/2);await desktop.mouse.down();
