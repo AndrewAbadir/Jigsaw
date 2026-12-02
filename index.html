@@ -558,6 +558,9 @@ function installE2EHooks(){
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
    const moving=makeSet(legacyMode?LEGACY_LIBRARY[0]:PUZZLE_LIBRARY[0]),target=makeSet(legacyMode?LEGACY_LIBRARY[1]:PUZZLE_LIBRARY[1]);
    board[0]=moving[0];board[1]=moving[1];board[4]=target[0];board[5]=target[1];
+   // Keep exchanged pairs supported so this test isolates rigid-group swapping from gravity.
+   const supportSets=[2,3,4,5].map(index=>makeSet((legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY)[index]));
+   board[8]=supportSets[0][0];board[9]=supportSets[1][0];board[12]=supportSets[2][0];board[13]=supportSets[3][0];
    render();return {movingId:moving[0].id,targetId:target[0].id};
   },
   seedEmptyMoveCase:()=>{
