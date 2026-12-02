@@ -566,6 +566,9 @@ function installE2EHooks(){
   seedEmptyMoveCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
    const moving=makeSet(legacyMode?LEGACY_LIBRARY[2]:PUZZLE_LIBRARY[2]);board[0]=moving[0];board[1]=moving[1];
+   // Support destination columns through the bottom row so gravity cannot move the test pieces.
+   const supports=[0,1,2,3].map(index=>makeSet((legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY)[index]));
+   board[8]=supports[0][0];board[9]=supports[1][0];board[12]=supports[2][0];board[13]=supports[3][0];
    render();return {movingId:moving[0].id};
   },
   seedHorizontalWeldCase:()=>{
