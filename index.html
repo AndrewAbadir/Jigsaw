@@ -583,6 +583,8 @@ function installE2EHooks(){
   },
   seedTripleWeldCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
+   // Each fixture starts from an isolated selection and weld state.
+   selectedAnchor=-1;selectedCells=[];releasedWelds.clear();locked=false;dragState=null;dragFrom=-1;dragPointer=null;
    const set=makeSet((legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY)[0]);board[0]=set[0];board[1]=set[1];board[5]=set[3];
    // Support the remaining pair at 12/13 and the released tile at 14.
    // This lets the pair settle at 8/9 while the released tile stays at 10,
