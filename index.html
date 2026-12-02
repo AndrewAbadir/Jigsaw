@@ -640,9 +640,12 @@ function installE2EHooks(){
    locked=false;selectedAnchor=-1;selectedCells=[];hintCells=[];dragState=null;dragFrom=-1;dragPointer=null;
    const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY;
    const falling=makeSet(pool[2])[0],moving=makeSet(pool[3])[1],stopper=makeSet(pool[4])[2];
-   board[0]=falling;board[4]=moving;board[12]=stopper;
+   // Keep the three test pieces in separate components before the swap.
+   // The falling tile is in column 2 and is stopped at row 2 by the blocker;
+   // the moved tile enters column 1 and settles at the bottom.
+   board[2]=falling;board[4]=moving;board[14]=stopper;
    const moved=translateGroup(4,9);render();
-   return {moved,falling:falling.id,moving:moving.id,stopper:stopper.id,cells:[board[8]?.id,board[9]?.id,board[12]?.id,board[13]?.id]};
+   return {moved,falling:falling.id,moving:moving.id,stopper:stopper.id,cells:[board[10]?.id,board[9]?.id,board[14]?.id,board[13]?.id]};
   },
   gravityCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
