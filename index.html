@@ -583,7 +583,10 @@ function installE2EHooks(){
   },
   seedTripleWeldCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
-   const set=makeSet((legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY)[0]);board[0]=set[0];board[1]=set[1];board[5]=set[3];render();
+   const set=makeSet((legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY)[0]);board[0]=set[0];board[1]=set[1];board[5]=set[3];
+   // Support the L-shaped destination at cells 9 and 14 so this test isolates rigid-group dragging from gravity.
+   const supports=[1,2].map(index=>makeSet((legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY)[index]));board[9]=supports[0][0];board[14]=supports[1][0];
+   render();
    return {id:set[0].id,group:getComponent(5).slice().sort((a,b)=>a-b)};
   },
   seedRigidConflictCase:()=>{
