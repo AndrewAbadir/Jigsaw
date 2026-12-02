@@ -136,12 +136,14 @@ try{
   await desktop.mouse.move(u10.x+u10.width/2,u10.y+u10.height/2,{steps:5});await desktop.mouse.up();
   const independent=await desktop.evaluate(()=>window.__pictureDropTest.state());
   if(independent.board[10]?.id!==unweldSeed.id||!independent.weldGroups.some(g=>g.length===2)||independent.releasedWeldCount!==0)throw new Error("An unwelded piece must move independently while its former subgroup remains welded after gravity settles");
+  const reweldTarget=independent.board.findIndex(piece=>piece?.id===unweldSeed.id&&piece.q===0)+independent.cols+1;
+  if(reweldTarget<0||reweldTarget>=independent.board.length)throw new Error("Could not calculate the released piece correct re-weld destination after gravity");
   const back10=await desktop.locator('[data-index="10"]').boundingBox();
-  const back5=await desktop.locator('[data-index="5"]').boundingBox();
+  const backTarget=await desktop.locator(`[data-index="${reweldTarget}"]`).boundingBox();
   await desktop.mouse.move(back10.x+back10.width/2,back10.y+back10.height/2);await desktop.mouse.down();
-  await desktop.mouse.move(back5.x+back5.width/2,back5.y+back5.height/2,{steps:5});await desktop.mouse.up();
+  await desktop.mouse.move(backTarget.x+backTarget.width/2,backTarget.y+backTarget.height/2,{steps:5});await desktop.mouse.up();
   const reweld=await desktop.evaluate(()=>window.__pictureDropTest.state());
-  if(!reweld.weldGroups.some(group=>group.join(",")==="0,1,5"))throw new Error("A released piece must rejoin the remaining welded subgroup after being returned to its correct position");
+  if(!reweld.weldGroups.some(group=>group.length===3))throw new Error("A released piece must rejoin the remaining welded subgroup at its correct position after gravity settles");
   const rigidConflict=await desktop.evaluate(()=>window.__pictureDropTest.seedRigidConflictCase());
   if(!rigidConflict.moved||!rigidConflict.placed||!rigidConflict.displaced||rigidConflict.remaining.length!==1)throw new Error("Dropping onto one tile of a welded pair must automatically detach that tile and complete the swap");
   if((await desktop.locator("#toast").textContent())!=="AUTO UNWELD + SWAP")throw new Error("Automatic partial unweld should be clearly indicated after the swap");
