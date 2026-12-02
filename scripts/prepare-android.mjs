@@ -7,6 +7,9 @@ if (!existsSync(manifestPath)) {
 }
 
 let manifest = await readFile(manifestPath, "utf8");
+if (!manifest.includes('android.permission.VIBRATE')) {
+  manifest = manifest.replace(/<manifest\b[^>]*>/, match => match + '\n    <uses-permission android:name="android.permission.VIBRATE" />');
+}
 const activity = manifest.match(/<activity\b[\s\S]*?android:name="\.MainActivity"[\s\S]*?>/);
 if (!activity) {
   throw new Error("Could not locate the Capacitor MainActivity in AndroidManifest.xml.");
