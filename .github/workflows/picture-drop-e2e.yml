@@ -35,4 +35,15 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Run desktop and mobile tests
-        run: node tests/picture-drop.e2e.mjs
+        id: browser-qa-tests
+        run: |
+          set -o pipefail
+          node tests/picture-drop.e2e.mjs 2>&1 | tee qa-test.log
+      - name: Upload QA log only when browser tests fail
+        if: failure() && steps.browser-qa-tests.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapville-qa-failure-${{ github.run_number }}
+          path: qa-test.log
+          if-no-files-found: ignore
+          retention-days: 1
