@@ -10,7 +10,7 @@
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--cream)}
 body{background:radial-gradient(ellipse at 50% 0%,#315b72 0,#1b3a54 42%,#10243a 100%);display:flex;justify-content:center;min-height:100vh;padding:18px 12px 28px}
 button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-direction:column;gap:12px}
-.top{display:flex;align-items:center;justify-content:space-between;padding:4px 2px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:4px 2px}.audio-controls{display:flex;align-items:center;gap:6px}.audio-btn{width:34px;height:34px;border-radius:11px;border:1px solid #ffffff35;background:#ffffff12;color:#d9edf3;font-size:17px;font-weight:900;box-shadow:0 3px 0 #081a2a66;padding:0}.audio-btn.active{background:linear-gradient(145deg,#ffe49b,#ffb75e);border-color:#ffdc88;color:#70451f}.audio-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #081a2a66}
 .brand{display:flex;align-items:center;gap:10px}.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#ffe49b,#ffb75e);display:grid;place-items:center;color:#75451f;font-size:24px;box-shadow:0 5px 0 #b8783e}
 .brand h1{font-size:21px;line-height:1;margin:0;letter-spacing:.2px}.brand small{display:block;color:#b8d0db;font-size:10px;letter-spacing:2px;margin-top:5px;font-weight:800}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.stat{background:#ffffff12;border:1px solid #ffffff1a;border-radius:13px;padding:9px 10px;min-width:0}.stat span{display:block;color:#a9c4d0;font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}.stat strong{font-size:20px;display:block;margin-top:2px}
@@ -53,7 +53,8 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
 </head>
 <body>
 <main class="app">
- <header class="top"><div class="brand"><div class="logo">🧩</div><div><h1>SnapVille</h1><small>PICTURE PUZZLE</small></div></div></header>
+ <header class="top"><div class="brand"><div class="logo">🧩</div><div><h1>SnapVille</h1><small>PICTURE PUZZLE</small></div></div><div class="audio-controls" aria-label="Audio and vibration settings"><button class="audio-btn active" id="musicToggle" type="button" aria-label="Turn music off" title="Music">♫</button><button class="audio-btn active" id="soundToggle" type="button" aria-label="Turn sound effects off" title="Sound effects">♪</button><button class="audio-btn active" id="vibrationToggle" type="button" aria-label="Turn vibration off" title="Vibration">〰</button></div></header>
+<audio id="bgMusic" preload="none" loop src="https://d8j0ntlcm91z4.cloudfront.net/user_3Mhwv8o495yywE2idpqeuptvwNr/hf_20261202_145959_7f9f523b-8a94-4f5d-8d02-57fa8afc32f8.mp3"></audio>
  <section class="stats"><div class="stat"><span>Score</span><strong id="score">0</strong></div><div class="stat"><span>Pictures</span><strong id="clears">0</strong></div><div class="stat"><span>Moves</span><strong id="moves">0</strong></div><div class="stat"><span>Coins</span><strong id="coins">0</strong></div></section>
  <section class="level-card"><div><h2 id="levelTitle">Level 1 · First Look</h2><p id="levelSub">Complete 8 pictures, then clear the board</p></div><div><div class="progress"><i id="progress"></i></div><p style="text-align:right;margin:5px 0 0;font-size:10px;color:#607181" id="progressText">0 / 8</p></div></section>
  <section class="decks-wrap"><div class="decks-title"><b>Incoming cards</b><span>Each column refills from its own stack</span></div><div class="decks" id="decks"></div></section>
@@ -66,6 +67,40 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
+const bgMusic=$("bgMusic");
+let musicEnabled=true,soundEnabled=true,vibrationEnabled=true,audioReady=false,audioCtx=null;
+if(bgMusic){bgMusic.volume=.24;bgMusic.loop=true;}
+function ensureAudio(){
+ if(!audioCtx){const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx)audioCtx=new Ctx();}
+ if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+ if(!audioReady){audioReady=true;if(musicEnabled&&bgMusic)bgMusic.play().catch(()=>{audioReady=false;});}
+}
+function setToggle(id,enabled,offLabel,onLabel){
+ const el=$(id);if(!el)return;el.classList.toggle("active",enabled);el.setAttribute("aria-label",enabled?offLabel:onLabel);
+}
+function playMergeSound(){
+ if(!soundEnabled)return;ensureAudio();if(!audioCtx)return;
+ const now=audioCtx.currentTime,notes=[659.25,783.99,987.77,1318.51];
+ notes.forEach((freq,i)=>{
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type=i===3?"sine":"triangle";osc.frequency.setValueAtTime(freq,now+i*.055);
+  gain.gain.setValueAtTime(.0001,now+i*.055);gain.gain.exponentialRampToValueAtTime(i===3?.12:.075,now+i*.055+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.055+.23);
+  osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+i*.055);osc.stop(now+i*.055+.25);
+ });
+}
+function celebrateMerge(){
+ playMergeSound();
+ if(vibrationEnabled&&navigator.vibrate){try{navigator.vibrate([28,22,42]);}catch{}}
+}
+function initAudioControls(){
+ const music=$("musicToggle"),sound=$("soundToggle"),vibe=$("vibrationToggle");
+ if(music)music.onclick=()=>{musicEnabled=!musicEnabled;if(musicEnabled){ensureAudio();if(bgMusic)bgMusic.play().catch(()=>{});}else if(bgMusic)bgMusic.pause();setToggle("musicToggle",musicEnabled,"Turn music off","Turn music on");};
+ if(sound)sound.onclick=()=>{soundEnabled=!soundEnabled;setToggle("soundToggle",soundEnabled,"Turn sound effects off","Turn sound effects on");if(soundEnabled)ensureAudio();};
+ if(vibe)vibe.onclick=()=>{vibrationEnabled=!vibrationEnabled;setToggle("vibrationToggle",vibrationEnabled,"Turn vibration off","Turn vibration on");if(vibrationEnabled&&navigator.vibrate)try{navigator.vibrate(18);}catch{}};
+ document.addEventListener("pointerdown",ensureAudio,{once:true,passive:true});
+ document.addEventListener("keydown",ensureAudio,{once:true});
+}
+initAudioControls();
 const names=["First Look","Sunny Shores","Little Wonders","Island Life","Picture Perfect"];
 // Future Android applicationId: com.andrewabadir.snapville
 // EASY-TO-EDIT LEVEL SETTINGS
@@ -454,6 +489,7 @@ function resolveMatches(matches){
  score+=matches.length*100+(combo>1?combo*50:0);
  matches.forEach(g=>{const p=board[g[0]];if(p)gallery.push(p.scene);});
  cells.forEach(i=>board[i]=null);selectedAnchor=-1;selectedCells=[];hintCells=[];
+ celebrateMerge();
  toast(comboMessage(),combo>=2);
  render();
  setTimeout(()=>{
