@@ -645,7 +645,7 @@ function installE2EHooks(){
    // the moved tile enters column 1 and settles at the bottom.
    board[2]=falling;board[4]=moving;board[14]=stopper;
    const moved=translateGroup(4,9);render();
-   return {moved,falling:falling.id,moving:moving.id,stopper:stopper.id,cells:[board[10]?.id,board[9]?.id,board[14]?.id,board[13]?.id]};
+   return {moved,falling:falling.id,moving:moving.id,stopper:stopper.id,cells:[board[10]?.id,board[4]?.id,board[14]?.id,board[13]?.id]};
   },
   gravityCase:()=>{
    rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);
