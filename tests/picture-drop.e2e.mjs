@@ -298,9 +298,38 @@ try{
   if(smallHardFamilyCounts.size!==10||![...smallHardFamilyCounts.values()].some(count=>count>1)){
     throw new Error("Hard level must use all 10 available families and repeat families to reach 18 pictures");
   }
+  // Normal player session: real browser persistence and accessible settings.
+  const player=await browser.newPage({viewport:{width:390,height:844}});
+  watch(player,"player");
+  await player.goto("http://127.0.0.1:4173/");
+  await player.waitForSelector("#board .tile");
+  await player.locator("#soundToggle").click();
+  await player.locator("#shuffleBtn").click();
+  await player.waitForTimeout(800);
+  const playerState=await player.evaluate(()=>localStorage.getItem("snapville.progress.v1"));
+  if(!playerState)throw new Error("Player save missing");
+  const saved=JSON.parse(playerState);
+  await player.reload();await player.waitForSelector("#board .tile");
+  if(await player.locator("#moves").textContent()!==String(saved.moves))throw new Error("Moves were not restored");
+  if(await player.locator("#soundToggle").getAttribute("aria-pressed")!=="false")throw new Error("Sound preference was not restored");
+  await player.locator("#settingsBtn").click();
+  await player.locator("#productPanel select").first().selectOption("ar");
+  if(await player.locator("html").getAttribute("dir")!=="rtl")throw new Error("Arabic RTL missing");
+  if(await player.locator("#panelTitle").textContent()!=="الإعدادات")throw new Error("Arabic settings missing");
+  if(await player.locator("#board").evaluate(el=>getComputedStyle(el).direction)!=="ltr")throw new Error("Puzzle geometry reversed in RTL");
+  await player.locator("#panelClose").click();
+  await player.reload();await player.waitForSelector("#board .tile");
+  if(await player.locator("html").getAttribute("lang")!=="ar")throw new Error("Language preference was not restored");
+  await player.locator("#albumBtn").click();
+  if(await player.locator("#panelTitle").textContent()!=="الألبوم")throw new Error("Album panel missing");
+  await player.locator("#panelClose").click();
+  await player.locator("#homeBtn").click();
+  if(await player.locator("#panelTitle").textContent()!=="الرحلة")throw new Error("Journey panel missing");
+  await player.close();
   if(failures.length)throw new Error(failures.join("\\n"));
   console.log(JSON.stringify({status:"PASS",desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",normalConfig:{pictures:normalState.targetPictures,stackSizes:normalState.stacks,uniqueImages:new Set(normalState.levelScenes).size,uniqueFamilies:new Set(normalState.levelFamilies).size},hardConfig:{pictures:hardState.targetPictures,stackSizes:hardState.stacks,uniqueImages:new Set(hardState.levelScenes).size,uniqueFamilies:new Set(hardState.levelFamilies).size},legacyFallback:normalState.legacyMode,branding,hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
 }finally{
   await browser.close();
   await new Promise(resolve=>server.close(resolve));
 }
+
