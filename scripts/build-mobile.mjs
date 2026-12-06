@@ -11,5 +11,6 @@ for (const path of required) {
 await rm("www", { recursive: true, force: true });
 await mkdir("www", { recursive: true });
 await cp("index.html", "www/index.html");
+await cp("manifest.webmanifest", "www/manifest.webmanifest");
 await cp("assets", "www/assets", { recursive: true });
 console.log("SnapVille web game copied to www/ for Capacitor.");

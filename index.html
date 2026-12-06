@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b42">
 <title>SnapVille: Picture Puzzle</title>
+<link rel="icon" type="image/png" href="assets/icon/snapville-icon.png">
+<link rel="apple-touch-icon" href="assets/icon/snapville-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="assets/snapville.css">
 </head>
 <body>
 <main class="app">
- <header class="top"><div class="brand"><div class="logo"><img src="assets/icon/snapville-icon.png" alt=""></div><div><h1>SnapVille</h1><small>PICTURE PUZZLE</small></div></div><div class="audio-controls" aria-label="Audio and vibration settings"><button class="audio-btn active" id="musicToggle" type="button" aria-label="Turn music off" title="Music">♫</button><button class="audio-btn active" id="soundToggle" type="button" aria-label="Turn sound effects off" title="Sound effects">♪</button><button class="audio-btn active" id="vibrationToggle" type="button" aria-label="Turn vibration off" title="Vibration">〰</button></div></header>
+ <header class="top"><div class="brand"><div class="logo"><img src="assets/icon/snapville-icon.png" width="43" height="43" alt=""></div><div><h1>SnapVille</h1><small>PICTURE PUZZLE</small></div></div><div class="audio-controls" aria-label="Audio and vibration settings"><button class="audio-btn active" id="musicToggle" type="button" aria-label="Turn music off" title="Music">♫</button><button class="audio-btn active" id="soundToggle" type="button" aria-label="Turn sound effects off" title="Sound effects">♪</button><button class="audio-btn active" id="vibrationToggle" type="button" aria-label="Turn vibration off" title="Vibration">〰</button></div></header>
 <audio id="bgMusic" preload="none" loop src="https://d8j0ntlcm91z4.cloudfront.net/user_3Mhwv8o495yywE2idpqeuptvwNr/hf_20261202_145959_7f9f523b-8a94-4f5d-8d02-57fa8afc32f8.mp3"></audio>
  <nav class="nav" aria-label="Game navigation"><button id="homeBtn">✦ JOURNEY</button><button id="albumBtn">▧ ALBUM</button><button id="settingsBtn">⚙ SETTINGS</button></nav>
  <p id="saveWarning" role="status" hidden></p><section class="stats"><div class="stat"><span>Score</span><strong id="score">0</strong></div><div class="stat"><span>Pictures</span><strong id="clears">0</strong></div><div class="stat"><span>Moves</span><strong id="moves">0</strong></div><div class="stat"><span>Coins</span><strong id="coins">0</strong></div></section>

@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "sw.js"
+      - "manifest.webmanifest"
       - "assets/list.json"
       - "assets/**"
       - "scripts/**"
@@ -13,6 +15,8 @@ on:
   pull_request:
     paths:
       - "index.html"
+      - "sw.js"
+      - "manifest.webmanifest"
       - "tests/**"
       - "scripts/**"
       - "assets/**"
@@ -40,6 +44,7 @@ jobs:
         run: |
           node tests/stability.test.mjs
           node tests/assets.test.mjs
+          node tests/cache.test.mjs
       - name: Install Playwright
         run: |
           npm init -y
