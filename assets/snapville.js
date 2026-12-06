@@ -112,7 +112,23 @@ function restoreProgress(){
   render();return true;
  }catch{return false;}
 }
-const artCache={};
+// Warm only the next queued card in each column, after the visible board renders.
+const warmedPhotos=new Set();
+let warmTimer;
+function warmUpcomingPhotos(){
+ if(testing||typeof Image==="undefined"||navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType||""))return;
+ clearTimeout(warmTimer);
+ warmTimer=setTimeout(()=>{
+  const visible=new Set(board.filter(Boolean).map(p=>p.image.file));
+  for(const pile of stacks){
+   const file=pile.at(-1)?.image.file;
+   if(!file||visible.has(file)||warmedPhotos.has(file))continue;
+   warmedPhotos.add(file);
+   if(warmedPhotos.size>80)warmedPhotos.delete(warmedPhotos.values().next().value);
+   const img=new Image();img.fetchPriority="low";img.onerror=()=>warmedPhotos.delete(file);img.src=file;
+  }
+ },700);
+}
 let hintCells=[];
 function makeEmergencyImageLibrary(count){
  const library=[];
@@ -326,12 +342,12 @@ function renderBoard(){
  });
  if(focusIndex!==undefined)el.querySelector?.("[data-index=\""+focusIndex+"\"]")?.focus({preventScroll:true});renderDecks();updateStats();
 }
-function render(){renderBoard();saveProgress();}
+function render(){renderBoard();saveProgress();warmUpcomingPhotos();}
 function captureTileRects(){
  const rects=new Map();document.querySelectorAll("#board .tile[data-uid]").forEach(el=>{const r=el.getBoundingClientRect();rects.set(el.dataset.uid,{left:r.left,top:r.top});});return rects;
 }
 function animateBoardFrom(oldRects){
- if(reducedMotion||!oldRects||!oldRects.size)return;const moved=[];
+ if(reducedMotion||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||!oldRects||!oldRects.size)return;const moved=[];
  document.querySelectorAll("#board .tile[data-uid]").forEach(el=>{const old=oldRects.get(el.dataset.uid);if(!old)return;const r=el.getBoundingClientRect(),dx=old.left-r.left,dy=old.top-r.top;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;el.style.transition="none";el.style.transform="translate3d("+dx+"px,"+dy+"px,0)";el.style.willChange="transform";moved.push(el);});
  if(!moved.length)return;
  requestAnimationFrame(()=>requestAnimationFrame(()=>moved.forEach(el=>{el.style.transition="transform 190ms cubic-bezier(.2,.85,.25,1)";el.style.transform="translate3d(0,0,0)";const clean=()=>{el.style.transition="";el.style.transform="";el.style.willChange="";el.removeEventListener("transitionend",clean);};el.addEventListener("transitionend",clean);setTimeout(clean,260);})));
@@ -835,6 +851,7 @@ async function bootGame(){
   const readyImages=candidates.filter(image=>image.width===1024&&image.height===1024&&Number.isInteger(image.bytes)&&image.bytes>0&&image.bytes<=200*1024);
   // Image quantity/family shortages are not fatal. The level picker adapts:
   // normal levels become mixed, while hard levels reuse families when necessary.
+  for(const image of readyImages)if(/^[a-f0-9]{64}$/.test(image.sha256||""))image.file+="?v="+image.sha256;
   PUZZLE_LIBRARY=readyImages.some(x=>x.qualityStatus!=="retired")?readyImages:[...readyImages,...makeEmergencyImageLibrary(18)];
   if(!readyImages.length)console.warn("No valid library photos were found; using built-in fallback pictures.");
   legacyMode=false;
@@ -851,6 +868,7 @@ async function bootGame(){
   }
  }
  booted=true;if(!restoreProgress())resetGame();
+ if("serviceWorker" in navigator && !testing && (location.protocol==="https:"||location.hostname==="127.0.0.1"||location.hostname==="localhost") && !window.Capacitor?.isNativePlatform?.())navigator.serviceWorker.register("./sw.js").catch(()=>{});
  performance.measure("snapville-ready",{start:bootStarted,end:performance.now()});
  if(saveSuspended){$("saveWarning").hidden=false;$("saveWarning").textContent=language==="ar"?"بعض الصور المحفوظة غير متاحة. تقدمك السابق محمي؛ أعد التحميل لاستعادته.":"Some saved photos are unavailable. Your previous progress is protected; reload to recover it.";}
 }

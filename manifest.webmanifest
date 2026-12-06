@@ -1,0 +1,13 @@
+{
+  "name": "SnapVille: Picture Puzzle",
+  "short_name": "SnapVille",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#142b42",
+  "theme_color": "#142b42",
+  "icons": [
+    {"src":"assets/icon/snapville-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"assets/icon/snapville-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

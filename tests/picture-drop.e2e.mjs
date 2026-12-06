@@ -5,7 +5,7 @@ import fs from "node:fs";
 const html=fs.readFileSync("index.html","utf8");
 const server=http.createServer((req,res)=>{
   const pathname=new URL(req.url,"http://127.0.0.1").pathname;
-  if(pathname==="/assets/snapville.css"||pathname==="/assets/snapville.js"||pathname==="/assets/icon/snapville-icon.png"){
+  if(pathname==="/sw.js"||pathname==="/assets/snapville.css"||pathname==="/assets/snapville.js"||pathname.startsWith("/assets/icon/")&&pathname.endsWith(".png")){
     const type=pathname.endsWith(".css")?"text/css":pathname.endsWith(".js")?"application/javascript":"image/png";
     res.writeHead(200,{"content-type":type});res.end(fs.readFileSync("."+pathname));return;
   }
@@ -21,6 +21,7 @@ const server=http.createServer((req,res)=>{
     }
     res.writeHead(404,{"content-type":"text/plain"});res.end("missing image");return;
   }
+  if(pathname==="/manifest.webmanifest"){res.writeHead(200,{"content-type":"application/manifest+json"});res.end(fs.readFileSync("manifest.webmanifest"));return;}
   const atlasMatch=pathname.match(/^\/assets\/atlas-part-([0-5])\.b64$/);
   if(atlasMatch){
     const chunk=fs.readFileSync("assets/atlas-part-"+atlasMatch[1]+".b64","utf8");
@@ -56,6 +57,8 @@ try{
   if(manifest.version!==2||("maxImagesPerFamily" in manifest)||typeof manifest.legacyAtlasRemoved!=="boolean")throw new Error("Drive-managed manifest settings are incorrect");
   const readyImages=manifest.images.filter(x=>x.status==="ready");
   if(branding.title!=="SnapVille: Picture Puzzle"||branding.heading!=="SnapVille"||branding.pill!=="")throw new Error("SnapVille branding or duplicate pill removal is incorrect");
+  const logo=await desktop.evaluate(async()=>{const img=document.querySelector(".brand img");await img.decode();return {loaded:img.naturalWidth>0,icon:document.querySelector('link[rel="icon"]').getAttribute("href"),manifest:await fetch("manifest.webmanifest").then(r=>r.json())};});
+  if(!logo.loaded||!logo.icon.includes("snapville-icon.png")||logo.manifest.icons.length!==2)throw new Error("Logo branding not loaded");
   const boardStyle=await desktop.evaluate(()=>({gap:getComputedStyle(document.getElementById("board")).gap,border:getComputedStyle(document.querySelector("#board .tile")).borderTopWidth,radius:getComputedStyle(document.querySelector("#board .tile")).borderRadius}));
   if(boardStyle.gap!=="0px"||boardStyle.border!=="0px"||boardStyle.radius!=="0px")throw new Error("Puzzle pieces must form one continuous board with no gaps or tile borders: "+JSON.stringify(boardStyle));
   const bootMs=await desktop.evaluate(()=>performance.getEntriesByName("snapville-ready").at(-1)?.duration);
