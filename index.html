@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b42">
 <title>SnapVille: Picture Puzzle</title>
 <style>
@@ -49,12 +49,27 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
 .combo-toast{font-size:16px;padding:14px 22px;background:linear-gradient(135deg,#fff0c7,#ffd06a);color:#74421d}
 @media(max-width:430px){body{padding:9px 7px 18px}.app{gap:9px}.stats{gap:5px}.stat{padding:7px 6px;border-radius:10px}.stat span{font-size:8px;letter-spacing:.5px}.stat strong{font-size:16px}.level-card{padding:11px 12px}.level-card h2{font-size:15px}.board-wrap{padding:6px;border-radius:16px}.tile{border-width:0;border-radius:0}.decks{gap:3px}.deck{height:36px;border-radius:7px}.deck .deck-count{font-size:10px;padding:2px 6px}.result-stats{gap:4px}.result-stats b{font-size:12px}.gallery{gap:5px}}
 
+/* Product shell: compact, accessible controls and photographic album styling. */
+body{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.app{width:min(100%,560px,calc(100svh - 320px));min-width:min(100%,300px)}
+.logo{overflow:hidden;padding:0;background:#ffd16b}.logo img{width:100%;height:100%;object-fit:cover}
+.audio-btn{width:44px;height:44px}.controls button{min-height:44px;font-size:11px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nav button,.panel button{min-height:44px;border:1px solid #ffffff38;border-radius:12px;color:var(--cream);background:#ffffff15;font-weight:800;font-size:13px;padding:8px}
+.nav button:hover,.panel button:hover{background:#ffffff25}.panel{width:min(100%,440px);max-height:90vh;overflow:auto;background:#18374e;color:var(--cream);border:1px solid #ffffff30;border-radius:24px;padding:20px;box-shadow:0 20px 60px #0007;text-align:left}
+.panel h2{margin:0 0 10px;color:var(--gold)}.panel h3{margin:18px 0 8px;font-size:14px;color:var(--mint)}.panel p{font-size:13px;line-height:1.5;color:#d9e8eb}
+.panel label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-size:14px;min-height:36px}.panel select,.panel input[type=range]{max-width:60%;accent-color:var(--gold)}.panel select{background:#fff4df;color:#20384d;padding:8px;border-radius:8px}
+.panel .wide{width:100%;margin-top:14px;background:#ffd16b;color:#66431d}.panel .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.album-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid #f6d8a0}.route{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.route span{padding:10px 0;border-radius:12px;text-align:center;background:#ffffff18}.route span.current{background:var(--gold);color:#67421e;font-weight:900}.route span.done{background:#a9e5d2;color:#174b43}.theme-forest{background:radial-gradient(ellipse at top,#396f59,#132c2c)}.theme-sunset{background:radial-gradient(ellipse at top,#82576d,#282437)}.board,.decks{direction:ltr}.panel[dir=rtl]{text-align:right}.gallery-title{text-align:start}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffd16b;outline-offset:2px}
+.reduce-motion *, .reduce-motion *::before,.reduce-motion *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:430px){.app{width:100%;min-width:0}.brand{gap:6px}.brand h1{font-size:19px}.audio-btn{width:40px;height:44px}.audio-controls{gap:4px}.controls{gap:5px}}
 </style>
 </head>
 <body>
 <main class="app">
- <header class="top"><div class="brand"><div class="logo">🧩</div><div><h1>SnapVille</h1><small>PICTURE PUZZLE</small></div></div><div class="audio-controls" aria-label="Audio and vibration settings"><button class="audio-btn active" id="musicToggle" type="button" aria-label="Turn music off" title="Music">♫</button><button class="audio-btn active" id="soundToggle" type="button" aria-label="Turn sound effects off" title="Sound effects">♪</button><button class="audio-btn active" id="vibrationToggle" type="button" aria-label="Turn vibration off" title="Vibration">〰</button></div></header>
+ <header class="top"><div class="brand"><div class="logo"><img src="assets/icon/snapville-icon.png" alt=""></div><div><h1>SnapVille</h1><small>PICTURE PUZZLE</small></div></div><div class="audio-controls" aria-label="Audio and vibration settings"><button class="audio-btn active" id="musicToggle" type="button" aria-label="Turn music off" title="Music">♫</button><button class="audio-btn active" id="soundToggle" type="button" aria-label="Turn sound effects off" title="Sound effects">♪</button><button class="audio-btn active" id="vibrationToggle" type="button" aria-label="Turn vibration off" title="Vibration">〰</button></div></header>
 <audio id="bgMusic" preload="none" loop src="https://d8j0ntlcm91z4.cloudfront.net/user_3Mhwv8o495yywE2idpqeuptvwNr/hf_20261202_145959_7f9f523b-8a94-4f5d-8d02-57fa8afc32f8.mp3"></audio>
+ <nav class="nav" aria-label="Game navigation"><button id="homeBtn">✦ JOURNEY</button><button id="albumBtn">▧ ALBUM</button><button id="settingsBtn">⚙ SETTINGS</button></nav>
  <section class="stats"><div class="stat"><span>Score</span><strong id="score">0</strong></div><div class="stat"><span>Pictures</span><strong id="clears">0</strong></div><div class="stat"><span>Moves</span><strong id="moves">0</strong></div><div class="stat"><span>Coins</span><strong id="coins">0</strong></div></section>
  <section class="level-card"><div><h2 id="levelTitle">Level 1 · First Look</h2><p id="levelSub">Complete 8 pictures, then clear the board</p></div><div><div class="progress"><i id="progress"></i></div><p style="text-align:right;margin:5px 0 0;font-size:10px;color:#607181" id="progressText">0 / 8</p></div></section>
  <section class="decks-wrap"><div class="decks-title"><b>Incoming cards</b><span>Each column refills from its own stack</span></div><div class="decks" id="decks"></div></section>
@@ -62,7 +77,8 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
  <div class="controls"><button id="hintBtn">✦ HINT</button><button id="shuffleBtn">⟳ SHUFFLE</button><button id="unweldBtn" disabled>↗ UNWELD</button><button class="primary" id="restartBtn">↻ RESTART</button></div>
  <p class="tip"><b>GOAL:</b> Correct neighboring corners weld together and move as one piece.<br>Complete all pictures for this level, then clear the board. Empty spaces refill from the stack above the same column.<br><b>Drag & drop</b> a tile or welded group, or tap two positions to swap. Tap a welded group, then UNWELD to separate its pieces.</p>
 </main>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="productOverlay"><section class="panel" id="productPanel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"><h2 id="panelTitle"></h2><div id="panelContent"></div><button class="wide" id="panelClose">Continue playing</button></section></div>
 <div class="overlay" id="overlay"><div class="modal results-modal"><div class="emoji" id="modalEmoji">🎉</div><h2 id="modalTitle">Level complete!</h2><p id="modalText"></p><div class="result-stats"><div><small>TIME</small><b id="resultTime">00:00</b></div><div><small>MOVES</small><b id="resultMoves">0</b></div><div><small>BEST COMBO</small><b id="resultCombo">0×</b></div><div><small>REWARD</small><b id="resultReward">50 🪙</b></div></div><h3 class="gallery-title">Completed pictures</h3><div class="gallery" id="gallery"></div><button id="modalBtn">NEXT LEVEL</button></div></div>
 <script>
 (()=>{
@@ -74,16 +90,23 @@ const SAVE_KEY="snapville.progress.v1", SETTINGS_KEY="snapville.settings.v1";
 function readStored(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch{return null;}}
 function writeStored(key,value){if(testing)return;try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 const preferences=readStored(SETTINGS_KEY)||{};
+let language=preferences.language==="ar"?"ar":"en",theme=["forest","sunset"].includes(preferences.theme)?preferences.theme:"classic",volume=Number.isFinite(preferences.volume)?Math.max(0,Math.min(1,preferences.volume)):.24,reducedMotion=preferences.reducedMotion===true;
+const ar={"Score":"النقاط","Pictures":"الصور","Moves":"الحركات","Coins":"العملات","Incoming cards":"البطاقات القادمة","Each column refills from its own stack":"كل عمود يتجدد من مخزونه","✦ HINT":"✦ تلميح","⟳ SHUFFLE":"⟳ خلط","↗ UNWELD":"↗ فصل","↻ RESTART":"↻ إعادة","✦ JOURNEY":"✦ الرحلة","▧ ALBUM":"▧ الألبوم","⚙ SETTINGS":"⚙ الإعدادات","TIME":"الوقت","MOVES":"الحركات","BEST COMBO":"أفضل سلسلة","REWARD":"المكافأة","Completed pictures":"الصور المكتملة","NEXT LEVEL":"المرحلة التالية","Level":"المرحلة","HARD":"صعبة","MIXED":"متنوعة","pictures":"صور","coins":"عملات","4 × 4 NORMAL BOARD":"لوحة عادية ٤ × ٤","6 × 6 HARD BOARD":"لوحة صعبة ٦ × ٦","PICTURE COMPLETE!":"اكتملت الصورة!","EXCELLENT!":"ممتاز!","AMAZING!":"رائع!","UNBELIEVABLE!":"مذهل!","SWAPPED":"تم التبديل","BOARD SHUFFLED":"تم خلط اللوحة","PIECE UNWELDED":"تم فصل القطعة","AUTO UNWELD + SWAP":"فصل وتبديل تلقائي","A PICTURE IS READY!":"الصورة جاهزة!","WELD MATCHING CORNERS TOGETHER":"اجمع الأجزاء المتوافقة","SELECTED WELDED GROUP":"تم اختيار المجموعة","SELECT A WELDED PIECE FIRST":"اختر قطعة ملتحمة أولاً","Turn music off":"إيقاف الموسيقى","Turn music on":"تشغيل الموسيقى","Turn sound effects off":"إيقاف المؤثرات","Turn sound effects on":"تشغيل المؤثرات","Turn vibration off":"إيقاف الاهتزاز","Turn vibration on":"تشغيل الاهتزاز","Picture tile":"قطعة صورة","Empty space":"مكان فارغ","Continue playing":"متابعة اللعب","Settings":"الإعدادات","Journey":"الرحلة","Album":"الألبوم","Music":"الموسيقى","Sound effects":"المؤثرات الصوتية","Vibration":"الاهتزاز","Volume":"مستوى الصوت","Reduced motion":"تقليل الحركة","Language":"اللغة","Theme":"الخلفية","Classic":"كلاسيكية","Forest":"الغابة","Sunset":"الغروب","Your reconstructed photos":"صورك المكتملة","Complete levels to collect photos.":"أكمل المراحل لجمع الصور.","Your next destination":"وجهتك التالية","Explore a new chapter every five levels.":"اكتشف فصلاً جديداً كل خمس مراحل.","Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept.":"إعادة المرحلة الحالية؟ ستُحذف حركاتها وصورها مع الاحتفاظ بالمراحل السابقة والعملات."};
+const tr=x=>language==="ar"?(ar[x]||x):x;
+const albumStored=readStored("snapville.album.v1");
+let album=new Set(Array.isArray(albumStored)?albumStored.filter(x=>typeof x==="string"):[]);
+function updateLook(){if(!document.documentElement)return;document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.classList.toggle("theme-forest",theme==="forest");document.body.classList.toggle("theme-sunset",theme==="sunset");document.body.classList.toggle("reduce-motion",reducedMotion);for(const el of document.querySelectorAll(".stat span,.decks-title b,.decks-title span,.nav button,.result-stats small,.gallery-title,#hintBtn,#shuffleBtn,#restartBtn")){el.dataset.original||=el.textContent;el.textContent=tr(el.dataset.original);}const tip=document.querySelector(".tip");if(tip){tip.dataset.original||=tip.textContent;tip.textContent=language==="ar"?"اجمع أرباع الصور المتوافقة. اسحب قطعة أو مجموعة ملتحمة، أو انقر على موضعين للتبديل. أكمل الصور لتجديد الأعمدة وإنهاء المرحلة.":tip.dataset.original;}}
+
 let musicEnabled=preferences.music!==false,soundEnabled=preferences.sound!==false,vibrationEnabled=preferences.vibration!==false,audioReady=false,audioCtx=null;
-function saveSettings(){writeStored(SETTINGS_KEY,{music:musicEnabled,sound:soundEnabled,vibration:vibrationEnabled});}
-if(bgMusic){bgMusic.volume=.24;bgMusic.loop=true;}
+function saveSettings(){writeStored(SETTINGS_KEY,{music:musicEnabled,sound:soundEnabled,vibration:vibrationEnabled,language,theme,volume,reducedMotion});}
+if(bgMusic){bgMusic.volume=volume;bgMusic.loop=true;}
 function ensureAudio(){
  if(!audioCtx){const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx)audioCtx=new Ctx();}
  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
  if(!audioReady){audioReady=true;if(musicEnabled&&bgMusic)bgMusic.play().catch(()=>{audioReady=false;});}
 }
 function setToggle(id,enabled,offLabel,onLabel){
- const el=$(id);if(!el)return;el.classList.toggle("active",enabled);el.setAttribute("aria-label",enabled?offLabel:onLabel);el.setAttribute("aria-pressed",String(enabled));
+ const el=$(id);if(!el)return;el.classList.toggle("active",enabled);el.setAttribute("aria-label",tr(enabled?offLabel:onLabel));el.setAttribute("aria-pressed",String(enabled));
 }
 function playMergeSound(){
  if(!soundEnabled)return;ensureAudio();if(!audioCtx)return;
@@ -91,7 +114,7 @@ function playMergeSound(){
  notes.forEach((freq,i)=>{
   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
   osc.type=i===3?"sine":"triangle";osc.frequency.setValueAtTime(freq,now+i*.055);
-  gain.gain.setValueAtTime(.0001,now+i*.055);gain.gain.exponentialRampToValueAtTime(i===3?.12:.075,now+i*.055+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.055+.23);
+  gain.gain.setValueAtTime(.0001,now+i*.055);gain.gain.exponentialRampToValueAtTime(Math.max(.0001,(i===3?.12:.075)*volume/.24),now+i*.055+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.055+.23);
   osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+i*.055);osc.stop(now+i*.055+.25);
  });
 }
@@ -109,7 +132,7 @@ function initAudioControls(){
  document.addEventListener("pointerdown",ensureAudio,{once:true,passive:true});
  document.addEventListener("keydown",ensureAudio,{once:true});
 }
-initAudioControls();
+initAudioControls();updateLook();
 const names=["First Look","Sunny Shores","Little Wonders","Island Life","Picture Perfect"];
 // Future Android applicationId: com.andrewabadir.snapville
 // EASY-TO-EDIT LEVEL SETTINGS
@@ -350,7 +373,7 @@ function renderBoard(){
   if(!p)cl.push("empty");
   if(f.left)cl.push("weld-left");if(f.right)cl.push("weld-right");if(f.top)cl.push("weld-top");if(f.bottom)cl.push("weld-bottom");
   if(selectedCells.includes(i))cl.push("group-selected","selected");if(i===selectedAnchor)cl.push("anchor-selected");if(hintCells.includes(i))cl.push("target");
-  b.className=cl.join(" ");b.dataset.index=i;b.setAttribute("aria-label",p?"Picture tile":"Empty space");
+  b.className=cl.join(" ");b.dataset.index=i;b.setAttribute("aria-label",tr(p?"Picture tile":"Empty space"));
   if(p){b.dataset.picture=p.id;b.dataset.corner=p.q;b.dataset.uid=p.uid;const art=document.createElement("span");art.className="art";art.style.backgroundImage=p.art;art.style.backgroundSize=legacyMode?"1000% 800%":"200% 200%";art.style.backgroundPosition=tileBackgroundPosition(p.image,p.q);b.appendChild(art);const shine=document.createElement("span");shine.className="shine";b.appendChild(shine);}
   b.addEventListener("pointerdown",e=>pointerDown(e,i));b.addEventListener("click",()=>tap(i));el.appendChild(b);
  });
@@ -520,7 +543,7 @@ function settleAndRefill(){
 }
 function comboMessage(){return combo>=4?"UNBELIEVABLE!":combo===3?"AMAZING!":combo===2?"EXCELLENT!":"PICTURE COMPLETE!";}
 function toast(s,comboStyle){
- const t=$("toast");t.textContent=s;t.classList.toggle("combo-toast",!!comboStyle);t.classList.add("show");
+ const t=$("toast");t.textContent=tr(s);t.classList.toggle("combo-toast",!!comboStyle);t.classList.add("show");
  clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show","combo-toast"),1250);
 }
 function resolveMatches(matches){
@@ -556,24 +579,24 @@ function formatGallery(){
  });
 }
 function finishLevel(){
- locked=true;if(!levelCompleted){coins+=currentReward;finishedElapsed=Date.now()-levelStartedAt;levelCompleted=true;}const elapsed=finishedElapsed;
- $("modalEmoji").textContent=isHardLevel(level)?"🏆":"🎉";$("modalTitle").textContent=(isHardLevel(level)?"HARD ":"")+"LEVEL "+level+" COMPLETE!";
- $("modalText").textContent="The board is clear. You completed all "+targetPictures+" pictures.";
+ locked=true;if(!levelCompleted){coins+=currentReward;for(const id of gallery)album.add(id);writeStored("snapville.album.v1",[...album]);finishedElapsed=Date.now()-levelStartedAt;levelCompleted=true;}const elapsed=finishedElapsed;
+ $("modalEmoji").textContent=isHardLevel(level)?"🏆":"🎉";$("modalTitle").textContent=language==="ar"?"اكتملت المرحلة "+level+"!":(isHardLevel(level)?"HARD ":"")+"LEVEL "+level+" COMPLETE!";
+ $("modalText").textContent=language==="ar"?"أكملت "+targetPictures+" صور وأفرغت اللوحة.":"The board is clear. You completed all "+targetPictures+" pictures.";
  $("resultTime").textContent=formatTime(elapsed);$("resultMoves").textContent=String(moves);$("resultCombo").textContent=bestCombo+"×";$("resultReward").textContent=currentReward+" 🪙";
- formatGallery();$("modalBtn").textContent="NEXT LEVEL";$("modalBtn").onclick=()=>{$("overlay").classList.remove("show");level++;setupLevel();};
+ formatGallery();$("modalBtn").textContent=tr("NEXT LEVEL");$("modalBtn").onclick=()=>{$("overlay").classList.remove("show");level++;setupLevel();};
  updateStats();$("overlay").classList.add("show");saveProgress();
 }
 function updateStats(){
  $("score").textContent=score.toLocaleString();$("clears").textContent=totalClears;$("moves").textContent=moves;$("coins").textContent=coins.toLocaleString();
- const unweld=$("unweldBtn");if(unweld){const group=selectedAnchor>=0?getComponent(selectedAnchor):[];unweld.disabled=locked||group.length<2;unweld.textContent=group.length>1?"↗ UNWELD ("+group.length+")":"↗ UNWELD";}
- $("levelTitle").textContent="Level "+level+" · "+(levelMode==="themed"?formatFamilyTitle(levelTopic):(isHardLevel(level)?"HARD":"MIXED"));
- $("levelSub").textContent=(isHardLevel(level)?"6 × 6 HARD BOARD":"4 × 4 NORMAL BOARD")+" · "+levelClears+"/"+targetPictures+" pictures · "+currentReward+" coins";
+ const unweld=$("unweldBtn");if(unweld){const group=selectedAnchor>=0?getComponent(selectedAnchor):[];unweld.disabled=locked||group.length<2;unweld.textContent=group.length>1?tr("↗ UNWELD")+" ("+group.length+")":tr("↗ UNWELD");}
+ $("levelTitle").textContent=tr("Level")+" "+level+" · "+(levelMode==="themed"?formatFamilyTitle(levelTopic):tr(isHardLevel(level)?"HARD":"MIXED"));
+ $("levelSub").textContent=tr(isHardLevel(level)?"6 × 6 HARD BOARD":"4 × 4 NORMAL BOARD")+" · "+levelClears+"/"+targetPictures+" "+tr("pictures")+" · "+currentReward+" "+tr("coins");
  $("progress").style.width=Math.min(100,levelClears/targetPictures*100)+"%";$("progressText").textContent=levelClears+" / "+targetPictures;
 }
 function resetGame(){score=0;totalClears=0;coins=0;level=1;lastThemedFamily="";setupLevel();$("overlay").classList.remove("show");}
 $("restartBtn").onclick=()=>{
  if(!booted||locked)return;
- if(!window.confirm("Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept."))return;
+ if(!window.confirm(tr("Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept.")))return;
  score=levelStartScore;totalClears=levelStartClears;setupLevel();
 };
 window.addEventListener("pagehide",saveProgress);
@@ -592,6 +615,38 @@ $("hintBtn").onclick=()=>{
  if(matches.length){hintCells=matches[0];render();toast("A PICTURE IS READY!");return;}
  const best=findBestNear();if(best){hintCells=best.cells;render();toast("CLOSE! "+best.count+" OF 4 CORNERS");}else toast("WELD MATCHING CORNERS TOGETHER");
 };
+let panelOpener=null;
+function openPanel(kind){
+ if(!booted)return;
+ const host=$("panelContent");host.innerHTML="";$("productPanel").dir=language==="ar"?"rtl":"ltr";$("panelTitle").textContent=tr(kind);$("panelClose").textContent=tr("Continue playing");
+ const add=(tag,text,parent=host)=>{const el=document.createElement(tag);if(text)el.textContent=text;parent.appendChild(el);return el;};
+ if(kind==="Settings"){
+  const check=(name,value,change)=>{const label=add("label",tr(name));const input=add("input","",label);input.type="checkbox";input.checked=value;input.onchange=()=>{change(input.checked);saveSettings();};};
+  check("Music",musicEnabled,v=>{if(v!==musicEnabled)$("musicToggle").onclick();});
+  check("Sound effects",soundEnabled,v=>{if(v!==soundEnabled)$("soundToggle").onclick();});
+  check("Vibration",vibrationEnabled,v=>{if(v!==vibrationEnabled)$("vibrationToggle").onclick();});
+  check("Reduced motion",reducedMotion,v=>{reducedMotion=v;updateLook();});
+  const label=add("label",tr("Volume")),range=add("input","",label);range.type="range";range.min="0";range.max="1";range.step=".05";range.value=volume;range.oninput=()=>{volume=Number(range.value);bgMusic.volume=volume;saveSettings();};
+  const select=(name,options,value,change)=>{const label=add("label",tr(name)),el=add("select","",label);for(const [v,title] of options){const option=add("option",tr(title),el);option.value=v;}el.value=value;el.onchange=()=>{change(el.value);saveSettings();updateLook();render();openPanel("Settings");};};
+  select("Language",[["en","English"],["ar","العربية"]],language,v=>language=v);
+  select("Theme",[["classic","Classic"],["forest","Forest"],["sunset","Sunset"]],theme,v=>theme=v);
+ }else if(kind==="Album"){
+  add("p",tr("Your reconstructed photos")+" · "+album.size+" / "+PUZZLE_LIBRARY.length);
+  const grid=add("div");grid.className="album-grid";
+  for(const image of PUZZLE_LIBRARY.filter(x=>album.has(x.id))){const img=add("img","",grid);img.src=image.file;img.alt=image.title;img.loading="lazy";}
+  if(!album.size)add("p",tr("Complete levels to collect photos."));
+ }else{
+  add("h3",tr("Your next destination"));add("p",tr("Explore a new chapter every five levels."));
+  const route=add("div");route.className="route";const start=Math.floor((level-1)/5)*5+1;
+  for(let i=start;i<start+5;i++){const node=add("span",i<level?"✓ "+i:String(i),route);node.className=i<level?"done":i===level?"current":"";}
+  add("p",tr("Level")+" "+level+" · "+coins+" "+tr("coins")+" · "+album.size+" "+tr("pictures"));
+ }
+ $("productOverlay").classList.add("show");if($("panelClose").focus)$("panelClose").focus();
+}
+for(const [id,kind] of [["homeBtn","Journey"],["albumBtn","Album"],["settingsBtn","Settings"]])$(id).onclick=()=>{panelOpener=$(id);openPanel(kind);};
+function closePanel(){$("productOverlay").classList.remove("show");if(panelOpener?.focus)panelOpener.focus();}
+$("panelClose").onclick=closePanel;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel();});
 function installE2EHooks(){
  if(!testing)return;
  window.__pictureDropTest={
