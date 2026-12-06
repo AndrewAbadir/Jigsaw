@@ -163,7 +163,7 @@ function pickLevelImages(count,levelNumber){
  // The legacy atlas has no real folder-family metadata, so keep its preview levels mixed.
  if(legacyMode)return {images:shuffleArray(pool.slice()).slice(0,count),mode:hard?"hard":"mixed",topic:"",family:""};
  const byFolder=new Map();
- pool.forEach(image=>{
+ fullPool.forEach(image=>{
   if(!byFolder.has(image.family))byFolder.set(image.family,[]);
   byFolder.get(image.family).push(image);
  });
@@ -173,8 +173,10 @@ function pickLevelImages(count,levelNumber){
   const eligible=[...byFolder.entries()].filter(([,images])=>images.length>=count);
   const alternatives=eligible.filter(([family])=>family!==lastThemedFamily);
   if(alternatives.length){
-   const [family,choices]=shuffleArray(alternatives)[0];
-   return {images:shuffleArray(choices.slice()).slice(0,count),mode:"themed",topic:family,family};
+   const ranked=shuffleArray(alternatives).sort((a,b)=>Math.min(count,b[1].filter(x=>!recent.has(x.id)).length)-Math.min(count,a[1].filter(x=>!recent.has(x.id)).length));
+   const [family,choices]=ranked[0];
+   const selected=shuffleArray(choices.filter(x=>!recent.has(x.id))).concat(shuffleArray(choices.filter(x=>recent.has(x.id)))).slice(0,count);
+   return {images:selected,mode:"themed",topic:family,family};
   }
   // Not enough topic folders (or no alternative to the previous topic):
   // gracefully turn this normal level into a mixed level.
@@ -182,17 +184,17 @@ function pickLevelImages(count,levelNumber){
  }
  // Mixed and hard levels merge folders that share the same base name.
  const byMixedFamily=new Map();
- pool.forEach(image=>{
+ fullPool.forEach(image=>{
   const key=familyGroupKey(image.family);
   if(!byMixedFamily.has(key))byMixedFamily.set(key,[]);
   byMixedFamily.get(key).push(image);
  });
  // First take one distinct image from as many different families as possible.
- const familyKeys=shuffleArray([...byMixedFamily.keys()]);
+ const familyKeys=shuffleArray([...byMixedFamily.keys()]).sort((a,b)=>Number(byMixedFamily.get(b).some(x=>!recent.has(x.id)))-Number(byMixedFamily.get(a).some(x=>!recent.has(x.id))));
  const images=[];
  const usedIds=new Set();
  familyKeys.slice(0,count).forEach(family=>{
-  const choices=shuffleArray(byMixedFamily.get(family).filter(image=>!usedIds.has(image.id)));
+  const choices=shuffleArray(byMixedFamily.get(family).filter(image=>!usedIds.has(image.id))).sort((a,b)=>Number(recent.has(a.id))-Number(recent.has(b.id)));
   if(choices.length){
    const picked=choices[0];
    images.push(picked);
@@ -200,7 +202,7 @@ function pickLevelImages(count,levelNumber){
   }
  });
  // Then fill remaining slots with unused images, allowing family repeats.
- const extras=shuffleArray(pool.filter(image=>!usedIds.has(image.id)));
+ const extras=shuffleArray(fullPool.filter(image=>!usedIds.has(image.id))).sort((a,b)=>Number(recent.has(b.id))-Number(recent.has(a.id)));
  while(images.length<count&&extras.length){
   const picked=extras.pop();
   images.push(picked);

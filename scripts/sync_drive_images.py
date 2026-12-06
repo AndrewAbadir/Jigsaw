@@ -85,6 +85,19 @@ def encode_webp(image: Image.Image) -> tuple[bytes, int]:
     )
 
 
+def difference_hash(image: Image.Image) -> int:
+    """64-bit perceptual fingerprint of a normalized square crop."""
+    image = ImageOps.fit(ImageOps.exif_transpose(image).convert("L"), (9, 8), Image.Resampling.LANCZOS)
+    pixels = list(image.getdata())
+    return sum((pixels[y * 9 + x] > pixels[y * 9 + x + 1]) << (y * 8 + x)
+               for y in range(8) for x in range(8))
+
+
+def source_key(name: str) -> str:
+    """Ignore resolution suffixes in filenames from stock-photo downloads."""
+    return re.sub(r"_(?:1280|1920|640|960|2560)$", "", Path(name).stem.lower())
+
+
 def main() -> int:
     folder_url = os.environ.get("DRIVE_FOLDER_URL", "").strip()
     if not folder_url:
@@ -103,6 +116,13 @@ def main() -> int:
 
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     imported = 0
+    fingerprints = []
+    for item in images:
+        path = ROOT / str(item.get("file", ""))
+        if path.is_file():
+            with Image.open(path) as existing:
+                fingerprints.append(difference_hash(existing))
+    source_keys = {source_key(str(item.get("sourceName", ""))) for item in images}
 
     with tempfile.TemporaryDirectory(prefix="snapville-drive-") as temp_name:
         temp_root = Path(temp_name)
@@ -160,6 +180,9 @@ def main() -> int:
                 print("STOP: Google Drive is refusing downloads (rate limit). Saving progress; run again in about an hour.")
                 break
 
+            if source_key(relative.name) in source_keys:
+                print(f"SKIP duplicate source: {relative}")
+                continue
             source_path = temp_root / relative
             source_path.parent.mkdir(parents=True, exist_ok=True)
             time.sleep(1.5)  # be gentle with Google Drive to avoid rate limits
@@ -185,6 +208,11 @@ def main() -> int:
                 with Image.open(source_path) as opened:
                     opened.load()
                     webp_data, quality = encode_webp(opened)
+                with Image.open(io.BytesIO(webp_data)) as normalized:
+                    fingerprint = difference_hash(normalized)
+                if any((fingerprint ^ existing).bit_count() <= 5 for existing in fingerprints):
+                    print(f"SKIP near-duplicate image: {relative}")
+                    continue
                 digest = hashlib.sha256(webp_data).hexdigest()
                 if any(item.get("sha256") == digest for item in images):
                     print(f"SKIP duplicate content: {relative}")
@@ -215,6 +243,8 @@ def main() -> int:
                     "webpQuality": quality,
                 })
                 seen_drive_ids.add(file_id)
+                fingerprints.append(fingerprint)
+                source_keys.add(source_key(relative.name))
                 imported += 1
                 print(f"IMPORTED {image_id}: family={family}, size={len(webp_data)} bytes, quality={quality}")
                 added_this_run += 1
