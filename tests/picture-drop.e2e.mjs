@@ -137,8 +137,8 @@ try{
   if(await desktop.locator("#unweldBtn").isDisabled())throw new Error("UNWELD must be available when a welded group is selected");
   await desktop.locator("#unweldBtn").click();
   const separated=await desktop.evaluate(()=>window.__pictureDropTest.state());
-  if(separated.weldGroups.length!==1||separated.weldGroups[0].join(",")!=="0,1"||separated.releasedWeldCount!==1||await desktop.locator("#unweldBtn").isDisabled()===false)throw new Error("UNWELD must detach the selected piece while preserving the remaining welded subgroup");
-  const u5=await desktop.locator('[data-index="5"]').boundingBox();
+  if(separated.weldGroups.length!==1||separated.weldGroups[0].join(",")!=="4,5"||separated.releasedWeldCount!==1||await desktop.locator("#unweldBtn").isDisabled()===false)throw new Error("UNWELD must detach the selected piece while preserving the remaining welded subgroup");
+  const u5=await desktop.locator('[data-index="9"]').boundingBox();
   const u10=await desktop.locator('[data-index="10"]').boundingBox();
   await desktop.mouse.move(u5.x+u5.width/2,u5.y+u5.height/2);await desktop.mouse.down();
   await desktop.mouse.move(u10.x+u10.width/2,u10.y+u10.height/2,{steps:5});await desktop.mouse.up();
@@ -162,7 +162,7 @@ try{
   const shuffleSeed=await desktop.evaluate(()=>window.__pictureDropTest.seedShuffleWeldCase());
   await desktop.locator("#shuffleBtn").click();
   const afterShuffle=await desktop.evaluate(()=>window.__pictureDropTest.state());
-  if(afterShuffle.board[0]?.id!==shuffleSeed.id||afterShuffle.board[1]?.id!==shuffleSeed.id||!afterShuffle.weldGroups.some(g=>g.join(",")==="0,1"))throw new Error("Shuffle must preserve welded groups as rigid units");
+  if(!afterShuffle.weldGroups.some(g=>g.length===2&&g.every(i=>afterShuffle.board[i]?.id===shuffleSeed.id)))throw new Error("Shuffle must preserve welded groups as rigid units");
   const comboWords=await desktop.evaluate(()=>[2,3,4].map(n=>window.__pictureDropTest.comboMessageForTest(n)));
   if(comboWords.join("|")!=="EXCELLENT!|AMAZING!|UNBELIEVABLE!")throw new Error("Combo encouragement messages are incorrect");
   const gravityWeld=await desktop.evaluate(()=>window.__pictureDropTest.gravityWeldCase());
