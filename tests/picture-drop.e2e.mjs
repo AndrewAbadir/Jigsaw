@@ -138,6 +138,7 @@ try{
   await desktop.locator("#unweldBtn").click();
   const separated=await desktop.evaluate(()=>window.__pictureDropTest.state());
   if(separated.weldGroups.length!==1||separated.weldGroups[0].join(",")!=="4,5"||separated.releasedWeldCount!==1||await desktop.locator("#unweldBtn").isDisabled()===false)throw new Error("UNWELD must detach the selected piece while preserving the remaining welded subgroup");
+  await desktop.waitForTimeout(300); // let the automatic fall animation finish before dragging
   const u5=await desktop.locator('[data-index="9"]').boundingBox();
   const u10=await desktop.locator('[data-index="10"]').boundingBox();
   await desktop.mouse.move(u5.x+u5.width/2,u5.y+u5.height/2);await desktop.mouse.down();
@@ -146,6 +147,7 @@ try{
   if(independent.board[10]?.id!==unweldSeed.id||!independent.weldGroups.some(g=>g.length===2)||independent.releasedWeldCount!==0)throw new Error("An unwelded piece must move independently while its former subgroup remains welded after gravity settles");
   const reweldTarget=independent.board.findIndex(piece=>piece?.id===unweldSeed.id&&piece.q===0)+independent.cols+1;
   if(reweldTarget<0||reweldTarget>=independent.board.length)throw new Error("Could not calculate the released piece correct re-weld destination after gravity");
+  await desktop.waitForTimeout(300); // use settled hit targets after gravity animation
   const back10=await desktop.locator('[data-index="10"]').boundingBox();
   const backTarget=await desktop.locator(`[data-index="${reweldTarget}"]`).boundingBox();
   await desktop.mouse.move(back10.x+back10.width/2,back10.y+back10.height/2);await desktop.mouse.down();
