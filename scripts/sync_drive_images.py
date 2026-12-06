@@ -104,6 +104,11 @@ def main() -> int:
         raise SystemExit("DRIVE_FOLDER_URL is missing. Run the workflow with the shared folder URL.")
 
     manifest = load_manifest()
+    rights_path = ROOT / "assets" / "drive-rights.json"
+    rights = json.loads(rights_path.read_text(encoding="utf-8")) if rights_path.exists() else {}
+    if not isinstance(rights, dict):
+        raise ValueError("drive-rights.json must map Drive file IDs to documented rights.")
+
     images: list[dict[str, Any]] = manifest["images"]
     seen_drive_ids = {str(item.get("sourceId")) for item in images if item.get("sourceId")}
     ignored: dict[str, int] = {
@@ -180,6 +185,10 @@ def main() -> int:
                 print("STOP: Google Drive is refusing downloads (rate limit). Saving progress; run again in about an hour.")
                 break
 
+            credit = rights.get(file_id, {})
+            if not isinstance(credit, dict) or not all(isinstance(credit.get(k), str) and credit[k].strip() for k in ("author", "license", "licenseUrl", "sourceUrl")) or not all(credit[k].startswith("https://") for k in ("licenseUrl", "sourceUrl")):
+                print(f"SKIP undocumented usage rights: {relative}")
+                continue
             if source_key(relative.name) in source_keys:
                 print(f"SKIP duplicate source: {relative}")
                 continue
@@ -239,6 +248,8 @@ def main() -> int:
                     "status": "ready",
                     "sourceId": file_id,
                     "sourceName": relative.name,
+                    **{key: credit[key] for key in ("author", "license", "licenseUrl", "sourceUrl")},
+                    "modifications": "Square crop, resized and WebP encoded",
                     "sha256": digest,
                     "webpQuality": quality,
                 })

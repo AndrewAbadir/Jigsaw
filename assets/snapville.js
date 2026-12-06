@@ -646,10 +646,15 @@ function openPanel(kind){
   add("p",tr("Your reconstructed photos")+" · "+album.size+" / "+PUZZLE_LIBRARY.length);
   const collected=PUZZLE_LIBRARY.filter(x=>album.has(x.id));
   const filter=add("select");filter.setAttribute("aria-label",bi("Photo collection","مجموعة الصور"));
-  for(const family of ["",...new Set(collected.map(x=>x.family))]){const opt=add("option",family?formatFamilyTitle(family):bi("All collections","كل المجموعات"),filter);opt.value=family;}
+  for(const family of ["",...[...new Set(collected.map(x=>x.family))].sort((a,b)=>formatFamilyTitle(a).localeCompare(formatFamilyTitle(b),language))]){const opt=add("option",family?formatFamilyTitle(family):bi("All collections","كل المجموعات"),filter);opt.value=family;}
   const grid=add("div");grid.className="album-grid";
-  const draw=()=>{grid.innerHTML="";for(const image of collected.filter(x=>!filter.value||x.family===filter.value)){const btn=add("button","",grid);btn.className="album-photo";btn.setAttribute("aria-label",image.title);const img=add("img","",btn);img.src=image.file;img.alt=image.title;img.loading="lazy";img.decoding="async";btn.onclick=()=>{previewScene=image;openPanel("Lens");const back=add("button",bi("Back to album","العودة للألبوم"));back.onclick=()=>openPanel("Album");};}};
-  filter.onchange=draw;draw();
+  let visible=24;
+  const more=add("button",bi("Load more photos","عرض صور إضافية"));more.type="button";more.className="wide";
+  const draw=()=>{grid.innerHTML="";const matches=collected.filter(x=>!filter.value||x.family===filter.value);
+   for(const image of matches.slice(0,visible)){const btn=add("button","",grid);btn.className="album-photo";btn.setAttribute("aria-label",image.title);const img=add("img","",btn);img.src=image.file;img.alt=image.title;img.loading="lazy";img.decoding="async";img.width=256;img.height=256;btn.onclick=()=>{previewScene=image;openPanel("Lens");const back=add("button",bi("Back to album","العودة للألبوم"));back.onclick=()=>openPanel("Album");};}
+   more.hidden=matches.length<=visible;
+  };
+  more.onclick=()=>{visible+=24;draw();};filter.onchange=()=>{visible=24;draw();};draw();
   if(!album.size)add("p",tr("Complete levels to collect photos."));
  }else{
   add("h3",tr("Your next destination"));add("p",tr("Explore a new chapter every five levels."));

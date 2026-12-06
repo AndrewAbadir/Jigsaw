@@ -1,7 +1,7 @@
 {
   "library": "SnapVille",
   "version": 2,
-  "count": 538,
+  "count": 543,
   "minResolution": 1024,
   "targetFileSizeKB": {
     "max": 200
@@ -6902,7 +6902,9 @@
       "author": "Dominicus Johannes Bergsma",
       "modifications": "Square crop, resized and WebP encoded",
       "sha256": "b06784fa047077607bdb0f74c30dcc0395b2cd579816ae977f56266fde78c5f7",
-      "webpQuality": 75
+      "webpQuality": 75,
+      "qualityStatus": "retired",
+      "qualityReason": "Misclassified feather, repetitive texture"
     },
     {
       "id": "puzzle-397",
@@ -6946,7 +6948,7 @@
       "id": "puzzle-399",
       "title": "CVN-69-SPIE-training",
       "file": "assets/images/puzzle-399.webp",
-      "family": "boats",
+      "family": "sports",
       "width": 1024,
       "height": 1024,
       "bytes": 202596,
@@ -7364,7 +7366,7 @@
       "id": "puzzle-421",
       "title": "Casco viejo de Dubrovnik, Croacia, 2014-04-13, DD 18",
       "file": "assets/images/puzzle-421.webp",
-      "family": "castles",
+      "family": "old_streets",
       "width": 1024,
       "height": 1024,
       "bytes": 184740,
@@ -8042,7 +8044,9 @@
       "author": "Hans Hillewaert",
       "modifications": "Square crop, resized and WebP encoded",
       "sha256": "fab68aaa7b94203d699f1652f5d246f02620e59c5aaac5a2ad053103999009c9",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "Anatomical dissection, unsuitable for family puzzle library"
     },
     {
       "id": "puzzle-457",
@@ -8840,7 +8844,9 @@
       "author": "W.carter",
       "modifications": "Square crop, resized and WebP encoded",
       "sha256": "ebde2048c24473eb57a1aac0cfebab509cd150aa19f0f178b9f1993d44c991a9",
-      "webpQuality": 80
+      "webpQuality": 80,
+      "qualityStatus": "retired",
+      "qualityReason": "Shrimp shells rather than appetizing food"
     },
     {
       "id": "puzzle-499",
@@ -8878,7 +8884,9 @@
       "author": "Evan-Amos",
       "modifications": "Square crop, resized and WebP encoded",
       "sha256": "7908493793a872270cffe8250473e46480cfb46e98d5f2875835e9eb752c657e",
-      "webpQuality": 85
+      "webpQuality": 85,
+      "qualityStatus": "retired",
+      "qualityReason": "Branded burger, avoid unnecessary trademark exposure"
     },
     {
       "id": "puzzle-501",
@@ -9055,7 +9063,7 @@
       "id": "puzzle-510",
       "title": "Burimun gate and pine under blue sky at Beomeosa temple in Busan, South Korea",
       "file": "assets/images/puzzle-510.webp",
-      "family": "forest",
+      "family": "buildings",
       "width": 1024,
       "height": 1024,
       "bytes": 199476,
@@ -9074,7 +9082,7 @@
       "id": "puzzle-511",
       "title": "Buldern, Schloss Buldern -- 2",
       "file": "assets/images/puzzle-511.webp",
-      "family": "forest",
+      "family": "buildings",
       "width": 1024,
       "height": 1024,
       "bytes": 200382,
@@ -9150,7 +9158,7 @@
       "id": "puzzle-515",
       "title": "Bonn, Sterntor -- 2020 -- 6505",
       "file": "assets/images/puzzle-515.webp",
-      "family": "forest",
+      "family": "buildings",
       "width": 1024,
       "height": 1024,
       "bytes": 202908,
@@ -9207,7 +9215,7 @@
       "id": "puzzle-518",
       "title": "30th St. Moritz Polo World Cup on Snow - 20140202 - Cartier vs Ralph Lauren 18",
       "file": "assets/images/puzzle-518.webp",
-      "family": "horses",
+      "family": "sports",
       "width": 1024,
       "height": 1024,
       "bytes": 170090,
@@ -9321,7 +9329,7 @@
       "id": "puzzle-524",
       "title": "205kei train in JR Nikko line 02",
       "file": "assets/images/puzzle-524.webp",
-      "family": "mountains",
+      "family": "travel",
       "width": 1024,
       "height": 1024,
       "bytes": 141978,
@@ -9391,7 +9399,9 @@
       "author": "Tomas Castelazo",
       "modifications": "Square crop, resized and WebP encoded",
       "sha256": "4633e4a1054d2d5ee7b6a8909a5dbdcab8ced3c827388cc26f53fd364542c2a0",
-      "webpQuality": 80
+      "webpQuality": 80,
+      "qualityStatus": "retired",
+      "qualityReason": "Bullfight scene, unsuitable for family puzzle library"
     },
     {
       "id": "puzzle-528",
@@ -9601,6 +9611,101 @@
       "modifications": "Square crop, resized and WebP encoded",
       "sha256": "e0ab40aad816c1e0080f7a81a243be66d7f0ef306df6f2b46c1c39f7a2a52476",
       "webpQuality": 85
+    },
+    {
+      "id": "puzzle-539",
+      "title": "037 Cheetah close-up in the Serengeti National Park Photo by Giles Laurent",
+      "file": "assets/images/puzzle-539.webp",
+      "family": "wild_animals",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 181976,
+      "status": "ready",
+      "sourceId": "commons-151463623",
+      "sourceName": "File:037 Cheetah close-up in the Serengeti National Park Photo by Giles Laurent.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:037_Cheetah_close-up_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Giles Laurent",
+      "modifications": "Square crop, resized and WebP encoded",
+      "sha256": "26127b2c8378fe4f8c2a1c0e051d9982aba86109d453d377943251357ae0c51d",
+      "webpQuality": 85
+    },
+    {
+      "id": "puzzle-540",
+      "title": "Impala Males Fighting Horns Locked Serengeti Nov26 A7CR 16325",
+      "file": "assets/images/puzzle-540.webp",
+      "family": "wild_animals",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 195148,
+      "status": "ready",
+      "sourceId": "commons-203027257",
+      "sourceName": "File:Impala Males Fighting Horns Locked Serengeti Nov26 A7CR 16325.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Impala_Males_Fighting_Horns_Locked_Serengeti_Nov26_A7CR_16325.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "This Photo was taken by Timothy A. Gonsalves.  Feel free to use my photos, but please mention me as the author.  I would much appreciate if you send me an email tagooty@yahoo.com or write on my talk page, for my information.  Please contact me before commercial use.\n\n\n\nPlease do not upload an edited image here without consulting me.  I would like to make corrections only at my own source to ensure that the changes improve the image and are preserved.Otherwise you may upload an edited image with a new name. Please use one of the templates derivative or extract.",
+      "modifications": "Square crop, resized and WebP encoded",
+      "sha256": "23104f4b309fb013e114de51f4ce6fc4103359438da4e5adff5d16205f297e21",
+      "webpQuality": 70
+    },
+    {
+      "id": "puzzle-541",
+      "title": "Black-faced impala from Etosha National Park, Namibia, 2014",
+      "file": "assets/images/puzzle-541.webp",
+      "family": "wild_animals",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 156028,
+      "status": "ready",
+      "sourceId": "commons-21263967",
+      "sourceName": "File:Black-faced impala from Etosha National Park, Namibia, 2014.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Black-faced_impala_from_Etosha_National_Park,_Namibia,_2014.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "author": "Yathin sk",
+      "modifications": "Square crop, resized and WebP encoded",
+      "sha256": "c90fa206d4c90c9f517a354c3e255c44279b3545f8d018bf1a89798f381ac124",
+      "webpQuality": 90
+    },
+    {
+      "id": "puzzle-542",
+      "title": "Cheetah (Acinonyx jubatus) female 2",
+      "file": "assets/images/puzzle-542.webp",
+      "family": "wild_animals",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 176894,
+      "status": "ready",
+      "sourceId": "commons-39491046",
+      "sourceName": "File:Cheetah (Acinonyx jubatus) female 2.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cheetah_(Acinonyx_jubatus)_female_2.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Charles J. Sharp",
+      "modifications": "Square crop, resized and WebP encoded",
+      "sha256": "94887a25c5be03330244c934eeab7eca719b2e1da6c2470e3e21d39db80abe63",
+      "webpQuality": 80
+    },
+    {
+      "id": "puzzle-543",
+      "title": "Cheetah (Acinonyx jubatus) cub",
+      "file": "assets/images/puzzle-543.webp",
+      "family": "wild_animals",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 188980,
+      "status": "ready",
+      "sourceId": "commons-39491048",
+      "sourceName": "File:Cheetah (Acinonyx jubatus) cub.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cheetah_(Acinonyx_jubatus)_cub.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Charles J. Sharp",
+      "modifications": "Square crop, resized and WebP encoded",
+      "sha256": "4bd0b8a952a019abde5abda35f67de53b2a329beae7a82ce71b04ff1b8b0baba",
+      "webpQuality": 75
     }
   ],
   "activeCount": 500
