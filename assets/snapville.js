@@ -479,6 +479,12 @@ function toast(s,comboStyle){
  const t=$("toast");if(zen&&!comboStyle&&s==="SWAPPED")return;t.textContent=tr(s);t.classList.toggle("combo-toast",!!comboStyle);t.classList.add("show");
  clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show","combo-toast"),1250);
 }
+function showChainEffect(count){
+ const effect=$("chainEffect");if(!effect)return;
+ effect.textContent=count>1?(language==="ar"?"سلسلة ×":"CHAIN ×")+count:(language==="ar"?"اكتملت الصورة!":"PHOTO COMPLETE!");
+ effect.classList.remove("burst");void effect.offsetWidth;effect.classList.add("burst");
+ clearTimeout(showChainEffect.timer);showChainEffect.timer=setTimeout(()=>effect.classList.remove("burst"),900);
+}
 function resolveMatches(matches){
  if(locked)return;undoState=null;
  const cells=new Set();matches.forEach(g=>g.forEach(i=>cells.add(i)));if(!cells.size)return;
@@ -487,6 +493,7 @@ function resolveMatches(matches){
  matches.forEach(g=>{const p=board[g[0]];if(p)gallery.push(p.scene);});
  cells.forEach(i=>board[i]=null);selectedAnchor=-1;selectedCells=[];hintCells=[];
  celebrateMerge();
+ showChainEffect(combo);
  toast(comboMessage(),combo>=2);
  render();
  const generation=levelGeneration;
@@ -587,6 +594,14 @@ function openPanel(kind){
   $("panelTitle").textContent=bi("How to play","طريقة اللعب");
   const steps=[[bi("1. Find four corners","١. ابحث عن أربعة أركان"),bi("Match pieces from the same photo in a 2 × 2 square.","اجمع أجزاء الصورة نفسها في مربع ٢ × ٢.")],[bi("2. Snap and move","٢. اجمع وحرك"),bi("Tap two locations or drag. Correct neighboring pieces weld and move together.","انقر موضعين أو اسحب. الأجزاء المتوافقة تلتحم وتتحرك معاً.")],[bi("3. Clear and refill","٣. أكمل وجدد"),bi("Complete photos to reveal new cards from each column. Clear the entire board to finish.","أكمل الصور لتظهر بطاقات جديدة في الأعمدة. أفرغ اللوحة لإنهاء المرحلة.")]];
   for(const [title,desc] of steps){add("h3",title);add("p",desc);}
+  add("h3",bi("Try it yourself","جرّب بنفسك"));
+  const demo=add("div");demo.className="tutorial-board";demo.setAttribute("aria-label",bi("Practice puzzle","لغز تدريبي"));
+  const feedback=add("p",bi("Swap the two misplaced corners.","بدّل الركنين في المكان الخطأ."));feedback.setAttribute("role","status");
+  const practice=[0,3,2,1];let selected=-1;
+  const photo=PUZZLE_LIBRARY.find(x=>x.id.startsWith("puzzle-"))?.file;
+  const draw=()=>{demo.innerHTML="";practice.forEach((q,i)=>{const btn=add("button","",demo);btn.type="button";btn.className="practice-tile"+(selected===i?" picked":"");btn.setAttribute("aria-label",bi("Corner ","ركن ")+(q+1));btn.setAttribute("aria-pressed",String(selected===i));if(photo){btn.style.backgroundImage="url("+photo+")";btn.style.backgroundPosition=(q%2*100)+"% "+(Math.floor(q/2)*100)+"%";}else btn.textContent=q+1;
+  btn.onclick=()=>{if(selected<0){selected=i;draw();demo.children[i].focus();return;}if(selected!==i)[practice[selected],practice[i]]=[practice[i],practice[selected]];selected=-1;draw();demo.children[i].focus();feedback.textContent=practice.every((x,j)=>x===j)?bi("Perfect snap! You completed the photo.","رائع! أكملت الصورة."):bi("Keep trying to match the corners.","حاول مرة أخرى لتجميع الأركان.");};});};
+  draw();
  }else if(kind==="Settings"){
   const check=(name,value,change)=>{const label=add("label",tr(name));const input=add("input","",label);input.type="checkbox";input.checked=value;input.onchange=()=>{change(input.checked);saveSettings();};};
   check("Music",musicEnabled,v=>{if(v!==musicEnabled)$("musicToggle").onclick();});

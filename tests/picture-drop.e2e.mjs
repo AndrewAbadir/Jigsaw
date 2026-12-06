@@ -345,8 +345,15 @@ try{
   await player.keyboard.press("Escape");
   await player.locator("#guideBtn").click();
   if(await player.locator("#panelTitle").textContent()!=="طريقة اللعب")throw new Error("Guide missing");
+  const beforePractice=await player.evaluate(()=>localStorage.getItem("snapville.progress.v1"));
+  await player.locator(".practice-tile").nth(1).click();
+  await player.locator(".practice-tile").nth(3).click();
+  if(!await player.getByText("رائع! أكملت الصورة.").isVisible())throw new Error("Interactive tutorial cannot be solved");
+  if(await player.evaluate(()=>localStorage.getItem("snapville.progress.v1"))!==beforePractice)throw new Error("Tutorial changed player progress");
   await player.keyboard.press("Escape");
   if(await player.locator("#guideBtn").evaluate(el=>document.activeElement!==el))throw new Error("Dialog focus not restored");
+  await player.setViewportSize({width:320,height:640});
+  if(await player.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw new Error("320px mobile horizontal overflow");
   await player.close();
   if(failures.length)throw new Error(failures.join("\\n"));
   console.log(JSON.stringify({status:"PASS",bootMs,desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",normalConfig:{pictures:normalState.targetPictures,stackSizes:normalState.stacks,uniqueImages:new Set(normalState.levelScenes).size,uniqueFamilies:new Set(normalState.levelFamilies).size},hardConfig:{pictures:hardState.targetPictures,stackSizes:hardState.stacks,uniqueImages:new Set(hardState.levelScenes).size,uniqueFamilies:new Set(hardState.levelFamilies).size},legacyFallback:normalState.legacyMode,branding,hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
