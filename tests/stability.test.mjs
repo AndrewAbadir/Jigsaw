@@ -16,14 +16,33 @@ function harness(storage=new Map()){
 const h=harness();h.a.start(manifest.images);
 for(let n=1;n<=100;n++){h.a.setLevel(n);const {board,stacks}=h.a.state;assert.equal(board.length+stacks.flat().length,n%5===0?72:32)}
 for(let n=1;n<=18;n++){const t=harness();t.a.start(manifest.images.slice(0,n));assert.equal(t.a.pickLevelImages(18,5).images.filter(Boolean).length,18)}
+h.a.setLevel(5);
+let undoTested=false;
+for(let i=1;i<36;i++){h.a.setLevel(5);const undoBefore=JSON.stringify(h.a.state);if(h.a.translateGroup(0,i)&&!h.a.state.locked){h.elements.get('undoBtn').onclick();assert.equal(JSON.stringify(h.a.state),undoBefore);undoTested=true;break;}}
+assert.ok(undoTested);
 h.a.setLevel(5);h.a.translateGroup(0,1);h.a.saveProgress();
 const before=JSON.stringify(h.a.state);const reload=harness(h.storage);assert.equal(reload.a.start(manifest.images),true);assert.equal(JSON.stringify(reload.a.state),before);
 reload.a.complete();const coins=reload.a.state.coins;const result=harness(h.storage);assert.equal(result.a.start(manifest.images),true);assert.equal(result.a.state.coins,coins);assert.equal(result.a.state.levelCompleted,true);
 result.elements.get('modalBtn').onclick();assert.equal(result.a.state.level,6);assert.equal(result.a.state.coins,coins);
 result.elements.get('restartBtn').onclick();assert.equal(result.a.state.level,6);assert.equal(result.a.state.coins,coins);
+const unavailable=harness(h.storage);const original=h.storage.get("snapville.progress.v1");assert.equal(unavailable.a.start(manifest.images.filter(x=>!JSON.parse(original).scenes.includes(x.id))),false);assert.equal(h.storage.get("snapville.progress.v1"),original);
 const corrupt=harness(new Map([['snapville.progress.v1','{"version":1}']]));assert.equal(corrupt.a.start(manifest.images),false);assert.equal(corrupt.a.state.level,1);
 const rewards=harness();rewards.a.start(manifest.images);rewards.a.daily.date=[new Date().getFullYear(),String(new Date().getMonth()+1).padStart(2,'0'),String(new Date().getDate()).padStart(2,'0')].join('-');rewards.a.daily.clears=8;
 assert.equal(rewards.a.claimDaily(),true);assert.equal(rewards.a.claimDaily(),false);assert.equal(rewards.a.state.coins,25);
 rewards.a.setLevel(5);rewards.a.complete();assert.equal(rewards.a.unlockTheme('forest'),true);assert.equal(rewards.a.unlockTheme('forest'),false);assert.equal(rewards.a.state.coins,25);
 const rewardReload=harness(rewards.storage);assert.equal(rewardReload.a.start(manifest.images),true);assert.equal(rewardReload.a.claimDaily(),false);assert.equal(rewardReload.a.unlockTheme('forest'),false);assert.equal(rewardReload.a.state.coins,25);
 console.log('PASS: 100 level setups, scarce images, reload, reward idempotence, next level, safe restart, corrupt save');
+const curated=harness();curated.a.start(manifest.images);
+for(let n=1;n<=100;n++)assert.ok(curated.a.pickLevelImages(n%5===0?18:8,n).images.every(x=>x.qualityStatus!=='retired'));
+const legacySave=harness();legacySave.a.start(manifest.images.map(x=>({...x,qualityStatus:undefined})));
+legacySave.a.saveProgress();assert.equal(harness(legacySave.storage).a.start(manifest.images),true);
+console.log('PASS: retired images excluded from new levels while old saves restore');
+
+const varied=harness();varied.a.start(manifest.images);
+for(let n=2;n<=30;n++){
+ const previous=new Set([...varied.a.state.board,...varied.a.state.stacks.flat()].filter(Boolean).map(x=>x.scene));
+ varied.a.setLevel(n);
+ const next=[...varied.a.state.board,...varied.a.state.stacks.flat()].filter(Boolean).map(x=>x.scene);
+ assert(next.every(id=>!previous.has(id)), "Consecutive level reused a photo");
+}
+console.log("PASS: no photo repeats across 29 consecutive level transitions");

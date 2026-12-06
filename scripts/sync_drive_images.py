@@ -64,6 +64,8 @@ def encode_webp(image: Image.Image) -> tuple[bytes, int]:
     """Choose the highest WebP quality that meets the requested byte range."""
     image = ImageOps.exif_transpose(image).convert("RGB")
     width, height = image.size
+    if min(width, height) < 1024:
+        raise ValueError("Source resolution is below 1024 pixels on its shortest side.")
     side = min(width, height)
     left = (width - side) // 2
     top = (height - side) // 2
@@ -71,7 +73,7 @@ def encode_webp(image: Image.Image) -> tuple[bytes, int]:
     image = image.resize(OUTPUT_SIZE, Image.Resampling.LANCZOS)
 
     # Start at quality 90 and reduce in five-point steps until under 200 KB.
-    for quality in range(90, 9, -5):
+    for quality in range(90, 59, -5):
         buffer = io.BytesIO()
         image.save(buffer, format="WEBP", quality=quality, method=4)
         data = buffer.getvalue()
@@ -79,8 +81,21 @@ def encode_webp(image: Image.Image) -> tuple[bytes, int]:
             return data, quality
 
     raise ValueError(
-        "Could not encode this image below 200 KB at 1024×1024, even at quality 10."
+        "Could not encode this image below 200 KB at 1024×1024, at minimum quality 60."
     )
+
+
+def difference_hash(image: Image.Image) -> int:
+    """64-bit perceptual fingerprint of a normalized square crop."""
+    image = ImageOps.fit(ImageOps.exif_transpose(image).convert("L"), (9, 8), Image.Resampling.LANCZOS)
+    pixels = list(image.getdata())
+    return sum((pixels[y * 9 + x] > pixels[y * 9 + x + 1]) << (y * 8 + x)
+               for y in range(8) for x in range(8))
+
+
+def source_key(name: str) -> str:
+    """Ignore resolution suffixes in filenames from stock-photo downloads."""
+    return re.sub(r"_(?:1280|1920|640|960|2560)$", "", Path(name).stem.lower())
 
 
 def main() -> int:
@@ -89,6 +104,11 @@ def main() -> int:
         raise SystemExit("DRIVE_FOLDER_URL is missing. Run the workflow with the shared folder URL.")
 
     manifest = load_manifest()
+    rights_path = ROOT / "assets" / "drive-rights.json"
+    rights = json.loads(rights_path.read_text(encoding="utf-8")) if rights_path.exists() else {}
+    if not isinstance(rights, dict):
+        raise ValueError("drive-rights.json must map Drive file IDs to documented rights.")
+
     images: list[dict[str, Any]] = manifest["images"]
     seen_drive_ids = {str(item.get("sourceId")) for item in images if item.get("sourceId")}
     ignored: dict[str, int] = {
@@ -101,6 +121,13 @@ def main() -> int:
 
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     imported = 0
+    fingerprints = []
+    for item in images:
+        path = ROOT / str(item.get("file", ""))
+        if path.is_file():
+            with Image.open(path) as existing:
+                fingerprints.append(difference_hash(existing))
+    source_keys = {source_key(str(item.get("sourceName", ""))) for item in images}
 
     with tempfile.TemporaryDirectory(prefix="snapville-drive-") as temp_name:
         temp_root = Path(temp_name)
@@ -158,6 +185,13 @@ def main() -> int:
                 print("STOP: Google Drive is refusing downloads (rate limit). Saving progress; run again in about an hour.")
                 break
 
+            credit = rights.get(file_id, {})
+            if not isinstance(credit, dict) or not all(isinstance(credit.get(k), str) and credit[k].strip() for k in ("author", "license", "licenseUrl", "sourceUrl")) or not all(credit[k].startswith("https://") for k in ("licenseUrl", "sourceUrl")):
+                print(f"SKIP undocumented usage rights: {relative}")
+                continue
+            if source_key(relative.name) in source_keys:
+                print(f"SKIP duplicate source: {relative}")
+                continue
             source_path = temp_root / relative
             source_path.parent.mkdir(parents=True, exist_ok=True)
             time.sleep(1.5)  # be gentle with Google Drive to avoid rate limits
@@ -183,7 +217,15 @@ def main() -> int:
                 with Image.open(source_path) as opened:
                     opened.load()
                     webp_data, quality = encode_webp(opened)
+                with Image.open(io.BytesIO(webp_data)) as normalized:
+                    fingerprint = difference_hash(normalized)
+                if any((fingerprint ^ existing).bit_count() <= 5 for existing in fingerprints):
+                    print(f"SKIP near-duplicate image: {relative}")
+                    continue
                 digest = hashlib.sha256(webp_data).hexdigest()
+                if any(item.get("sha256") == digest for item in images):
+                    print(f"SKIP duplicate content: {relative}")
+                    continue
                 next_number = max(
                     [int(re.search(r"puzzle-(\d+)\.webp$", str(x.get("file", ""))).group(1))
                      for x in images
@@ -206,10 +248,14 @@ def main() -> int:
                     "status": "ready",
                     "sourceId": file_id,
                     "sourceName": relative.name,
+                    **{key: credit[key] for key in ("author", "license", "licenseUrl", "sourceUrl")},
+                    "modifications": "Square crop, resized and WebP encoded",
                     "sha256": digest,
                     "webpQuality": quality,
                 })
                 seen_drive_ids.add(file_id)
+                fingerprints.append(fingerprint)
+                source_keys.add(source_key(relative.name))
                 imported += 1
                 print(f"IMPORTED {image_id}: family={family}, size={len(webp_data)} bytes, quality={quality}")
                 added_this_run += 1
@@ -220,6 +266,7 @@ def main() -> int:
     manifest["library"] = "SnapVille"
     manifest["version"] = 2
     manifest["count"] = len(images)
+    manifest["activeCount"] = sum(item.get("status") == "ready" and item.get("qualityStatus") != "retired" for item in images)
     manifest["minResolution"] = 1024
     manifest["targetFileSizeKB"] = {"max": 200}
     manifest.pop("maxImagesPerFamily", None)

@@ -6,17 +6,17 @@ const qaMode=location.hostname==="127.0.0.1"||location.hostname==="localhost";
 const testing=qaMode&&new URLSearchParams(location.search).has("e2e");
 const SAVE_KEY="snapville.progress.v1", SETTINGS_KEY="snapville.settings.v1";
 function readStored(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch{return null;}}
-function writeStored(key,value){if(testing)return;try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
+function writeStored(key,value){if(testing||(key==="snapville.album.v1"&&saveSuspended))return;try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 const preferences=readStored(SETTINGS_KEY)||{};
-let language=preferences.language==="ar"?"ar":"en",theme=["forest","sunset"].includes(preferences.theme)?preferences.theme:"classic",volume=Number.isFinite(preferences.volume)?Math.max(0,Math.min(1,preferences.volume)):.24,reducedMotion=preferences.reducedMotion===true;
+let language=preferences.language==="ar"?"ar":"en",theme=["forest","sunset"].includes(preferences.theme)?preferences.theme:"classic",volume=Number.isFinite(preferences.volume)?Math.max(0,Math.min(1,preferences.volume)):.24,reducedMotion=preferences.reducedMotion===true,zen=preferences.zen===true;
 const ar={"Score":"النقاط","Pictures":"الصور","Moves":"الحركات","Coins":"العملات","Incoming cards":"البطاقات القادمة","Each column refills from its own stack":"كل عمود يتجدد من مخزونه","✦ HINT":"✦ تلميح","⟳ SHUFFLE":"⟳ خلط","↗ UNWELD":"↗ فصل","↻ RESTART":"↻ إعادة","✦ JOURNEY":"✦ الرحلة","▧ ALBUM":"▧ الألبوم","⚙ SETTINGS":"⚙ الإعدادات","TIME":"الوقت","MOVES":"الحركات","BEST COMBO":"أفضل سلسلة","REWARD":"المكافأة","Completed pictures":"الصور المكتملة","NEXT LEVEL":"المرحلة التالية","Level":"المرحلة","HARD":"صعبة","MIXED":"متنوعة","pictures":"صور","coins":"عملات","4 × 4 NORMAL BOARD":"لوحة عادية ٤ × ٤","6 × 6 HARD BOARD":"لوحة صعبة ٦ × ٦","PICTURE COMPLETE!":"اكتملت الصورة!","EXCELLENT!":"ممتاز!","AMAZING!":"رائع!","UNBELIEVABLE!":"مذهل!","SWAPPED":"تم التبديل","BOARD SHUFFLED":"تم خلط اللوحة","PIECE UNWELDED":"تم فصل القطعة","AUTO UNWELD + SWAP":"فصل وتبديل تلقائي","A PICTURE IS READY!":"الصورة جاهزة!","WELD MATCHING CORNERS TOGETHER":"اجمع الأجزاء المتوافقة","SELECTED WELDED GROUP":"تم اختيار المجموعة","SELECT A WELDED PIECE FIRST":"اختر قطعة ملتحمة أولاً","Turn music off":"إيقاف الموسيقى","Turn music on":"تشغيل الموسيقى","Turn sound effects off":"إيقاف المؤثرات","Turn sound effects on":"تشغيل المؤثرات","Turn vibration off":"إيقاف الاهتزاز","Turn vibration on":"تشغيل الاهتزاز","Picture tile":"قطعة صورة","Empty space":"مكان فارغ","Continue playing":"متابعة اللعب","Settings":"الإعدادات","Journey":"الرحلة","Album":"الألبوم","Music":"الموسيقى","Sound effects":"المؤثرات الصوتية","Vibration":"الاهتزاز","Volume":"مستوى الصوت","Reduced motion":"تقليل الحركة","Language":"اللغة","Theme":"الخلفية","Classic":"كلاسيكية","Forest":"الغابة","Sunset":"الغروب","Your reconstructed photos":"صورك المكتملة","Complete levels to collect photos.":"أكمل المراحل لجمع الصور.","Your next destination":"وجهتك التالية","Explore a new chapter every five levels.":"اكتشف فصلاً جديداً كل خمس مراحل.","Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept.":"إعادة المرحلة الحالية؟ ستُحذف حركاتها وصورها مع الاحتفاظ بالمراحل السابقة والعملات."};
 const tr=x=>language==="ar"?(ar[x]||x):x;
 const albumStored=readStored("snapville.album.v1");
 let album=new Set(Array.isArray(albumStored)?albumStored.filter(x=>typeof x==="string"):[]);
-function updateLook(){if(!document.documentElement)return;document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.classList.toggle("theme-forest",theme==="forest");document.body.classList.toggle("theme-sunset",theme==="sunset");document.body.classList.toggle("reduce-motion",reducedMotion);for(const el of document.querySelectorAll(".stat span,.decks-title b,.decks-title span,.nav button,.result-stats small,.gallery-title,#hintBtn,#shuffleBtn,#restartBtn")){el.dataset.original||=el.textContent;el.textContent=tr(el.dataset.original);}const tip=document.querySelector(".tip");if(tip){tip.dataset.original||=tip.textContent;tip.textContent=language==="ar"?"اجمع أرباع الصور المتوافقة. اسحب قطعة أو مجموعة ملتحمة، أو انقر على موضعين للتبديل. أكمل الصور لتجديد الأعمدة وإنهاء المرحلة.":tip.dataset.original;}}
+function updateLook(){if(!document.documentElement)return;document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.classList.toggle("theme-forest",theme==="forest");document.body.classList.toggle("theme-sunset",theme==="sunset");document.body.classList.toggle("reduce-motion",reducedMotion);document.body.classList.toggle("zen-mode",zen);$("lensBtn").textContent=language==="ar"?"◉ عدسة":"◉ LENS";$( "guideBtn").textContent=language==="ar"?"؟ طريقة اللعب":"? HOW TO PLAY";$("undoBtn").textContent=language==="ar"?"↶ تراجع":"↶ UNDO";for(const el of document.querySelectorAll(".stat span,.decks-title b,.decks-title span,.nav button,.result-stats small,.gallery-title,#hintBtn,#shuffleBtn,#restartBtn")){el.dataset.original||=el.textContent;el.textContent=tr(el.dataset.original);}const tip=document.querySelector(".tip");if(tip){tip.dataset.original||=tip.textContent;tip.textContent=language==="ar"?"اجمع أرباع الصور المتوافقة. اسحب قطعة أو مجموعة ملتحمة، أو انقر على موضعين للتبديل. أكمل الصور لتجديد الأعمدة وإنهاء المرحلة.":tip.dataset.original;}}
 
 let musicEnabled=preferences.music!==false,soundEnabled=preferences.sound!==false,vibrationEnabled=preferences.vibration!==false,audioReady=false,audioCtx=null;
-function saveSettings(){writeStored(SETTINGS_KEY,{music:musicEnabled,sound:soundEnabled,vibration:vibrationEnabled,language,theme,volume,reducedMotion});}
+function saveSettings(){writeStored(SETTINGS_KEY,{music:musicEnabled,sound:soundEnabled,vibration:vibrationEnabled,language,theme,volume,reducedMotion,zen});}
 if(bgMusic){bgMusic.volume=volume;bgMusic.loop=true;}
 function ensureAudio(){
  if(!audioCtx){const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx)audioCtx=new Ctx();}
@@ -73,6 +73,7 @@ let levelScenes = [];
 let rows=4,cols=4,board=[],stacks=[],selectedAnchor=-1,selectedCells=[],score=0,totalClears=0,coins=0,moves=0,combo=0,bestCombo=0,level=1,levelClears=0,locked=false,dragFrom=-1,dragPointer=null,dragState=null,suppressClick=false,gallery=[],pictureUid=0,pieceUid=0,levelStartedAt=Date.now(),currentReward=50,levelMode="mixed",levelTopic="",lastThemedFamily="";
 const releasedWelds=new Set();
 let cascadeTimer=null,levelGeneration=0,levelCompleted=false,booted=false,levelStartScore=0,levelStartClears=0,finishedElapsed=0;
+let saveSuspended=false,undoState=null;
 let daily={date:"",clears:0,claimed:false},unlockedThemes=theme==="classic"?["classic"]:["classic",theme];
 function dateKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function refreshDaily(){if(daily.date!==dateKey())daily={date:dateKey(),clears:0,claimed:false};}
@@ -81,7 +82,7 @@ function unlockTheme(id){if(!["forest","sunset"].includes(id)||unlockedThemes.in
 
 function cancelCascade(){clearTimeout(cascadeTimer);cascadeTimer=null;levelGeneration++;}
 function saveProgress(){
- if(!booted||testing||legacyMode||!levelScenes.length||levelScenes.some(x=>x.id.startsWith("fallback-")))return;
+ if(saveSuspended||!booted||testing||legacyMode||!levelScenes.length||levelScenes.some(x=>x.id.startsWith("fallback-")))return;
  const encode=p=>p?{uid:p.uid,id:p.id,q:p.q,scene:p.scene}:null;
  writeStored(SAVE_KEY,{version:1,level,score,totalClears,coins,moves,combo,bestCombo,levelClears,rows,cols,targetPictures,currentReward,levelMode,levelTopic,lastThemedFamily,levelStartScore,levelStartClears,elapsed:levelCompleted?finishedElapsed:Date.now()-levelStartedAt,daily,unlockedThemes,completed:levelCompleted,pending:locked&&!levelCompleted,scenes:levelScenes.map(x=>x.id),board:board.map(encode),stacks:stacks.map(a=>a.map(encode)),gallery,released:[...releasedWelds],pictureUid,pieceUid});
 }
@@ -94,7 +95,8 @@ function restoreProgress(){
   const cfg=isHardLevel(d.level)?LEVEL_CONFIG.hard:LEVEL_CONFIG.normal;
   if(d.rows!==cfg.boardSize||d.cols!==cfg.boardSize||d.targetPictures!==cfg.pictures||d.levelClears>cfg.pictures||d.currentReward!==cfg.reward||d.score<d.levelStartScore||d.totalClears<d.levelStartClears)return false;
   const library=new Map(PUZZLE_LIBRARY.map(x=>[x.id,x]));
-  if(!Array.isArray(d.scenes)||d.scenes.length!==cfg.pictures||!d.scenes.every(id=>library.has(id)))return false;
+  if(!Array.isArray(d.scenes)||d.scenes.length!==cfg.pictures)return false;
+  if(!d.scenes.every(id=>library.has(id))){saveSuspended=true;return false;}
   if(!Array.isArray(d.board)||d.board.length!==d.rows*d.cols||!Array.isArray(d.stacks)||d.stacks.length!==d.cols||!d.stacks.every(a=>Array.isArray(a)&&a.length<=cfg.cardsPerColumn))return false;
   if(!Array.isArray(d.gallery)||d.gallery.length!==d.levelClears||!d.gallery.every(id=>library.has(id)))return false;
   const seen=new Set(),corners=new Set(),ids=new Map();
@@ -125,9 +127,10 @@ function makePiece(id,q,scene){
  const url=legacyMode?PUZZLE_ATLAS:scene.file;
  return {uid:++pieceUid,id,q,scene:scene.id,image:scene,family:scene.family,art:"url("+url+")"};
 }
+function activePhotos(){return PUZZLE_LIBRARY.filter(image=>image.qualityStatus!=="retired");}
 function makeSet(scene=null){
  if(!scene){
-  const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY;
+  const pool=legacyMode?LEGACY_LIBRARY:activePhotos();
   scene=pool[Math.floor(Math.random()*pool.length)];
  }
  const id=++pictureUid;
@@ -151,13 +154,16 @@ function familyGroupKey(family){
  return String(family||"").replace(/\d+$/,"").toLowerCase();
 }
 function pickLevelImages(count,levelNumber){
- const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY;
+ const fullPool=legacyMode?LEGACY_LIBRARY:activePhotos();
+ const recent=new Set(levelScenes.map(image=>image.id));
+ const fresh=fullPool.filter(image=>!recent.has(image.id));
+ const pool=fresh.length>=count?fresh:fullPool;
  if(!pool.length)throw new Error("No puzzle images are available.");
  const hard=isHardLevel(levelNumber);
  // The legacy atlas has no real folder-family metadata, so keep its preview levels mixed.
  if(legacyMode)return {images:shuffleArray(pool.slice()).slice(0,count),mode:hard?"hard":"mixed",topic:"",family:""};
  const byFolder=new Map();
- pool.forEach(image=>{
+ fullPool.forEach(image=>{
   if(!byFolder.has(image.family))byFolder.set(image.family,[]);
   byFolder.get(image.family).push(image);
  });
@@ -167,8 +173,10 @@ function pickLevelImages(count,levelNumber){
   const eligible=[...byFolder.entries()].filter(([,images])=>images.length>=count);
   const alternatives=eligible.filter(([family])=>family!==lastThemedFamily);
   if(alternatives.length){
-   const [family,choices]=shuffleArray(alternatives)[0];
-   return {images:shuffleArray(choices.slice()).slice(0,count),mode:"themed",topic:family,family};
+   const ranked=shuffleArray(alternatives).sort((a,b)=>Math.min(count,b[1].filter(x=>!recent.has(x.id)).length)-Math.min(count,a[1].filter(x=>!recent.has(x.id)).length));
+   const [family,choices]=ranked[0];
+   const selected=shuffleArray(choices.filter(x=>!recent.has(x.id))).concat(shuffleArray(choices.filter(x=>recent.has(x.id)))).slice(0,count);
+   return {images:selected,mode:"themed",topic:family,family};
   }
   // Not enough topic folders (or no alternative to the previous topic):
   // gracefully turn this normal level into a mixed level.
@@ -176,17 +184,17 @@ function pickLevelImages(count,levelNumber){
  }
  // Mixed and hard levels merge folders that share the same base name.
  const byMixedFamily=new Map();
- pool.forEach(image=>{
+ fullPool.forEach(image=>{
   const key=familyGroupKey(image.family);
   if(!byMixedFamily.has(key))byMixedFamily.set(key,[]);
   byMixedFamily.get(key).push(image);
  });
  // First take one distinct image from as many different families as possible.
- const familyKeys=shuffleArray([...byMixedFamily.keys()]);
+ const familyKeys=shuffleArray([...byMixedFamily.keys()]).sort((a,b)=>Number(byMixedFamily.get(b).some(x=>!recent.has(x.id)))-Number(byMixedFamily.get(a).some(x=>!recent.has(x.id))));
  const images=[];
  const usedIds=new Set();
  familyKeys.slice(0,count).forEach(family=>{
-  const choices=shuffleArray(byMixedFamily.get(family).filter(image=>!usedIds.has(image.id)));
+  const choices=shuffleArray(byMixedFamily.get(family).filter(image=>!usedIds.has(image.id))).sort((a,b)=>Number(recent.has(a.id))-Number(recent.has(b.id)));
   if(choices.length){
    const picked=choices[0];
    images.push(picked);
@@ -194,7 +202,7 @@ function pickLevelImages(count,levelNumber){
   }
  });
  // Then fill remaining slots with unused images, allowing family repeats.
- const extras=shuffleArray(pool.filter(image=>!usedIds.has(image.id)));
+ const extras=shuffleArray(fullPool.filter(image=>!usedIds.has(image.id))).sort((a,b)=>Number(recent.has(b.id))-Number(recent.has(a.id)));
  while(images.length<count&&extras.length){
   const picked=extras.pop();
   images.push(picked);
@@ -209,6 +217,10 @@ function shuffleArray(items){for(let i=items.length-1;i>0;i--){const j=Math.floo
 function isHardLevel(n){return n%5===0;}
 function normalLevelNumber(n){return n-Math.floor(n/5);}
 function formatFamilyTitle(family){
+ if(language==="ar"){
+  const match=String(family||"").match(/^([a-z_]+)(\d*)$/i),dict={autumn:"الخريف",beach:"الشاطئ",birds:"الطيور",cats:"القطط",dogs:"الكلاب",flowers:"الزهور",forest:"الغابة",castles:"القلاع",cottages:"الأكواخ",old_streets:"الشوارع القديمة",city_night:"المدينة ليلاً",fruits:"الفواكه",fish_ocean:"الحياة البحرية",horses:"الخيول",snow:"الثلوج",food:"الطعام",mountains:"الجبال",nature:"الطبيعة",sea:"البحر",cars:"السيارات",city:"المدينة",winter:"الشتاء",animals:"الحيوانات",travel:"السفر",landscape:"المناظر الطبيعية",boats:"القوارب",bridges:"الجسور",buildings:"المباني",butterflies:"الفراشات",desert:"الصحراء",farm_animals:"حيوانات المزرعة",fields:"الحقول",girls:"الفتيات",kids:"الأطفال",lakes:"البحيرات",lighthouses:"المنارات",love:"الحب",seals:"الفقمات",sports:"الرياضة",sunset:"الغروب",waterfalls:"الشلالات",wild_animals:"الحيوانات البرية"};
+  if(match&&dict[match[1].toLowerCase()])return dict[match[1].toLowerCase()]+(match[2]?" "+match[2]:"");
+ }
  return String(family||"").replace(/([a-z])([0-9]+)$/i,"$1 $2").replace(/[_-]+/g," ").trim().split(/\s+/).filter(Boolean).map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(" ");
 }
 function formatTime(ms){const t=Math.floor(ms/1000),m=Math.floor(t/60),s=t%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
@@ -252,6 +264,7 @@ function pruneReleasedWelds(){
  for(const key of releasedWelds)if(!adjacent.has(key))releasedWelds.delete(key);
 }
 function unweldSelectedGroup(){
+ undoState=null;
  if(locked||selectedAnchor<0||!board[selectedAnchor])return false;
  const group=getComponent(selectedAnchor),neighbors=cellNeighbors(selectedAnchor),seams=[];
  if(group.length<2||!neighbors.length){toast("SELECT A WELDED PIECE FIRST");return false;}
@@ -291,14 +304,14 @@ function renderDecks(){
  stacks.forEach((pile,i)=>{const d=document.createElement("div");d.className="deck"+(pile.length?"":" empty");d.setAttribute("aria-label",language==="ar"?"العمود "+(i+1)+"، "+pile.length+" بطاقة":"Column "+(i+1)+", "+pile.length+" cards remaining");const n=document.createElement("span");n.className="deck-count";n.textContent=pile.length;d.appendChild(n);host.appendChild(d);});
 }
 function renderBoard(){
- const el=$("board");el.innerHTML="";el.style.setProperty("--cols",cols);el.setAttribute("aria-label",language==="ar"?"لوحة "+rows+" × "+cols:rows+" by "+cols+" game board");
+ const el=$("board");const focusIndex=document.activeElement?.dataset?.index;el.innerHTML="";el.style.setProperty("--cols",cols);el.setAttribute("aria-label",language==="ar"?"لوحة "+rows+" × "+cols:rows+" by "+cols+" game board");
  const flags=getWeldFlags();
  board.forEach((p,i)=>{
   const b=document.createElement("button"),f=flags[i],cl=["tile"];
   if(!p)cl.push("empty");
   if(f.left)cl.push("weld-left");if(f.right)cl.push("weld-right");if(f.top)cl.push("weld-top");if(f.bottom)cl.push("weld-bottom");
   if(selectedCells.includes(i))cl.push("group-selected","selected");if(i===selectedAnchor)cl.push("anchor-selected");if(hintCells.includes(i))cl.push("target");
-  b.className=cl.join(" ");b.dataset.index=i;b.setAttribute("aria-label",tr(p?"Picture tile":"Empty space"));
+  b.className=cl.join(" ");b.dataset.index=i;b.setAttribute("aria-label",tr(p?"Picture tile":"Empty space")+" "+(Math.floor(i/cols)+1)+", "+(i%cols+1));b.setAttribute("aria-pressed",String(selectedCells.includes(i)));
   if(p){b.dataset.picture=p.id;b.dataset.corner=p.q;b.dataset.uid=p.uid;const art=document.createElement("span");art.className="art";art.style.backgroundImage=p.art;art.style.backgroundSize=legacyMode?"1000% 800%":"200% 200%";art.style.backgroundPosition=tileBackgroundPosition(p.image,p.q);b.appendChild(art);const shine=document.createElement("span");shine.className="shine";b.appendChild(shine);}
   b.addEventListener("pointerdown",e=>pointerDown(e,i));b.addEventListener("click",()=>tap(i));el.appendChild(b);
  });
@@ -311,23 +324,23 @@ function renderBoard(){
   frame.style.width=((Math.max(...cs)-Math.min(...cs)+1)*cellWidth)+"px";
   frame.style.height=((Math.max(...rs)-Math.min(...rs)+1)*cellHeight)+"px";el.appendChild(frame);
  });
- renderDecks();updateStats();
+ if(focusIndex!==undefined)el.querySelector?.("[data-index=\""+focusIndex+"\"]")?.focus({preventScroll:true});renderDecks();updateStats();
 }
 function render(){renderBoard();saveProgress();}
 function captureTileRects(){
  const rects=new Map();document.querySelectorAll("#board .tile[data-uid]").forEach(el=>{const r=el.getBoundingClientRect();rects.set(el.dataset.uid,{left:r.left,top:r.top});});return rects;
 }
 function animateBoardFrom(oldRects){
- if(!oldRects||!oldRects.size)return;const moved=[];
+ if(reducedMotion||!oldRects||!oldRects.size)return;const moved=[];
  document.querySelectorAll("#board .tile[data-uid]").forEach(el=>{const old=oldRects.get(el.dataset.uid);if(!old)return;const r=el.getBoundingClientRect(),dx=old.left-r.left,dy=old.top-r.top;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;el.style.transition="none";el.style.transform="translate3d("+dx+"px,"+dy+"px,0)";el.style.willChange="transform";moved.push(el);});
  if(!moved.length)return;
  requestAnimationFrame(()=>requestAnimationFrame(()=>moved.forEach(el=>{el.style.transition="transform 190ms cubic-bezier(.2,.85,.25,1)";el.style.transform="translate3d(0,0,0)";const clean=()=>{el.style.transition="";el.style.transform="";el.style.willChange="";el.removeEventListener("transitionend",clean);};el.addEventListener("transitionend",clean);setTimeout(clean,260);})));
 }
 function animateDragBack(state){
- if(!state)return;[...state.elements,state.frame].filter(Boolean).forEach(el=>{el.style.transition="transform 170ms cubic-bezier(.2,.85,.25,1),filter 170ms ease";el.style.transform="translate3d(0,0,0)";el.style.filter="";el.classList.remove("dragging");const clean=()=>{el.style.transition="";el.style.transform="";el.style.filter="";el.style.willChange="";el.style.zIndex="";el.removeEventListener("transitionend",clean);};el.addEventListener("transitionend",clean);setTimeout(clean,240);});
+ if(!state)return;[...state.elements,state.frame].filter(Boolean).forEach(el=>{el.style.transition=reducedMotion?"none":"transform 170ms cubic-bezier(.2,.85,.25,1),filter 170ms ease";el.style.transform="translate3d(0,0,0)";el.style.filter="";el.classList.remove("dragging");const clean=()=>{el.style.transition="";el.style.transform="";el.style.filter="";el.style.willChange="";el.style.zIndex="";el.removeEventListener("transitionend",clean);};el.addEventListener("transitionend",clean);setTimeout(clean,240);});
 }
 function setupLevel(){
- cancelCascade();levelCompleted=false;finishedElapsed=0;levelStartScore=score;levelStartClears=totalClears;
+ cancelCascade();undoState=null;levelCompleted=false;finishedElapsed=0;levelStartScore=score;levelStartClears=totalClears;
  const cfg=isHardLevel(level)?LEVEL_CONFIG.hard:LEVEL_CONFIG.normal;
  releasedWelds.clear();dragState=null;dragFrom=-1;dragPointer=null;
  rows=cols=cfg.boardSize;
@@ -375,6 +388,7 @@ function translateGroup(anchor,target,applyGravity=true){
   const component=getComponent(cell);
   if(component.length>1)destinationGroups.set(component.join(","),component);
  }
+ const snapshot={board:board.slice(),stacks:stacks.map(a=>a.slice()),released:[...releasedWelds],moves,combo};
  const sourceShape=group.slice().sort((a,b)=>a-b).join(",");
  for(const component of destinationGroups.values()){
   const displaced=component.filter(cell=>dstOnly.includes(cell));
@@ -402,11 +416,11 @@ function translateGroup(anchor,target,applyGravity=true){
  // Unsupported pieces fall after each player move; welded groups stay rigid.
  if(applyGravity)settleAndRefill();
  const matches=findMatches();
- if(matches.length)resolveMatches(matches);else{render();animateBoardFrom(oldRects);toast(autoUnweldCount?"AUTO UNWELD + SWAP":"SWAPPED");}
+ if(matches.length){undoState=null;resolveMatches(matches);}else{undoState=snapshot;render();animateBoardFrom(oldRects);toast(autoUnweldCount?"AUTO UNWELD + SWAP":"SWAPPED");}
  return true;
 }
 function pointerDown(e,i){
- if(locked||!board[i]||(e.button!==0&&e.pointerType!=="touch"))return;e.preventDefault();
+ if(locked||(e.button!==0&&e.pointerType!=="touch"))return;suppressClick=false;if(!board[i])return;e.preventDefault();
  const group=getComponent(i),boardRect=$("board").getBoundingClientRect(),tileRect=document.querySelector('[data-index="'+i+'"]').getBoundingClientRect();
  const uids=group.map(cell=>board[cell].uid).sort((a,b)=>a-b).join(","),frame=[...document.querySelectorAll("#board .weld-frame")].find(el=>el.dataset.uids===uids)||null;
  const elements=group.map(cell=>document.querySelector('[data-index="'+cell+'"]'));
@@ -468,17 +482,24 @@ function settleAndRefill(){
 }
 function comboMessage(){return combo>=4?"UNBELIEVABLE!":combo===3?"AMAZING!":combo===2?"EXCELLENT!":"PICTURE COMPLETE!";}
 function toast(s,comboStyle){
- const t=$("toast");t.textContent=tr(s);t.classList.toggle("combo-toast",!!comboStyle);t.classList.add("show");
+ const t=$("toast");if(zen&&!comboStyle&&s==="SWAPPED")return;t.textContent=tr(s);t.classList.toggle("combo-toast",!!comboStyle);t.classList.add("show");
  clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show","combo-toast"),1250);
 }
+function showChainEffect(count){
+ const effect=$("chainEffect");if(!effect)return;
+ effect.textContent=count>1?(language==="ar"?"سلسلة ×":"CHAIN ×")+count:(language==="ar"?"اكتملت الصورة!":"PHOTO COMPLETE!");
+ effect.classList.remove("burst");void effect.offsetWidth;effect.classList.add("burst");
+ clearTimeout(showChainEffect.timer);showChainEffect.timer=setTimeout(()=>effect.classList.remove("burst"),900);
+}
 function resolveMatches(matches){
- if(locked)return;
+ if(locked)return;undoState=null;
  const cells=new Set();matches.forEach(g=>g.forEach(i=>cells.add(i)));if(!cells.size)return;
  locked=true;combo+=matches.length;bestCombo=Math.max(bestCombo,combo);levelClears+=matches.length;totalClears+=matches.length;refreshDaily();daily.clears+=matches.length;
  score+=matches.length*100+(combo>1?combo*50:0);
  matches.forEach(g=>{const p=board[g[0]];if(p)gallery.push(p.scene);});
  cells.forEach(i=>board[i]=null);selectedAnchor=-1;selectedCells=[];hintCells=[];
  celebrateMerge();
+ showChainEffect(combo);
  toast(comboMessage(),combo>=2);
  render();
  const generation=levelGeneration;
@@ -513,6 +534,7 @@ function finishLevel(){
 }
 function updateStats(){
  $("score").textContent=score.toLocaleString();$("clears").textContent=totalClears;$("moves").textContent=moves;$("coins").textContent=coins.toLocaleString();
+ const undo=$("undoBtn");if(undo)undo.disabled=locked||!undoState;
  const unweld=$("unweldBtn");if(unweld){const group=selectedAnchor>=0?getComponent(selectedAnchor):[];unweld.disabled=locked||group.length<2;unweld.textContent=group.length>1?tr("↗ UNWELD")+" ("+group.length+")":tr("↗ UNWELD");}
  $("levelTitle").textContent=tr("Level")+" "+level+" · "+(levelMode==="themed"?formatFamilyTitle(levelTopic):tr(isHardLevel(level)?"HARD":"MIXED"));
  $("levelSub").textContent=tr(isHardLevel(level)?"6 × 6 HARD BOARD":"4 × 4 NORMAL BOARD")+" · "+levelClears+"/"+targetPictures+" "+tr("pictures")+" · "+currentReward+" "+tr("coins");
@@ -528,6 +550,7 @@ window.addEventListener("pagehide",saveProgress);
 $("unweldBtn").onclick=unweldSelectedGroup;
 $("shuffleBtn").onclick=()=>{
  if(locked)return;
+ undoState=null;
  // Shuffle only singleton pieces; welded components remain intact in place.
  const fixed=new Set(getAllComponents().filter(group=>group.length>1).flat());
  const slots=board.map((p,i)=>p&&!fixed.has(i)?i:-1).filter(i=>i>=0);
@@ -547,16 +570,71 @@ $("hintBtn").onclick=()=>{
  }else toast("WELD MATCHING CORNERS TOGETHER");
 };
 let panelOpener=null;
+let previewScene=null;
+const bi=(en,ar)=>language==="ar"?ar:en;
+function showLens(){
+ if(!booted||locked)return;
+ const scene=(selectedAnchor>=0?board[selectedAnchor]:board.find(Boolean))?.image;
+ if(!scene)return;
+ panelOpener=$("lensBtn");previewScene=scene;openPanel("Lens");
+}
+function showGuide(){panelOpener=$("guideBtn");openPanel("Guide");}
+$("undoBtn").onclick=()=>{
+ if(locked||!undoState)return;
+ const previous=undoState;undoState=null;
+ board=previous.board;stacks=previous.stacks;moves=previous.moves;combo=previous.combo;
+ releasedWelds.clear();previous.released.forEach(k=>releasedWelds.add(k));
+ selectedAnchor=-1;selectedCells=[];hintCells=[];render();toast(bi("Move undone","تم التراجع عن الحركة"));
+};
+$("lensBtn").onclick=showLens;$("guideBtn").onclick=showGuide;
+
 function openPanel(kind){
  if(!booted||levelCompleted)return;
  const host=$("panelContent");host.innerHTML="";$("productPanel").dir=language==="ar"?"rtl":"ltr";$("panelTitle").textContent=tr(kind);$("panelClose").textContent=tr("Continue playing");
  const add=(tag,text,parent=host)=>{const el=document.createElement(tag);if(text)el.textContent=text;parent.appendChild(el);return el;};
- if(kind==="Settings"){
+ if(kind==="Lens"){
+  $("panelTitle").textContent=bi("Photo Lens","عدسة الصور");
+  add("p",bi("Study the original photo, then return to match its four corners.","تأمل الصورة الأصلية ثم عد لتجميع أركانها الأربعة."));
+  if(previewScene){const img=add("img");img.className="lens-photo";img.src=previewScene.file;img.alt=previewScene.title||bi("Reference photo","الصورة المرجعية");if(previewScene.author){add("p",previewScene.author+" · "+previewScene.license);for(const [label,url] of [[bi("Photo source","مصدر الصورة"),previewScene.sourceUrl],[bi("License","الترخيص"),previewScene.licenseUrl]]){if(/^https:\/\//.test(url||"")){const link=add("a",label);link.href=url;link.target="_blank";link.rel="noopener noreferrer";}}add("p",bi("Square crop, resized and WebP encoded","قص مربع وتغيير الحجم وضغط WebP"));}}
+ }else if(kind==="DailyPhoto"){
+  $("panelTitle").textContent=bi("Daily photo challenge","تحدي صورة اليوم");
+  const date=dateKey(),pool=activePhotos().filter(x=>x.id.startsWith("puzzle-")).slice().sort((a,b)=>a.id.localeCompare(b.id));
+  if(!pool.length){add("p",bi("Photos are currently unavailable.","الصور غير متاحة حالياً."));return;}
+  let seed=Number(date.replaceAll("-",""))>>>0;
+  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const photo=pool[Math.floor(random()*pool.length)],order=Array.from({length:9},(_,i)=>i);
+  for(let i=8;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  if(order.every((q,i)=>q===i))[order[0],order[1]]=[order[1],order[0]];
+  let selected=-1,attempts=0,done=false;
+  const best=readStored("snapville.dailyPhoto.v1"),counter=add("p");counter.setAttribute("role","status");
+  const preview=add("img");preview.className="daily-reference";preview.src=photo.file;preview.alt=bi("Today's reference photo","الصورة المرجعية لليوم");
+  add("p",bi("Swap tiles to reconstruct this 3 × 3 photo. This optional challenge never changes your main progress.","بدّل القطع لإكمال صورة ٣ × ٣. هذا التحدي الاختياري لا يغيّر تقدمك الأساسي."));
+  const grid=add("div");grid.className="daily-photo-board";
+  const draw=()=>{grid.innerHTML="";counter.textContent=bi("Moves: ","الحركات: ")+attempts+(best?.date===date?" · "+bi("Best: ","الأفضل: ")+best.moves:"");
+   if(done)counter.textContent+=" · "+bi("Completed!","تم الإكمال!");
+   order.forEach((q,i)=>{const el=add("button","",grid);el.type="button";el.className="daily-photo-tile"+(selected===i?" picked":"");el.style.backgroundImage="url("+photo.file+")";el.style.backgroundPosition=(q%3*50)+"% "+(Math.floor(q/3)*50)+"%";el.setAttribute("aria-label",bi("Photo piece ","قطعة صورة ")+(q+1));el.setAttribute("aria-pressed",String(selected===i));el.disabled=done;
+   el.onclick=()=>{if(done)return;if(selected<0)selected=i;else{if(selected!==i){[order[selected],order[i]]=[order[i],order[selected]];attempts++;}selected=-1;done=order.every((v,k)=>v===k);if(done&&(!best||best.date!==date||attempts<best.moves))writeStored("snapville.dailyPhoto.v1",{date,moves:attempts});}draw();if(!done)grid.children[i].focus();};});
+  };draw();
+ }else if(kind==="Guide"){
+  $("panelTitle").textContent=bi("How to play","طريقة اللعب");
+  const steps=[[bi("1. Find four corners","١. ابحث عن أربعة أركان"),bi("Match pieces from the same photo in a 2 × 2 square.","اجمع أجزاء الصورة نفسها في مربع ٢ × ٢.")],[bi("2. Snap and move","٢. اجمع وحرك"),bi("Tap two locations or drag. Correct neighboring pieces weld and move together.","انقر موضعين أو اسحب. الأجزاء المتوافقة تلتحم وتتحرك معاً.")],[bi("3. Clear and refill","٣. أكمل وجدد"),bi("Complete photos to reveal new cards from each column. Clear the entire board to finish.","أكمل الصور لتظهر بطاقات جديدة في الأعمدة. أفرغ اللوحة لإنهاء المرحلة.")]];
+  for(const [title,desc] of steps){add("h3",title);add("p",desc);}
+  add("h3",bi("Try it yourself","جرّب بنفسك"));
+  const demo=add("div");demo.className="tutorial-board";demo.setAttribute("aria-label",bi("Practice puzzle","لغز تدريبي"));
+  const feedback=add("p",bi("Swap the two misplaced corners.","بدّل الركنين في المكان الخطأ."));feedback.setAttribute("role","status");
+  const practice=[0,3,2,1];let selected=-1;
+  const photo=activePhotos().find(x=>x.id.startsWith("puzzle-"))?.file;
+  const draw=()=>{demo.innerHTML="";practice.forEach((q,i)=>{const btn=add("button","",demo);btn.type="button";btn.className="practice-tile"+(selected===i?" picked":"");btn.setAttribute("aria-label",bi("Corner ","ركن ")+(q+1));btn.setAttribute("aria-pressed",String(selected===i));if(photo){btn.style.backgroundImage="url("+photo+")";btn.style.backgroundPosition=(q%2*100)+"% "+(Math.floor(q/2)*100)+"%";}else btn.textContent=q+1;
+  btn.onclick=()=>{if(selected<0){selected=i;draw();demo.children[i].focus();return;}if(selected!==i)[practice[selected],practice[i]]=[practice[i],practice[selected]];selected=-1;draw();demo.children[i].focus();feedback.textContent=practice.every((x,j)=>x===j)?bi("Perfect snap! You completed the photo.","رائع! أكملت الصورة."):bi("Keep trying to match the corners.","حاول مرة أخرى لتجميع الأركان.");};});};
+  draw();
+ }else if(kind==="Settings"){
   const check=(name,value,change)=>{const label=add("label",tr(name));const input=add("input","",label);input.type="checkbox";input.checked=value;input.onchange=()=>{change(input.checked);saveSettings();};};
   check("Music",musicEnabled,v=>{if(v!==musicEnabled)$("musicToggle").onclick();});
   check("Sound effects",soundEnabled,v=>{if(v!==soundEnabled)$("soundToggle").onclick();});
   check("Vibration",vibrationEnabled,v=>{if(v!==vibrationEnabled)$("vibrationToggle").onclick();});
   check("Reduced motion",reducedMotion,v=>{reducedMotion=v;updateLook();});
+  check(bi("Zen mode","وضع الاسترخاء"),zen,v=>{zen=v;updateLook();});
+  add("p",bi("Zen hides score and move counters without changing progress or rewards.","وضع الاسترخاء يخفي النقاط والحركات دون تغيير التقدم أو المكافآت."));
   const label=add("label",tr("Volume")),range=add("input","",label);range.type="range";range.min="0";range.max="1";range.step=".05";range.value=volume;range.oninput=()=>{volume=Number(range.value);bgMusic.volume=volume;saveSettings();};
   const select=(name,options,value,change)=>{const label=add("label",tr(name)),el=add("select","",label);for(const [v,title] of options){const option=add("option",tr(title),el);option.value=v;}el.value=value;el.onchange=()=>{change(el.value);saveSettings();updateLook();render();openPanel("Settings");};};
   select("Language",[["en","English"],["ar","العربية"]],language,v=>language=v);
@@ -566,26 +644,50 @@ function openPanel(kind){
   add("p",language==="ar"?"العملات تُكتسب من اللعب فقط. لا توجد مدفوعات حقيقية.":"Coins are earned through play only. No real payments.");
  }else if(kind==="Album"){
   add("p",tr("Your reconstructed photos")+" · "+album.size+" / "+PUZZLE_LIBRARY.length);
+  const collected=PUZZLE_LIBRARY.filter(x=>album.has(x.id));
+  const filter=add("select");filter.setAttribute("aria-label",bi("Photo collection","مجموعة الصور"));
+  for(const family of ["",...[...new Set(collected.map(x=>x.family))].sort((a,b)=>formatFamilyTitle(a).localeCompare(formatFamilyTitle(b),language))]){const opt=add("option",family?formatFamilyTitle(family):bi("All collections","كل المجموعات"),filter);opt.value=family;}
   const grid=add("div");grid.className="album-grid";
-  for(const image of PUZZLE_LIBRARY.filter(x=>album.has(x.id))){const img=add("img","",grid);img.src=image.file;img.alt=image.title;img.loading="lazy";}
+  let visible=24;
+  const more=add("button",bi("Load more photos","عرض صور إضافية"));more.type="button";more.className="wide";
+  const draw=()=>{grid.innerHTML="";const matches=collected.filter(x=>!filter.value||x.family===filter.value);
+   for(const image of matches.slice(0,visible)){const btn=add("button","",grid);btn.className="album-photo";btn.setAttribute("aria-label",image.title);const img=add("img","",btn);img.src=image.file;img.alt=image.title;img.loading="lazy";img.decoding="async";img.width=256;img.height=256;btn.onclick=()=>{previewScene=image;openPanel("Lens");const back=add("button",bi("Back to album","العودة للألبوم"));back.onclick=()=>openPanel("Album");};}
+   more.hidden=matches.length<=visible;
+  };
+  more.onclick=()=>{visible+=24;draw();};filter.onchange=()=>{visible=24;draw();};draw();
   if(!album.size)add("p",tr("Complete levels to collect photos."));
  }else{
   add("h3",tr("Your next destination"));add("p",tr("Explore a new chapter every five levels."));
+  const world=add("div");world.className="world-card";
+  const chapter=Math.floor((level-1)/5);
+  const cover=levelScenes[0];if(cover&&!legacyMode){const hero=add("img","",world);hero.className="world-cover";hero.src=cover.file;hero.alt="";hero.loading="lazy";}
+  const palettes=["🌅","🌿","🏔️","🌊","🌌"];add("div",palettes[chapter%5],world).className="world-icon";add("h3",bi("Chapter ","الفصل ")+(chapter+1),world);add("p",bi("Collect photos and unlock the next destination.","اجمع الصور وافتح الوجهة التالية."),world);
   const route=add("div");route.className="route";const start=Math.floor((level-1)/5)*5+1;
   for(let i=start;i<start+5;i++){const node=add("span",i<level?"✓ "+i:String(i),route);node.className=i<level?"done":i===level?"current":"";}
   add("p",tr("Level")+" "+level+" · "+coins+" "+tr("coins")+" · "+album.size+" "+tr("pictures"));
+  const photoChallenge=add("button",bi("Play today's photo challenge","العب تحدي صورة اليوم"));photoChallenge.className="daily-launch";photoChallenge.disabled=!activePhotos().some(x=>x.id.startsWith("puzzle-"));photoChallenge.onclick=()=>openPanel("DailyPhoto");
   refreshDaily();add("h3",language==="ar"?"تحدي اليوم":"Daily challenge");add("p",(language==="ar"?"أكمل ٨ صور اليوم":"Complete 8 pictures today")+" · "+Math.min(daily.clears,8)+"/8");
   const claim=add("button",daily.claimed?(language==="ar"?"تم الاستلام":"Claimed"):(language==="ar"?"استلم ٢٥ عملة":"Claim 25 coins"));claim.disabled=daily.claimed||daily.clears<8;claim.onclick=()=>{if(claimDaily())openPanel("Journey");};
   add("h3",language==="ar"?"جواز الصور":"SnapPassport");
   const families=new Set(PUZZLE_LIBRARY.filter(x=>album.has(x.id)).map(x=>x.family));add("p",(language==="ar"?"تصنيفات مكتشفة":"Discovered collections")+" · "+families.size+"/"+new Set(PUZZLE_LIBRARY.map(x=>x.family)).size);
   for(const family of [...families].sort())add("p","✓ "+formatFamilyTitle(family));
+  add("h3",bi("Milestones","الإنجازات"));
+  const badges=add("div");badges.className="milestones";
+  for(const [icon,title,value,goal] of [["★",bi("First chapter","الفصل الأول"),level-1,5],["▧",bi("Collector","جامع الصور"),album.size,25],["✦",bi("Explorer","المستكشف"),families.size,10],["◆",bi("Puzzle master","خبير الألغاز"),level-1,25]]){
+   const card=add("div","",badges);card.className="milestone"+(value>=goal?" earned":"");add("b",icon+" "+title,card);add("span",Math.min(value,goal)+"/"+goal,card);const bar=add("progress","",card);bar.max=goal;bar.value=Math.min(value,goal);
+  }
  }
  $("productOverlay").classList.add("show");if($("panelClose").focus)$("panelClose").focus();
 }
 for(const [id,kind] of [["homeBtn","Journey"],["albumBtn","Album"],["settingsBtn","Settings"]])$(id).onclick=()=>{panelOpener=$(id);openPanel(kind);};
 function closePanel(){$("productOverlay").classList.remove("show");if(panelOpener?.focus)panelOpener.focus();}
 $("panelClose").onclick=closePanel;
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel();});
+document.addEventListener("keydown",e=>{
+ const overlay=$("productOverlay");if(!overlay.classList.contains("show"))return;
+ if(e.key==="Escape"){e.preventDefault();closePanel();}
+ if(e.key==="Tab"){const items=[...$("productPanel").querySelectorAll("button:not(:disabled),input,select")];const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}
+});
+$("productOverlay").addEventListener("click",e=>{if(e.target===$("productOverlay"))closePanel();});
 function installE2EHooks(){
  if(!testing)return;
  window.__pictureDropTest={
@@ -721,36 +823,24 @@ async function loadLegacyAtlas(){
  PUZZLE_ATLAS=imageUrl;
 }
 async function bootGame(){
- let manifest=null;
+ const bootStarted=performance.now();let manifest=null;
  try{
-  const response=await fetch("assets/list.json",{cache:"no-store"});
+  const response=await fetch("assets/list.json",{cache:"no-cache"});
   if(!response.ok)throw new Error("assets/list.json is not available");
   manifest=await response.json();
   if(!Array.isArray(manifest.images))throw new Error("Image manifest must contain an images array");
-  const candidates=manifest.images.filter(image=>image.status==="ready");
+  const candidates=manifest.images.filter(image=>image&&image.status==="ready");
+  const ids=new Set();
   for(const image of candidates){
-   if(!image.id||!image.title||!image.family||!image.file||!image.file.startsWith("assets/images/"))throw new Error("Invalid image manifest entry");
+   if(typeof image.id!=="string"||!/^puzzle-\d+$/.test(image.id)||ids.has(image.id)||typeof image.title!=="string"||typeof image.family!=="string"||image.file!=="assets/images/"+image.id+".webp")throw new Error("Invalid image manifest entry");
+   ids.add(image.id);
   }
-  const readyImages=[];
-  for(let i=0;i<candidates.length;i+=10){
-   const batch=candidates.slice(i,i+10);
-   const checked=await Promise.all(batch.map(async image=>{
-    try{
-     const probe=await fetch(image.file,{method:"HEAD",cache:"no-store"});
-     if(!probe.ok)return null;
-     const type=(probe.headers.get("content-type")||"").toLowerCase();
-     const bytes=Number(probe.headers.get("content-length")||image.bytes||0);
-     if(type&&!type.includes("image/webp"))return null;
-     if(image.width!==1024||image.height!==1024)return null;
-     if(bytes>200*1024)return null;
-     return image;
-    }catch{return null;}
-   }));
-   readyImages.push(...checked.filter(Boolean));
-  }
+  // The packaged manifest is validated by asset tests; do not issue a HEAD
+  // request for every photo on startup. The browser loads only visible images.
+  const readyImages=candidates.filter(image=>image.width===1024&&image.height===1024&&Number.isInteger(image.bytes)&&image.bytes>0&&image.bytes<=200*1024);
   // Image quantity/family shortages are not fatal. The level picker adapts:
   // normal levels become mixed, while hard levels reuse families when necessary.
-  PUZZLE_LIBRARY=readyImages.length?readyImages:makeEmergencyImageLibrary(18);
+  PUZZLE_LIBRARY=readyImages.some(x=>x.qualityStatus!=="retired")?readyImages:[...readyImages,...makeEmergencyImageLibrary(18)];
   if(!readyImages.length)console.warn("No valid library photos were found; using built-in fallback pictures.");
   legacyMode=false;
  }catch(error){
@@ -766,6 +856,8 @@ async function bootGame(){
   }
  }
  booted=true;if(!restoreProgress())resetGame();
+ performance.measure("snapville-ready",{start:bootStarted,end:performance.now()});
+ if(saveSuspended){$("saveWarning").hidden=false;$("saveWarning").textContent=language==="ar"?"بعض الصور المحفوظة غير متاحة. تقدمك السابق محمي؛ أعد التحميل لاستعادته.":"Some saved photos are unavailable. Your previous progress is protected; reload to recover it.";}
 }
 bootGame().catch(error=>{
  console.error("SnapVille could not initialize:",error);

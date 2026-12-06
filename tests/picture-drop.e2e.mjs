@@ -41,8 +41,10 @@ function watch(page,label){
 try{
   const desktop=await browser.newPage({viewport:{width:1280,height:900}});
   watch(desktop,"desktop");
+  const startupProbes=[];desktop.on("request",request=>{if(request.url().includes("/assets/images/")&&request.method()==="HEAD")startupProbes.push(request.url());});
   await desktop.goto("http://127.0.0.1:4173/?e2e=1");
   await desktop.waitForSelector("#board .tile");
+  if(startupProbes.length)throw new Error("Photo library made "+startupProbes.length+" redundant startup HEAD requests");
   const branding=await desktop.evaluate(()=>({
     title:document.title,
     heading:document.querySelector(".brand h1").textContent,
@@ -56,6 +58,8 @@ try{
   if(branding.title!=="SnapVille: Picture Puzzle"||branding.heading!=="SnapVille"||branding.pill!=="")throw new Error("SnapVille branding or duplicate pill removal is incorrect");
   const boardStyle=await desktop.evaluate(()=>({gap:getComputedStyle(document.getElementById("board")).gap,border:getComputedStyle(document.querySelector("#board .tile")).borderTopWidth,radius:getComputedStyle(document.querySelector("#board .tile")).borderRadius}));
   if(boardStyle.gap!=="0px"||boardStyle.border!=="0px"||boardStyle.radius!=="0px")throw new Error("Puzzle pieces must form one continuous board with no gaps or tile borders: "+JSON.stringify(boardStyle));
+  const bootMs=await desktop.evaluate(()=>performance.getEntriesByName("snapville-ready").at(-1)?.duration);
+  if(!Number.isFinite(bootMs))throw new Error("Boot timing missing");
   const normalState=await desktop.evaluate(()=>window.__pictureDropTest.state());
   if(normalState.legacyMode){
     if(!branding.imageStyle.includes("data:image/webp;base64,"))throw new Error("Legacy fallback atlas did not load");
@@ -65,9 +69,9 @@ try{
   }
   if(normalState.rows!==4||normalState.cols!==4||normalState.targetPictures!==8||normalState.board.length!==16||normalState.levelScenes.length!==8||new Set(normalState.levelScenes).size!==8||normalState.stacks.length!==4||normalState.stacks.some(n=>n!==4))throw new Error("Normal level configuration or unique image selection is incorrect");
   if(!normalState.legacyMode){
-    const availableBaseFamilies=new Set(readyImages.map(image=>image.family.replace(/\d+$/,"").toLowerCase())).size;
+    const availableBaseFamilies=new Set(readyImages.filter(image=>image.qualityStatus!=="retired").map(image=>image.family.replace(/\d+$/,"").toLowerCase())).size;
     const expectedNormalFamilies=Math.min(8,availableBaseFamilies);
-    if(new Set(normalState.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==expectedNormalFamilies)throw new Error("Normal level does not maximize the number of distinct available families");
+    if(normalState.levelMode!=="themed" && new Set(normalState.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==expectedNormalFamilies)throw new Error("Normal level does not maximize the number of distinct available families");
   }
   if(await desktop.locator("#board .tile").count()!==16)throw new Error("Normal board must contain 16 cells");
   if(await desktop.locator("#decks .deck").count()!==4)throw new Error("Normal mode must have 4 column stacks");
@@ -212,7 +216,7 @@ try{
   if(hard.tiles!==36||hard.stacks!==6||hard.cols!==6||hard.scrollWidth>hard.width+1)throw new Error("Hard 6x6 board does not fit mobile viewport");
   if(hardState.targetPictures!==18||hardState.levelScenes.length!==18||new Set(hardState.levelScenes).size!==18||hardState.stacks.some(n=>n!==6))throw new Error("Hard level must contain 18 unique pictures and six cards per column");
   if(!hardState.legacyMode){
-    const availableBaseFamilies=new Set(readyImages.map(image=>image.family.replace(/\d+$/,"").toLowerCase())).size;
+    const availableBaseFamilies=new Set(readyImages.filter(image=>image.qualityStatus!=="retired").map(image=>image.family.replace(/\d+$/,"").toLowerCase())).size;
     const expectedHardFamilies=Math.min(18,availableBaseFamilies);
     if(new Set(hardState.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==expectedHardFamilies)throw new Error("Hard level does not maximize distinct families before repeating them");
   }
@@ -321,17 +325,50 @@ try{
   if(await player.locator("html").getAttribute("dir")!=="rtl")throw new Error("Arabic RTL missing");
   if(await player.locator("#panelTitle").textContent()!=="الإعدادات")throw new Error("Arabic settings missing");
   if(await player.locator("#board").evaluate(el=>getComputedStyle(el).direction)!=="ltr")throw new Error("Puzzle geometry reversed in RTL");
+  const zen=player.locator("label").filter({hasText:"وضع الاسترخاء"}).locator("input");
+  await zen.check();
+  if(!await player.locator("body").evaluate(el=>el.classList.contains("zen-mode")))throw new Error("Zen mode was not enabled");
   await player.locator("#panelClose").click();
   await player.reload();await player.waitForSelector("#board .tile");
+  if(!await player.locator("body").evaluate(el=>el.classList.contains("zen-mode")))throw new Error("Zen mode was not restored");
   if(await player.locator("html").getAttribute("lang")!=="ar")throw new Error("Language preference was not restored");
   await player.locator("#albumBtn").click();
   if(await player.locator("#panelTitle").textContent()!=="الألبوم")throw new Error("Album panel missing");
   await player.locator("#panelClose").click();
   await player.locator("#homeBtn").click();
   if(await player.locator("#panelTitle").textContent()!=="الرحلة")throw new Error("Journey panel missing");
+  if(await player.locator(".milestone").count()!==4)throw new Error("Milestones missing");
+  if(await player.locator(".world-card").count()!==1)throw new Error("World chapter missing");
+  await player.keyboard.press("Escape");
+  await player.locator("#lensBtn").click();
+  if(await player.locator("#panelTitle").textContent()!=="عدسة الصور")throw new Error("Lens translation missing");
+  await player.locator(".lens-photo").waitFor();
+  await player.locator(".lens-photo").evaluate(img=>img.decode());
+  await player.keyboard.press("Escape");
+  await player.locator("#guideBtn").click();
+  if(await player.locator("#panelTitle").textContent()!=="طريقة اللعب")throw new Error("Guide missing");
+  const beforePractice=await player.evaluate(()=>localStorage.getItem("snapville.progress.v1"));
+  await player.locator(".practice-tile").nth(1).click();
+  await player.locator(".practice-tile").nth(3).click();
+  if(!await player.getByText("رائع! أكملت الصورة.").isVisible())throw new Error("Interactive tutorial cannot be solved");
+  if(await player.evaluate(()=>localStorage.getItem("snapville.progress.v1"))!==beforePractice)throw new Error("Tutorial changed player progress");
+  await player.keyboard.press("Escape");
+  if(await player.locator("#guideBtn").evaluate(el=>document.activeElement!==el))throw new Error("Dialog focus not restored");
+  await player.locator("#homeBtn").click();
+  await player.locator(".daily-launch").click();
+  const dailyTiles=player.locator(".daily-photo-tile");
+  if(await dailyTiles.count()!==9)throw new Error("Daily 3x3 photo challenge missing");
+  const initial=await dailyTiles.evaluateAll(els=>els.map(e=>Number(e.getAttribute("aria-label").split(" ").at(-1))));
+  for(let i=0;i<9;i++){const at=initial.indexOf(i+1);if(at!==i){await dailyTiles.nth(i).click();await dailyTiles.nth(at).click();[initial[i],initial[at]]=[initial[at],initial[i]];}}
+  const dailyResult=await player.evaluate(()=>JSON.parse(localStorage.getItem("snapville.dailyPhoto.v1")));
+  if(!dailyResult||dailyResult.moves<1)throw new Error("Daily challenge result not saved");
+  if(await player.evaluate(()=>localStorage.getItem("snapville.progress.v1"))!==beforePractice)throw new Error("Daily challenge changed main progress");
+  await player.keyboard.press("Escape");
+  await player.setViewportSize({width:320,height:640});
+  if(await player.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw new Error("320px mobile horizontal overflow");
   await player.close();
   if(failures.length)throw new Error(failures.join("\\n"));
-  console.log(JSON.stringify({status:"PASS",desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",normalConfig:{pictures:normalState.targetPictures,stackSizes:normalState.stacks,uniqueImages:new Set(normalState.levelScenes).size,uniqueFamilies:new Set(normalState.levelFamilies).size},hardConfig:{pictures:hardState.targetPictures,stackSizes:hardState.stacks,uniqueImages:new Set(hardState.levelScenes).size,uniqueFamilies:new Set(hardState.levelFamilies).size},legacyFallback:normalState.legacyMode,branding,hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
+  console.log(JSON.stringify({status:"PASS",bootMs,desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",normalConfig:{pictures:normalState.targetPictures,stackSizes:normalState.stacks,uniqueImages:new Set(normalState.levelScenes).size,uniqueFamilies:new Set(normalState.levelFamilies).size},hardConfig:{pictures:hardState.targetPictures,stackSizes:hardState.stacks,uniqueImages:new Set(hardState.levelScenes).size,uniqueFamilies:new Set(hardState.levelFamilies).size},legacyFallback:normalState.legacyMode,branding,hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
 }finally{
   await browser.close();
   await new Promise(resolve=>server.close(resolve));
