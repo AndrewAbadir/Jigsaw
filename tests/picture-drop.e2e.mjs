@@ -67,9 +67,9 @@ try{
   }
   if(normalState.rows!==4||normalState.cols!==4||normalState.targetPictures!==8||normalState.board.length!==16||normalState.levelScenes.length!==8||new Set(normalState.levelScenes).size!==8||normalState.stacks.length!==4||normalState.stacks.some(n=>n!==4))throw new Error("Normal level configuration or unique image selection is incorrect");
   if(!normalState.legacyMode){
-    const availableBaseFamilies=new Set(readyImages.map(image=>image.family.replace(/\d+$/,"").toLowerCase())).size;
+    const availableBaseFamilies=new Set(readyImages.filter(image=>image.qualityStatus!=="retired").map(image=>image.family.replace(/\d+$/,"").toLowerCase())).size;
     const expectedNormalFamilies=Math.min(8,availableBaseFamilies);
-    if(new Set(normalState.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==expectedNormalFamilies)throw new Error("Normal level does not maximize the number of distinct available families");
+    if(normalState.levelMode!=="themed" && new Set(normalState.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==expectedNormalFamilies)throw new Error("Normal level does not maximize the number of distinct available families");
   }
   if(await desktop.locator("#board .tile").count()!==16)throw new Error("Normal board must contain 16 cells");
   if(await desktop.locator("#decks .deck").count()!==4)throw new Error("Normal mode must have 4 column stacks");
@@ -214,7 +214,7 @@ try{
   if(hard.tiles!==36||hard.stacks!==6||hard.cols!==6||hard.scrollWidth>hard.width+1)throw new Error("Hard 6x6 board does not fit mobile viewport");
   if(hardState.targetPictures!==18||hardState.levelScenes.length!==18||new Set(hardState.levelScenes).size!==18||hardState.stacks.some(n=>n!==6))throw new Error("Hard level must contain 18 unique pictures and six cards per column");
   if(!hardState.legacyMode){
-    const availableBaseFamilies=new Set(readyImages.map(image=>image.family.replace(/\d+$/,"").toLowerCase())).size;
+    const availableBaseFamilies=new Set(readyImages.filter(image=>image.qualityStatus!=="retired").map(image=>image.family.replace(/\d+$/,"").toLowerCase())).size;
     const expectedHardFamilies=Math.min(18,availableBaseFamilies);
     if(new Set(hardState.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==expectedHardFamilies)throw new Error("Hard level does not maximize distinct families before repeating them");
   }

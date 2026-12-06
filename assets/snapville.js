@@ -127,9 +127,10 @@ function makePiece(id,q,scene){
  const url=legacyMode?PUZZLE_ATLAS:scene.file;
  return {uid:++pieceUid,id,q,scene:scene.id,image:scene,family:scene.family,art:"url("+url+")"};
 }
+function activePhotos(){return PUZZLE_LIBRARY.filter(image=>image.qualityStatus!=="retired");}
 function makeSet(scene=null){
  if(!scene){
-  const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY;
+  const pool=legacyMode?LEGACY_LIBRARY:activePhotos();
   scene=pool[Math.floor(Math.random()*pool.length)];
  }
  const id=++pictureUid;
@@ -153,7 +154,7 @@ function familyGroupKey(family){
  return String(family||"").replace(/\d+$/,"").toLowerCase();
 }
 function pickLevelImages(count,levelNumber){
- const pool=legacyMode?LEGACY_LIBRARY:PUZZLE_LIBRARY;
+ const pool=legacyMode?LEGACY_LIBRARY:activePhotos();
  if(!pool.length)throw new Error("No puzzle images are available.");
  const hard=isHardLevel(levelNumber);
  // The legacy atlas has no real folder-family metadata, so keep its preview levels mixed.
@@ -592,7 +593,7 @@ function openPanel(kind){
   if(previewScene){const img=add("img");img.className="lens-photo";img.src=previewScene.file;img.alt=previewScene.title||bi("Reference photo","الصورة المرجعية");}
  }else if(kind==="DailyPhoto"){
   $("panelTitle").textContent=bi("Daily photo challenge","تحدي صورة اليوم");
-  const date=dateKey(),pool=PUZZLE_LIBRARY.filter(x=>x.id.startsWith("puzzle-")).slice().sort((a,b)=>a.id.localeCompare(b.id));
+  const date=dateKey(),pool=activePhotos().filter(x=>x.id.startsWith("puzzle-")).slice().sort((a,b)=>a.id.localeCompare(b.id));
   if(!pool.length){add("p",bi("Photos are currently unavailable.","الصور غير متاحة حالياً."));return;}
   let seed=Number(date.replaceAll("-",""))>>>0;
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -617,7 +618,7 @@ function openPanel(kind){
   const demo=add("div");demo.className="tutorial-board";demo.setAttribute("aria-label",bi("Practice puzzle","لغز تدريبي"));
   const feedback=add("p",bi("Swap the two misplaced corners.","بدّل الركنين في المكان الخطأ."));feedback.setAttribute("role","status");
   const practice=[0,3,2,1];let selected=-1;
-  const photo=PUZZLE_LIBRARY.find(x=>x.id.startsWith("puzzle-"))?.file;
+  const photo=activePhotos().find(x=>x.id.startsWith("puzzle-"))?.file;
   const draw=()=>{demo.innerHTML="";practice.forEach((q,i)=>{const btn=add("button","",demo);btn.type="button";btn.className="practice-tile"+(selected===i?" picked":"");btn.setAttribute("aria-label",bi("Corner ","ركن ")+(q+1));btn.setAttribute("aria-pressed",String(selected===i));if(photo){btn.style.backgroundImage="url("+photo+")";btn.style.backgroundPosition=(q%2*100)+"% "+(Math.floor(q/2)*100)+"%";}else btn.textContent=q+1;
   btn.onclick=()=>{if(selected<0){selected=i;draw();demo.children[i].focus();return;}if(selected!==i)[practice[selected],practice[i]]=[practice[i],practice[selected]];selected=-1;draw();demo.children[i].focus();feedback.textContent=practice.every((x,j)=>x===j)?bi("Perfect snap! You completed the photo.","رائع! أكملت الصورة."):bi("Keep trying to match the corners.","حاول مرة أخرى لتجميع الأركان.");};});};
   draw();
@@ -654,7 +655,7 @@ function openPanel(kind){
   const route=add("div");route.className="route";const start=Math.floor((level-1)/5)*5+1;
   for(let i=start;i<start+5;i++){const node=add("span",i<level?"✓ "+i:String(i),route);node.className=i<level?"done":i===level?"current":"";}
   add("p",tr("Level")+" "+level+" · "+coins+" "+tr("coins")+" · "+album.size+" "+tr("pictures"));
-  const photoChallenge=add("button",bi("Play today's photo challenge","العب تحدي صورة اليوم"));photoChallenge.className="daily-launch";photoChallenge.disabled=!PUZZLE_LIBRARY.some(x=>x.id.startsWith("puzzle-"));photoChallenge.onclick=()=>openPanel("DailyPhoto");
+  const photoChallenge=add("button",bi("Play today's photo challenge","العب تحدي صورة اليوم"));photoChallenge.className="daily-launch";photoChallenge.disabled=!activePhotos().some(x=>x.id.startsWith("puzzle-"));photoChallenge.onclick=()=>openPanel("DailyPhoto");
   refreshDaily();add("h3",language==="ar"?"تحدي اليوم":"Daily challenge");add("p",(language==="ar"?"أكمل ٨ صور اليوم":"Complete 8 pictures today")+" · "+Math.min(daily.clears,8)+"/8");
   const claim=add("button",daily.claimed?(language==="ar"?"تم الاستلام":"Claimed"):(language==="ar"?"استلم ٢٥ عملة":"Claim 25 coins"));claim.disabled=daily.claimed||daily.clears<8;claim.onclick=()=>{if(claimDaily())openPanel("Journey");};
   add("h3",language==="ar"?"جواز الصور":"SnapPassport");
@@ -843,7 +844,7 @@ async function bootGame(){
   }
   // Image quantity/family shortages are not fatal. The level picker adapts:
   // normal levels become mixed, while hard levels reuse families when necessary.
-  PUZZLE_LIBRARY=readyImages.length?readyImages:makeEmergencyImageLibrary(18);
+  PUZZLE_LIBRARY=readyImages.some(x=>x.qualityStatus!=="retired")?readyImages:[...readyImages,...makeEmergencyImageLibrary(18)];
   if(!readyImages.length)console.warn("No valid library photos were found; using built-in fallback pictures.");
   legacyMode=false;
  }catch(error){

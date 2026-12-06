@@ -32,3 +32,8 @@ assert.equal(rewards.a.claimDaily(),true);assert.equal(rewards.a.claimDaily(),fa
 rewards.a.setLevel(5);rewards.a.complete();assert.equal(rewards.a.unlockTheme('forest'),true);assert.equal(rewards.a.unlockTheme('forest'),false);assert.equal(rewards.a.state.coins,25);
 const rewardReload=harness(rewards.storage);assert.equal(rewardReload.a.start(manifest.images),true);assert.equal(rewardReload.a.claimDaily(),false);assert.equal(rewardReload.a.unlockTheme('forest'),false);assert.equal(rewardReload.a.state.coins,25);
 console.log('PASS: 100 level setups, scarce images, reload, reward idempotence, next level, safe restart, corrupt save');
+const curated=harness();curated.a.start(manifest.images);
+for(let n=1;n<=100;n++)assert.ok(curated.a.pickLevelImages(n%5===0?18:8,n).images.every(x=>x.qualityStatus!=='retired'));
+const legacySave=harness();legacySave.a.start(manifest.images.map(x=>({...x,qualityStatus:undefined})));
+legacySave.a.saveProgress();assert.equal(harness(legacySave.storage).a.start(manifest.images),true);
+console.log('PASS: retired images excluded from new levels while old saves restore');

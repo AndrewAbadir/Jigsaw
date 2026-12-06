@@ -1,7 +1,7 @@
 {
   "library": "SnapVille",
   "version": 2,
-  "count": 120,
+  "count": 141,
   "minResolution": 1024,
   "targetFileSizeKB": {
     "max": 200
@@ -385,7 +385,9 @@
       "sourceId": "1loiMWSStPEEat1mY8SkQ9vqdyKgFRpQg",
       "sourceName": "brunoabdiel-leaf-10098317_1920.jpg",
       "sha256": "30078e3f4b16e1c6e44d7e4b4c1337b3216bb30e32af9dcf73ce5604e60edc15",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "minimal detail"
     },
     {
       "id": "puzzle-028",
@@ -455,7 +457,9 @@
       "sourceId": "1U2NAN90MtNMx1TMpUqgXzF18ecOM4l5b",
       "sourceName": "badun-windows-9962135_1920.jpg",
       "sha256": "520bbf080ece5e6c6a20da2d7cd56da1956846ea1b3d1f78c3684dbe6d9f449d",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "duplicate composition"
     },
     {
       "id": "puzzle-033",
@@ -497,7 +501,9 @@
       "sourceId": "1x6qppvW_tG_S4LA8xShN5Vvifoo-ymnr",
       "sourceName": "capdexai66-sand-10032445_1920.jpg",
       "sha256": "07899948df17feac1f23d0631cdb13f5ed9a85d40e96048e5766bf8e642c597f",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "low quadrant distinction"
     },
     {
       "id": "puzzle-036",
@@ -623,7 +629,9 @@
       "sourceId": "1uY7CkKm_kmWet-06F3t-4ae_VACu6v-9",
       "sourceName": "artlis-water-10394760_1280.jpg",
       "sha256": "a63611055a2686e88ea6c399f23a2f5d09511f69d369f7ce7b7ab5499efa0b86",
-      "webpQuality": 60
+      "webpQuality": 60,
+      "qualityStatus": "retired",
+      "qualityReason": "low quadrant distinction"
     },
     {
       "id": "puzzle-045",
@@ -875,7 +883,9 @@
       "sourceId": "1PlZA9WTz6mNiMc4NuSGXwLiXi5fqO-RX",
       "sourceName": "alexas_fotos-moon-2279198.jpg",
       "sha256": "756ea20cc5e5bd823ac1cace1a3eea6007eb0def0b5718a5d6f5aeb5f6fb051f",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "minimal detail"
     },
     {
       "id": "puzzle-063",
@@ -1141,7 +1151,9 @@
       "sourceId": "1BHE0B7RaONBN-cbSel97huPqYhPSRys1",
       "sourceName": "karlee-j-photography-fall-10517818_1280.jpg",
       "sha256": "a46b9c9ce0627e510107ae8c4f4c564968b32607f158069371cfb1ef7e2ed858",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "minimal detail"
     },
     {
       "id": "puzzle-082",
@@ -1435,7 +1447,9 @@
       "sourceId": "1LYrui_LGrXdnyttYyYiuW_2nN7yS4n9_",
       "sourceName": "karlee-j-photography-fall-10517818_1920.jpg",
       "sha256": "e9e5d1560cb9e8a0f4a4eedad22fa4a47f905b29991327ab5f5c5e6b0b075426",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "duplicate composition"
     },
     {
       "id": "puzzle-103",
@@ -1477,7 +1491,9 @@
       "sourceId": "1qNVOTyB2YgXMFkwJX_zXDtmiVhBJGS0M",
       "sourceName": "makabera-boat-10467229_1280.jpg",
       "sha256": "c74415a54689ac23b1cc658ab94cdface11026ea9773bdedad4deb934e1ced8a",
-      "webpQuality": 75
+      "webpQuality": 75,
+      "qualityStatus": "retired",
+      "qualityReason": "minimal detail"
     },
     {
       "id": "puzzle-106",
@@ -1631,7 +1647,9 @@
       "sourceId": "1wYA97FyUa8zYL45DSCm18np6FXY-_0P5",
       "sourceName": "oo11o-heart-1213475.jpg",
       "sha256": "b9e04004297fe8111bd388969d307739b3e1fed764e21e7858216df2e8c42347",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "minimal detail"
     },
     {
       "id": "puzzle-117",
@@ -1688,6 +1706,300 @@
       "sourceName": "pexels-waterfall-1854202.jpg",
       "sha256": "9296b34e761710e9f47b62bcdd20bbcefb94d95be9b903b18d3b90cdc0e6883a",
       "webpQuality": 90
+    },
+    {
+      "id": "puzzle-121",
+      "title": "scronfinixio-happy-valentines-day-1536226_1920",
+      "file": "assets/images/puzzle-121.webp",
+      "family": "love",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 163518,
+      "status": "ready",
+      "sourceId": "1fDiBygQZ2uo7ZSFacR-vXXMRtObfHtJk",
+      "sourceName": "scronfinixio-happy-valentines-day-1536226_1920.jpg",
+      "sha256": "49d77d7b17ea02f5f5fe6cd5bdb1542671dc1cb5ac2b44b2c36e3cfdf7987c99",
+      "webpQuality": 90
+    },
+    {
+      "id": "puzzle-122",
+      "title": "ri1yad-nature-10137982_1920",
+      "file": "assets/images/puzzle-122.webp",
+      "family": "boats",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 188100,
+      "status": "ready",
+      "sourceId": "1he0kVofokCh0xHlezj_ZMhOXOFy3NPc0",
+      "sourceName": "ri1yad-nature-10137982_1920.jpg",
+      "sha256": "d43e6128c55a27682dd2dd716918a1cf3c6d9e9e3a829e10b98b42b15b149e37",
+      "webpQuality": 90
+    },
+    {
+      "id": "puzzle-123",
+      "title": "r-q-bridge-10467918_1920",
+      "file": "assets/images/puzzle-123.webp",
+      "family": "bridges",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 161024,
+      "status": "ready",
+      "sourceId": "1nXCFF20YTJbzHOJJgLCF_IdHzisisCYw",
+      "sourceName": "r-q-bridge-10467918_1920.jpg",
+      "sha256": "6f0d60d782bf9cd4aeec5dc742cd8aafcf5c9b6f65530a7a8ce69f35cfc4e37b",
+      "webpQuality": 90
+    },
+    {
+      "id": "puzzle-124",
+      "title": "the_iop-forest-path-10543580_1920",
+      "file": "assets/images/puzzle-124.webp",
+      "family": "fields",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 197862,
+      "status": "ready",
+      "sourceId": "1Wycqj2AYUPW0K0kgDXS486QbGyzAmNXN",
+      "sourceName": "the_iop-forest-path-10543580_1920.jpg",
+      "sha256": "0a6d4182921c1cc417a5fb0f3bff580f044eccaeb629ad99f7ee05fb7c446aba",
+      "webpQuality": 80
+    },
+    {
+      "id": "puzzle-125",
+      "title": "yaomuyu-kanas-10501308_1920",
+      "file": "assets/images/puzzle-125.webp",
+      "family": "fields",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 187912,
+      "status": "ready",
+      "sourceId": "1bdu003QqPzqQNxrFMbgaY5VJt48JUGmO",
+      "sourceName": "yaomuyu-kanas-10501308_1920.jpg",
+      "sha256": "a2a1f3ba857871bdf0dbdc3bc617c0be9fe70fd91f0fbc83c31bc8d93046c7f3",
+      "webpQuality": 75
+    },
+    {
+      "id": "puzzle-126",
+      "title": "photostockeditor-umbrella-9710962_1920",
+      "file": "assets/images/puzzle-126.webp",
+      "family": "beach",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 130960,
+      "status": "ready",
+      "sourceId": "1Y3aEHPrZ7eNiQTlZ3gCDSHJDGSlTiLmV",
+      "sourceName": "photostockeditor-umbrella-9710962_1920.jpg",
+      "sha256": "342f69bdf55740077307b157b9aa87d6ddf5c10b89855c349f7a196c53dda87e",
+      "webpQuality": 90
+    },
+    {
+      "id": "puzzle-127",
+      "title": "studiofriluma-to-stage-9858926_1920",
+      "file": "assets/images/puzzle-127.webp",
+      "family": "beach",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 119248,
+      "status": "ready",
+      "sourceId": "1_Cja27eVGRT2uUshUYe4YZy27T6ka96u",
+      "sourceName": "studiofriluma-to-stage-9858926_1920.jpg",
+      "sha256": "be0bb5330c58baf8cfc751d3dd91136a2421f177aaca8c83dfdc27c323a63840",
+      "webpQuality": 90
+    },
+    {
+      "id": "puzzle-128",
+      "title": "wal_172619_ii-tree-9913930_1920",
+      "file": "assets/images/puzzle-128.webp",
+      "family": "autumn",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 171712,
+      "status": "ready",
+      "sourceId": "1Q1UvPVGZSzKVS4l7PrKuPQTHD9dTfS8I",
+      "sourceName": "wal_172619_ii-tree-9913930_1920.jpg",
+      "sha256": "dc58aac36ab3171e4e2ce593c2c6bac970a5a2336743d4b5e771d8fa0ab0583c",
+      "webpQuality": 80
+    },
+    {
+      "id": "puzzle-129",
+      "title": "nennieinszweidrei-forest-floor-10104685_1920",
+      "file": "assets/images/puzzle-129.webp",
+      "family": "autumn",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 192462,
+      "status": "ready",
+      "sourceId": "1LAETugrZ4c8ml_jokej2i6k0xDqXMF2L",
+      "sourceName": "nennieinszweidrei-forest-floor-10104685_1920.jpg",
+      "sha256": "f74a35bb46b984268ea2b6f4456421b4b10bad3ac245d22197e13dda45b59ff0",
+      "webpQuality": 75
+    },
+    {
+      "id": "puzzle-130",
+      "title": "the_iop-hut-10018258_1920",
+      "file": "assets/images/puzzle-130.webp",
+      "family": "autumn",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 192036,
+      "status": "ready",
+      "sourceId": "1A8SoJI3nQPUI4yLY3w1GXjk7PiEwk2Pk",
+      "sourceName": "the_iop-hut-10018258_1920.jpg",
+      "sha256": "2a25d39c3e6bf9bd8e81e817371e3a76339375a67d06c27492b70afca3f4b9e6",
+      "webpQuality": 65
+    },
+    {
+      "id": "puzzle-131",
+      "title": "sashamatic-autumn-6780191_1920",
+      "file": "assets/images/puzzle-131.webp",
+      "family": "autumn",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 151770,
+      "status": "ready",
+      "sourceId": "15Sf8L-cc6kDTV3uzwmoB2jqdzc_5__iW",
+      "sourceName": "sashamatic-autumn-6780191_1920.jpg",
+      "sha256": "980ba4b1c8ac04a70e416de54c9fd9eeb677bb30f86b042c41e3be5f40ef9d40",
+      "webpQuality": 85
+    },
+    {
+      "id": "puzzle-132",
+      "title": "jackielsy-dog-9830812_1920",
+      "file": "assets/images/puzzle-132.webp",
+      "family": "dogs",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 200542,
+      "status": "ready",
+      "sourceId": "1VFToMEN4C7i0KX9TzW1BUU6b1mbuOHwc",
+      "sourceName": "jackielsy-dog-9830812_1920.jpg",
+      "sha256": "cdea03c18be6b8c3891ad4548df63c3a3f1a11ac5e4923c64ca0668e54a8ac12",
+      "webpQuality": 85
+    },
+    {
+      "id": "puzzle-133",
+      "title": "moshehar-dog-3071334_1920",
+      "file": "assets/images/puzzle-133.webp",
+      "family": "dogs",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 185116,
+      "status": "ready",
+      "sourceId": "1dugK46SsV73W3mpQWDtoaFt60Fi4I1B2",
+      "sourceName": "moshehar-dog-3071334_1920.jpg",
+      "sha256": "52f8bca550627ada93074c232104b2c2468fb9d0e3fc8d71d4d9a019208bf971",
+      "webpQuality": 85
+    },
+    {
+      "id": "puzzle-134",
+      "title": "gumikutya-pet-10072662_1920",
+      "file": "assets/images/puzzle-134.webp",
+      "family": "dogs",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 168316,
+      "status": "ready",
+      "sourceId": "1T68AdrOu1ma5lasOmV16WztbYDn7-C2v",
+      "sourceName": "gumikutya-pet-10072662_1920.jpg",
+      "sha256": "8bbec233646778090f90381d0a8734e79ddfb23827aa66d129b3f24f08fc91cc",
+      "webpQuality": 90
+    },
+    {
+      "id": "puzzle-135",
+      "title": "jackielsy-dog-9830833_1920",
+      "file": "assets/images/puzzle-135.webp",
+      "family": "dogs",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 166090,
+      "status": "ready",
+      "sourceId": "1S0mofNiZeRU23Ik3ghHypK4krr_Wf5Vr",
+      "sourceName": "jackielsy-dog-9830833_1920.jpg",
+      "sha256": "19f173b7d1f6bf40e85a82cf91501c492d6b23a3bd4b62c1c4937c4de0c11177",
+      "webpQuality": 90
+    },
+    {
+      "id": "puzzle-136",
+      "title": "pavellllllll-bird-4544411_1920",
+      "file": "assets/images/puzzle-136.webp",
+      "family": "birds",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 121140,
+      "status": "ready",
+      "sourceId": "1RxZeXEQkT3JE3WiPii8IAWblOJU-bCOJ",
+      "sourceName": "pavellllllll-bird-4544411_1920.jpg",
+      "sha256": "c395907b7095e50a440d5adac7a428bebca8b7026a614c634a4824c99d45f429",
+      "webpQuality": 90
+    },
+    {
+      "id": "puzzle-137",
+      "title": "carla_manneh-owl-10505664_1920",
+      "file": "assets/images/puzzle-137.webp",
+      "family": "birds",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 113024,
+      "status": "ready",
+      "sourceId": "1itMP48TNosgK6gUMt4b9pWt_VmPe6vpu",
+      "sourceName": "carla_manneh-owl-10505664_1920.jpg",
+      "sha256": "4c7fbee2c92e4b75afaad506ac8a811f2edc8ff4427b2235d712467b6acc003c",
+      "webpQuality": 90
+    },
+    {
+      "id": "puzzle-138",
+      "title": "carla_manneh-owl-10505611_1920",
+      "file": "assets/images/puzzle-138.webp",
+      "family": "birds",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 151458,
+      "status": "ready",
+      "sourceId": "1VJsjk3J3cJ97ggRBGNTnlvanIS-5xkeE",
+      "sourceName": "carla_manneh-owl-10505611_1920.jpg",
+      "sha256": "d68ff4fe24fb7e6c37b74f5d0b0150d5fe660342807b283df9af245f9d55a0e8",
+      "webpQuality": 90
+    },
+    {
+      "id": "puzzle-139",
+      "title": "veronika_andrews-reptile-10532662_1920",
+      "file": "assets/images/puzzle-139.webp",
+      "family": "wild_animals",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 194530,
+      "status": "ready",
+      "sourceId": "11v7o_vpnJkoeDFWIld6Fp7SET07-Gnrx",
+      "sourceName": "veronika_andrews-reptile-10532662_1920.jpg",
+      "sha256": "b93a7ff2ba09396b43bbf20c4031d7835a1a61e82aebd4fa8d1236696e3b8f72",
+      "webpQuality": 75
+    },
+    {
+      "id": "puzzle-140",
+      "title": "ralphs_fotos-squirrel-7678830",
+      "file": "assets/images/puzzle-140.webp",
+      "family": "wild_animals",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 150152,
+      "status": "ready",
+      "sourceId": "1IInGopTRvwoDNdFSpmtGJvXCv3F8qzNQ",
+      "sourceName": "ralphs_fotos-squirrel-7678830.jpg",
+      "sha256": "e6dde236b73e3439c8eedad6aed552b1f7c4e37e6896bda2e8f3da6dc3ecff9c",
+      "webpQuality": 85
+    },
+    {
+      "id": "puzzle-141",
+      "title": "pixel2013-fiat-500-4322521_1280",
+      "file": "assets/images/puzzle-141.webp",
+      "family": "cars",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 201864,
+      "status": "ready",
+      "sourceId": "1H5UI2I1r0MPMdLy9OiIofXqvn9jsDCNl",
+      "sourceName": "pixel2013-fiat-500-4322521_1280.jpg",
+      "sha256": "64a9b533a20e038484e3d31c2e19daa0b69191dbf4dbed7d25e48faa18146051",
+      "webpQuality": 85
     }
   ]
 }
