@@ -216,7 +216,7 @@ function isHardLevel(n){return n%5===0;}
 function normalLevelNumber(n){return n-Math.floor(n/5);}
 function formatFamilyTitle(family){
  if(language==="ar"){
-  const match=String(family||"").match(/^([a-z_]+)(\d*)$/i),dict={autumn:"الخريف",beach:"الشاطئ",birds:"الطيور",cats:"القطط",dogs:"الكلاب",flowers:"الزهور",forest:"الغابة",food:"الطعام",mountains:"الجبال",nature:"الطبيعة",sea:"البحر",cars:"السيارات",city:"المدينة",winter:"الشتاء",animals:"الحيوانات",travel:"السفر",landscape:"المناظر الطبيعية",boats:"القوارب",bridges:"الجسور",buildings:"المباني",butterflies:"الفراشات",desert:"الصحراء",farm_animals:"حيوانات المزرعة",fields:"الحقول",girls:"الفتيات",kids:"الأطفال",lakes:"البحيرات",lighthouses:"المنارات",love:"الحب",seals:"الفقمات",sports:"الرياضة",sunset:"الغروب",waterfalls:"الشلالات",wild_animals:"الحيوانات البرية"};
+  const match=String(family||"").match(/^([a-z_]+)(\d*)$/i),dict={autumn:"الخريف",beach:"الشاطئ",birds:"الطيور",cats:"القطط",dogs:"الكلاب",flowers:"الزهور",forest:"الغابة",castles:"القلاع",cottages:"الأكواخ",old_streets:"الشوارع القديمة",city_night:"المدينة ليلاً",fruits:"الفواكه",fish_ocean:"الحياة البحرية",horses:"الخيول",snow:"الثلوج",food:"الطعام",mountains:"الجبال",nature:"الطبيعة",sea:"البحر",cars:"السيارات",city:"المدينة",winter:"الشتاء",animals:"الحيوانات",travel:"السفر",landscape:"المناظر الطبيعية",boats:"القوارب",bridges:"الجسور",buildings:"المباني",butterflies:"الفراشات",desert:"الصحراء",farm_animals:"حيوانات المزرعة",fields:"الحقول",girls:"الفتيات",kids:"الأطفال",lakes:"البحيرات",lighthouses:"المنارات",love:"الحب",seals:"الفقمات",sports:"الرياضة",sunset:"الغروب",waterfalls:"الشلالات",wild_animals:"الحيوانات البرية"};
   if(match&&dict[match[1].toLowerCase()])return dict[match[1].toLowerCase()]+(match[2]?" "+match[2]:"");
  }
  return String(family||"").replace(/([a-z])([0-9]+)$/i,"$1 $2").replace(/[_-]+/g," ").trim().split(/\s+/).filter(Boolean).map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(" ");
@@ -593,7 +593,7 @@ function openPanel(kind){
  if(kind==="Lens"){
   $("panelTitle").textContent=bi("Photo Lens","عدسة الصور");
   add("p",bi("Study the original photo, then return to match its four corners.","تأمل الصورة الأصلية ثم عد لتجميع أركانها الأربعة."));
-  if(previewScene){const img=add("img");img.className="lens-photo";img.src=previewScene.file;img.alt=previewScene.title||bi("Reference photo","الصورة المرجعية");}
+  if(previewScene){const img=add("img");img.className="lens-photo";img.src=previewScene.file;img.alt=previewScene.title||bi("Reference photo","الصورة المرجعية");if(previewScene.author){add("p",previewScene.author+" · "+previewScene.license);for(const [label,url] of [[bi("Photo source","مصدر الصورة"),previewScene.sourceUrl],[bi("License","الترخيص"),previewScene.licenseUrl]]){if(/^https:\/\//.test(url||"")){const link=add("a",label);link.href=url;link.target="_blank";link.rel="noopener noreferrer";}}add("p",bi("Square crop, resized and WebP encoded","قص مربع وتغيير الحجم وضغط WebP"));}}
  }else if(kind==="DailyPhoto"){
   $("panelTitle").textContent=bi("Daily photo challenge","تحدي صورة اليوم");
   const date=dateKey(),pool=activePhotos().filter(x=>x.id.startsWith("puzzle-")).slice().sort((a,b)=>a.id.localeCompare(b.id));
