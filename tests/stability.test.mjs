@@ -21,6 +21,7 @@ const before=JSON.stringify(h.a.state);const reload=harness(h.storage);assert.eq
 reload.a.complete();const coins=reload.a.state.coins;const result=harness(h.storage);assert.equal(result.a.start(manifest.images),true);assert.equal(result.a.state.coins,coins);assert.equal(result.a.state.levelCompleted,true);
 result.elements.get('modalBtn').onclick();assert.equal(result.a.state.level,6);assert.equal(result.a.state.coins,coins);
 result.elements.get('restartBtn').onclick();assert.equal(result.a.state.level,6);assert.equal(result.a.state.coins,coins);
+const unavailable=harness(h.storage);const original=h.storage.get("snapville.progress.v1");assert.equal(unavailable.a.start(manifest.images.filter(x=>!JSON.parse(original).scenes.includes(x.id))),false);assert.equal(h.storage.get("snapville.progress.v1"),original);
 const corrupt=harness(new Map([['snapville.progress.v1','{"version":1}']]));assert.equal(corrupt.a.start(manifest.images),false);assert.equal(corrupt.a.state.level,1);
 const rewards=harness();rewards.a.start(manifest.images);rewards.a.daily.date=[new Date().getFullYear(),String(new Date().getMonth()+1).padStart(2,'0'),String(new Date().getDate()).padStart(2,'0')].join('-');rewards.a.daily.clears=8;
 assert.equal(rewards.a.claimDaily(),true);assert.equal(rewards.a.claimDaily(),false);assert.equal(rewards.a.state.coins,25);
