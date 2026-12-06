@@ -8,15 +8,15 @@ const SAVE_KEY="snapville.progress.v1", SETTINGS_KEY="snapville.settings.v1";
 function readStored(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch{return null;}}
 function writeStored(key,value){if(testing||(key==="snapville.album.v1"&&saveSuspended))return;try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 const preferences=readStored(SETTINGS_KEY)||{};
-let language=preferences.language==="ar"?"ar":"en",theme=["forest","sunset"].includes(preferences.theme)?preferences.theme:"classic",volume=Number.isFinite(preferences.volume)?Math.max(0,Math.min(1,preferences.volume)):.24,reducedMotion=preferences.reducedMotion===true;
+let language=preferences.language==="ar"?"ar":"en",theme=["forest","sunset"].includes(preferences.theme)?preferences.theme:"classic",volume=Number.isFinite(preferences.volume)?Math.max(0,Math.min(1,preferences.volume)):.24,reducedMotion=preferences.reducedMotion===true,zen=preferences.zen===true;
 const ar={"Score":"النقاط","Pictures":"الصور","Moves":"الحركات","Coins":"العملات","Incoming cards":"البطاقات القادمة","Each column refills from its own stack":"كل عمود يتجدد من مخزونه","✦ HINT":"✦ تلميح","⟳ SHUFFLE":"⟳ خلط","↗ UNWELD":"↗ فصل","↻ RESTART":"↻ إعادة","✦ JOURNEY":"✦ الرحلة","▧ ALBUM":"▧ الألبوم","⚙ SETTINGS":"⚙ الإعدادات","TIME":"الوقت","MOVES":"الحركات","BEST COMBO":"أفضل سلسلة","REWARD":"المكافأة","Completed pictures":"الصور المكتملة","NEXT LEVEL":"المرحلة التالية","Level":"المرحلة","HARD":"صعبة","MIXED":"متنوعة","pictures":"صور","coins":"عملات","4 × 4 NORMAL BOARD":"لوحة عادية ٤ × ٤","6 × 6 HARD BOARD":"لوحة صعبة ٦ × ٦","PICTURE COMPLETE!":"اكتملت الصورة!","EXCELLENT!":"ممتاز!","AMAZING!":"رائع!","UNBELIEVABLE!":"مذهل!","SWAPPED":"تم التبديل","BOARD SHUFFLED":"تم خلط اللوحة","PIECE UNWELDED":"تم فصل القطعة","AUTO UNWELD + SWAP":"فصل وتبديل تلقائي","A PICTURE IS READY!":"الصورة جاهزة!","WELD MATCHING CORNERS TOGETHER":"اجمع الأجزاء المتوافقة","SELECTED WELDED GROUP":"تم اختيار المجموعة","SELECT A WELDED PIECE FIRST":"اختر قطعة ملتحمة أولاً","Turn music off":"إيقاف الموسيقى","Turn music on":"تشغيل الموسيقى","Turn sound effects off":"إيقاف المؤثرات","Turn sound effects on":"تشغيل المؤثرات","Turn vibration off":"إيقاف الاهتزاز","Turn vibration on":"تشغيل الاهتزاز","Picture tile":"قطعة صورة","Empty space":"مكان فارغ","Continue playing":"متابعة اللعب","Settings":"الإعدادات","Journey":"الرحلة","Album":"الألبوم","Music":"الموسيقى","Sound effects":"المؤثرات الصوتية","Vibration":"الاهتزاز","Volume":"مستوى الصوت","Reduced motion":"تقليل الحركة","Language":"اللغة","Theme":"الخلفية","Classic":"كلاسيكية","Forest":"الغابة","Sunset":"الغروب","Your reconstructed photos":"صورك المكتملة","Complete levels to collect photos.":"أكمل المراحل لجمع الصور.","Your next destination":"وجهتك التالية","Explore a new chapter every five levels.":"اكتشف فصلاً جديداً كل خمس مراحل.","Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept.":"إعادة المرحلة الحالية؟ ستُحذف حركاتها وصورها مع الاحتفاظ بالمراحل السابقة والعملات."};
 const tr=x=>language==="ar"?(ar[x]||x):x;
 const albumStored=readStored("snapville.album.v1");
 let album=new Set(Array.isArray(albumStored)?albumStored.filter(x=>typeof x==="string"):[]);
-function updateLook(){if(!document.documentElement)return;document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.classList.toggle("theme-forest",theme==="forest");document.body.classList.toggle("theme-sunset",theme==="sunset");document.body.classList.toggle("reduce-motion",reducedMotion);$("lensBtn").textContent=language==="ar"?"◉ عدسة":"◉ LENS";$("guideBtn").textContent=language==="ar"?"؟ طريقة اللعب":"? HOW TO PLAY";for(const el of document.querySelectorAll(".stat span,.decks-title b,.decks-title span,.nav button,.result-stats small,.gallery-title,#hintBtn,#shuffleBtn,#restartBtn")){el.dataset.original||=el.textContent;el.textContent=tr(el.dataset.original);}const tip=document.querySelector(".tip");if(tip){tip.dataset.original||=tip.textContent;tip.textContent=language==="ar"?"اجمع أرباع الصور المتوافقة. اسحب قطعة أو مجموعة ملتحمة، أو انقر على موضعين للتبديل. أكمل الصور لتجديد الأعمدة وإنهاء المرحلة.":tip.dataset.original;}}
+function updateLook(){if(!document.documentElement)return;document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.classList.toggle("theme-forest",theme==="forest");document.body.classList.toggle("theme-sunset",theme==="sunset");document.body.classList.toggle("reduce-motion",reducedMotion);document.body.classList.toggle("zen-mode",zen);$("lensBtn").textContent=language==="ar"?"◉ عدسة":"◉ LENS";$("guideBtn").textContent=language==="ar"?"؟ طريقة اللعب":"? HOW TO PLAY";for(const el of document.querySelectorAll(".stat span,.decks-title b,.decks-title span,.nav button,.result-stats small,.gallery-title,#hintBtn,#shuffleBtn,#restartBtn")){el.dataset.original||=el.textContent;el.textContent=tr(el.dataset.original);}const tip=document.querySelector(".tip");if(tip){tip.dataset.original||=tip.textContent;tip.textContent=language==="ar"?"اجمع أرباع الصور المتوافقة. اسحب قطعة أو مجموعة ملتحمة، أو انقر على موضعين للتبديل. أكمل الصور لتجديد الأعمدة وإنهاء المرحلة.":tip.dataset.original;}}
 
 let musicEnabled=preferences.music!==false,soundEnabled=preferences.sound!==false,vibrationEnabled=preferences.vibration!==false,audioReady=false,audioCtx=null;
-function saveSettings(){writeStored(SETTINGS_KEY,{music:musicEnabled,sound:soundEnabled,vibration:vibrationEnabled,language,theme,volume,reducedMotion});}
+function saveSettings(){writeStored(SETTINGS_KEY,{music:musicEnabled,sound:soundEnabled,vibration:vibrationEnabled,language,theme,volume,reducedMotion,zen});}
 if(bgMusic){bgMusic.volume=volume;bgMusic.loop=true;}
 function ensureAudio(){
  if(!audioCtx){const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx)audioCtx=new Ctx();}
@@ -408,7 +408,7 @@ function translateGroup(anchor,target,applyGravity=true){
  return true;
 }
 function pointerDown(e,i){
- if(locked||!board[i]||(e.button!==0&&e.pointerType!=="touch"))return;e.preventDefault();
+ if(locked||(e.button!==0&&e.pointerType!=="touch"))return;suppressClick=false;if(!board[i])return;e.preventDefault();
  const group=getComponent(i),boardRect=$("board").getBoundingClientRect(),tileRect=document.querySelector('[data-index="'+i+'"]').getBoundingClientRect();
  const uids=group.map(cell=>board[cell].uid).sort((a,b)=>a-b).join(","),frame=[...document.querySelectorAll("#board .weld-frame")].find(el=>el.dataset.uids===uids)||null;
  const elements=group.map(cell=>document.querySelector('[data-index="'+cell+'"]'));
@@ -470,7 +470,7 @@ function settleAndRefill(){
 }
 function comboMessage(){return combo>=4?"UNBELIEVABLE!":combo===3?"AMAZING!":combo===2?"EXCELLENT!":"PICTURE COMPLETE!";}
 function toast(s,comboStyle){
- const t=$("toast");t.textContent=tr(s);t.classList.toggle("combo-toast",!!comboStyle);t.classList.add("show");
+ const t=$("toast");if(zen&&!comboStyle&&s==="SWAPPED")return;t.textContent=tr(s);t.classList.toggle("combo-toast",!!comboStyle);t.classList.add("show");
  clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show","combo-toast"),1250);
 }
 function resolveMatches(matches){
@@ -578,6 +578,8 @@ function openPanel(kind){
   check("Sound effects",soundEnabled,v=>{if(v!==soundEnabled)$("soundToggle").onclick();});
   check("Vibration",vibrationEnabled,v=>{if(v!==vibrationEnabled)$("vibrationToggle").onclick();});
   check("Reduced motion",reducedMotion,v=>{reducedMotion=v;updateLook();});
+  check(bi("Zen mode","وضع الاسترخاء"),zen,v=>{zen=v;updateLook();});
+  add("p",bi("Zen hides score and move counters without changing progress or rewards.","وضع الاسترخاء يخفي النقاط والحركات دون تغيير التقدم أو المكافآت."));
   const label=add("label",tr("Volume")),range=add("input","",label);range.type="range";range.min="0";range.max="1";range.step=".05";range.value=volume;range.oninput=()=>{volume=Number(range.value);bgMusic.volume=volume;saveSettings();};
   const select=(name,options,value,change)=>{const label=add("label",tr(name)),el=add("select","",label);for(const [v,title] of options){const option=add("option",tr(title),el);option.value=v;}el.value=value;el.onchange=()=>{change(el.value);saveSettings();updateLook();render();openPanel("Settings");};};
   select("Language",[["en","English"],["ar","العربية"]],language,v=>language=v);
@@ -587,8 +589,12 @@ function openPanel(kind){
   add("p",language==="ar"?"العملات تُكتسب من اللعب فقط. لا توجد مدفوعات حقيقية.":"Coins are earned through play only. No real payments.");
  }else if(kind==="Album"){
   add("p",tr("Your reconstructed photos")+" · "+album.size+" / "+PUZZLE_LIBRARY.length);
+  const collected=PUZZLE_LIBRARY.filter(x=>album.has(x.id));
+  const filter=add("select");filter.setAttribute("aria-label",bi("Photo collection","مجموعة الصور"));
+  for(const family of ["",...new Set(collected.map(x=>x.family))]){const opt=add("option",family?formatFamilyTitle(family):bi("All collections","كل المجموعات"),filter);opt.value=family;}
   const grid=add("div");grid.className="album-grid";
-  for(const image of PUZZLE_LIBRARY.filter(x=>album.has(x.id))){const img=add("img","",grid);img.src=image.file;img.alt=image.title;img.loading="lazy";}
+  const draw=()=>{grid.innerHTML="";for(const image of collected.filter(x=>!filter.value||x.family===filter.value)){const btn=add("button","",grid);btn.className="album-photo";btn.setAttribute("aria-label",image.title);const img=add("img","",btn);img.src=image.file;img.alt=image.title;img.loading="lazy";btn.onclick=()=>{previewScene=image;openPanel("Lens");};}};
+  filter.onchange=draw;draw();
   if(!album.size)add("p",tr("Complete levels to collect photos."));
  }else{
   add("h3",tr("Your next destination"));add("p",tr("Explore a new chapter every five levels."));
@@ -602,6 +608,11 @@ function openPanel(kind){
   add("h3",language==="ar"?"جواز الصور":"SnapPassport");
   const families=new Set(PUZZLE_LIBRARY.filter(x=>album.has(x.id)).map(x=>x.family));add("p",(language==="ar"?"تصنيفات مكتشفة":"Discovered collections")+" · "+families.size+"/"+new Set(PUZZLE_LIBRARY.map(x=>x.family)).size);
   for(const family of [...families].sort())add("p","✓ "+formatFamilyTitle(family));
+  add("h3",bi("Milestones","الإنجازات"));
+  const badges=add("div");badges.className="milestones";
+  for(const [icon,title,value,goal] of [["★",bi("First chapter","الفصل الأول"),level-1,5],["▧",bi("Collector","جامع الصور"),album.size,25],["✦",bi("Explorer","المستكشف"),families.size,10],["◆",bi("Puzzle master","خبير الألغاز"),level-1,25]]){
+   const card=add("div","",badges);card.className="milestone"+(value>=goal?" earned":"");add("b",icon+" "+title,card);add("span",Math.min(value,goal)+"/"+goal,card);const bar=add("progress","",card);bar.max=goal;bar.value=Math.min(value,goal);
+  }
  }
  $("productOverlay").classList.add("show");if($("panelClose").focus)$("panelClose").focus();
 }
@@ -760,8 +771,8 @@ async function bootGame(){
    if(!image.id||!image.title||!image.family||!image.file||!image.file.startsWith("assets/images/"))throw new Error("Invalid image manifest entry");
   }
   const readyImages=[];
-  for(let i=0;i<candidates.length;i+=10){
-   const batch=candidates.slice(i,i+10);
+  for(let i=0;i<candidates.length;i+=30){
+   const batch=candidates.slice(i,i+30);
    const checked=await Promise.all(batch.map(async image=>{
     try{
      const probe=await fetch(image.file,{method:"HEAD",cache:"no-store"});

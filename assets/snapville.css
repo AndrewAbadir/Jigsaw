@@ -63,3 +63,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .lens-photo{display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:16px;background:#142b42}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #df8b16;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+.zen-mode .stats .stat:nth-child(1),.zen-mode .stats .stat:nth-child(3){display:none}.zen-mode .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.milestones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.milestone{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:#e9edf1;color:#173c59}.milestone.earned{background:#d5efdc;border:1px solid #4d9569}.milestone span{font-size:12px}.milestone progress{width:100%;accent-color:#27957c}.album-photo{border:0;padding:0;background:transparent;overflow:hidden;border-radius:12px;min-width:0}.album-photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+#saveWarning{border:1px solid #ffd16b;padding:10px;border-radius:12px;background:#402e24;color:#ffe6aa;margin:0}
