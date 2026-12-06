@@ -154,7 +154,10 @@ function familyGroupKey(family){
  return String(family||"").replace(/\d+$/,"").toLowerCase();
 }
 function pickLevelImages(count,levelNumber){
- const pool=legacyMode?LEGACY_LIBRARY:activePhotos();
+ const fullPool=legacyMode?LEGACY_LIBRARY:activePhotos();
+ const recent=new Set(levelScenes.map(image=>image.id));
+ const fresh=fullPool.filter(image=>!recent.has(image.id));
+ const pool=fresh.length>=count?fresh:fullPool;
  if(!pool.length)throw new Error("No puzzle images are available.");
  const hard=isHardLevel(levelNumber);
  // The legacy atlas has no real folder-family metadata, so keep its preview levels mixed.
@@ -643,7 +646,7 @@ function openPanel(kind){
   const filter=add("select");filter.setAttribute("aria-label",bi("Photo collection","مجموعة الصور"));
   for(const family of ["",...new Set(collected.map(x=>x.family))]){const opt=add("option",family?formatFamilyTitle(family):bi("All collections","كل المجموعات"),filter);opt.value=family;}
   const grid=add("div");grid.className="album-grid";
-  const draw=()=>{grid.innerHTML="";for(const image of collected.filter(x=>!filter.value||x.family===filter.value)){const btn=add("button","",grid);btn.className="album-photo";btn.setAttribute("aria-label",image.title);const img=add("img","",btn);img.src=image.file;img.alt=image.title;img.loading="lazy";btn.onclick=()=>{previewScene=image;openPanel("Lens");const back=add("button",bi("Back to album","العودة للألبوم"));back.onclick=()=>openPanel("Album");};}};
+  const draw=()=>{grid.innerHTML="";for(const image of collected.filter(x=>!filter.value||x.family===filter.value)){const btn=add("button","",grid);btn.className="album-photo";btn.setAttribute("aria-label",image.title);const img=add("img","",btn);img.src=image.file;img.alt=image.title;img.loading="lazy";img.decoding="async";btn.onclick=()=>{previewScene=image;openPanel("Lens");const back=add("button",bi("Back to album","العودة للألبوم"));back.onclick=()=>openPanel("Album");};}};
   filter.onchange=draw;draw();
   if(!album.size)add("p",tr("Complete levels to collect photos."));
  }else{
@@ -825,23 +828,9 @@ async function bootGame(){
    if(typeof image.id!=="string"||!/^puzzle-\d+$/.test(image.id)||ids.has(image.id)||typeof image.title!=="string"||typeof image.family!=="string"||image.file!=="assets/images/"+image.id+".webp")throw new Error("Invalid image manifest entry");
    ids.add(image.id);
   }
-  const readyImages=[];
-  for(let i=0;i<candidates.length;i+=30){
-   const batch=candidates.slice(i,i+30);
-   const checked=await Promise.all(batch.map(async image=>{
-    try{
-     const probe=await fetch(image.file,{method:"HEAD",cache:"no-store"});
-     if(!probe.ok)return null;
-     const type=(probe.headers.get("content-type")||"").toLowerCase();
-     const bytes=Number(probe.headers.get("content-length")||image.bytes||0);
-     if(type&&!type.includes("image/webp"))return null;
-     if(image.width!==1024||image.height!==1024)return null;
-     if(bytes>200*1024)return null;
-     return image;
-    }catch{return null;}
-   }));
-   readyImages.push(...checked.filter(Boolean));
-  }
+  // The packaged manifest is validated by asset tests; do not issue a HEAD
+  // request for every photo on startup. The browser loads only visible images.
+  const readyImages=candidates.filter(image=>image.width===1024&&image.height===1024&&Number.isInteger(image.bytes)&&image.bytes>0&&image.bytes<=200*1024);
   // Image quantity/family shortages are not fatal. The level picker adapts:
   // normal levels become mixed, while hard levels reuse families when necessary.
   PUZZLE_LIBRARY=readyImages.some(x=>x.qualityStatus!=="retired")?readyImages:[...readyImages,...makeEmergencyImageLibrary(18)];

@@ -259,7 +259,9 @@
       "sourceId": "14HRo-Yvhpyu-TuqhlEEGLqqJBmJ49Y4E",
       "sourceName": "adriansart-grey-heron-5370732.jpg",
       "sha256": "56c800cfc6ff602963e97c272c444a7b64ed7a1613eaad750e02ba235750353f",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "large uniform sky and water"
     },
     {
       "id": "puzzle-019",
@@ -273,7 +275,9 @@
       "sourceId": "1QgCAbK_pLMKO-ID0DK88Y0OzzauwpAM8",
       "sourceName": "christina9999-candle-10533552_1920.jpg",
       "sha256": "e4191ee31e2cb81eecaa27e42ff4b82c6502ebb2cd27c40457b7f6c1bce541e3",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "low quadrant distinction"
     },
     {
       "id": "puzzle-020",
@@ -869,7 +873,9 @@
       "sourceId": "1d9VXAl7DZoeyGqo1hYNNEOSX56uj14c2",
       "sourceName": "engin_akyurt-sport-9810762.jpg",
       "sha256": "bd4fbb523c24273551eafc413eb0fac10a720d32bcccf45c52c59fcaadb13d39",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "large uniform water"
     },
     {
       "id": "puzzle-062",
@@ -1195,7 +1201,9 @@
       "sourceId": "1kl-58U88lYrNkHSnXihGqE3XANft5XUY",
       "sourceName": "datn-sunrise-10467567_1280.jpg",
       "sha256": "e3b028d9c993785553786e4fc0a3f3f14f78862605268e80373881d9ee50481d",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "large uniform sky"
     },
     {
       "id": "puzzle-085",
@@ -1237,7 +1245,9 @@
       "sourceId": "1Jjh9eptXfqzL7wh5vp4dR5bXw20JZgU3",
       "sourceName": "glady-butterfly-43476_1280.jpg",
       "sha256": "d2f0d5f3115f9c355ea08649e24eea6250c64c4e30f6677d9149def3da6a1cd3",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "minimal detail"
     },
     {
       "id": "puzzle-088",
@@ -1433,7 +1443,9 @@
       "sourceId": "1pdTU4aLPavuroqJeFECKWPsgLd8P9t9q",
       "sourceName": "erik_karits-insects-10109564_1920.jpg",
       "sha256": "92b6a9078269047de12f3849eaae7bc911ac6540cba5b68113d1de9ecffb4c61",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "minimal detail"
     },
     {
       "id": "puzzle-102",
@@ -1649,7 +1661,7 @@
       "sha256": "b9e04004297fe8111bd388969d307739b3e1fed764e21e7858216df2e8c42347",
       "webpQuality": 90,
       "qualityStatus": "retired",
-      "qualityReason": "minimal detail"
+      "qualityReason": "uniform sky"
     },
     {
       "id": "puzzle-117",
@@ -1733,7 +1745,9 @@
       "sourceId": "1he0kVofokCh0xHlezj_ZMhOXOFy3NPc0",
       "sourceName": "ri1yad-nature-10137982_1920.jpg",
       "sha256": "d43e6128c55a27682dd2dd716918a1cf3c6d9e9e3a829e10b98b42b15b149e37",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "large uniform sky"
     },
     {
       "id": "puzzle-123",
@@ -1789,7 +1803,9 @@
       "sourceId": "1Y3aEHPrZ7eNiQTlZ3gCDSHJDGSlTiLmV",
       "sourceName": "photostockeditor-umbrella-9710962_1920.jpg",
       "sha256": "342f69bdf55740077307b157b9aa87d6ddf5c10b89855c349f7a196c53dda87e",
-      "webpQuality": 90
+      "webpQuality": 90,
+      "qualityStatus": "retired",
+      "qualityReason": "minimal detail"
     },
     {
       "id": "puzzle-127",
@@ -2001,5 +2017,6 @@
       "sha256": "64a9b533a20e038484e3d31c2e19daa0b69191dbf4dbed7d25e48faa18146051",
       "webpQuality": 85
     }
-  ]
+  ],
+  "activeCount": 124
 }

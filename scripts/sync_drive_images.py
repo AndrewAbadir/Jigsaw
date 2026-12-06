@@ -64,6 +64,8 @@ def encode_webp(image: Image.Image) -> tuple[bytes, int]:
     """Choose the highest WebP quality that meets the requested byte range."""
     image = ImageOps.exif_transpose(image).convert("RGB")
     width, height = image.size
+    if min(width, height) < 1024:
+        raise ValueError("Source resolution is below 1024 pixels on its shortest side.")
     side = min(width, height)
     left = (width - side) // 2
     top = (height - side) // 2
@@ -71,7 +73,7 @@ def encode_webp(image: Image.Image) -> tuple[bytes, int]:
     image = image.resize(OUTPUT_SIZE, Image.Resampling.LANCZOS)
 
     # Start at quality 90 and reduce in five-point steps until under 200 KB.
-    for quality in range(90, 9, -5):
+    for quality in range(90, 59, -5):
         buffer = io.BytesIO()
         image.save(buffer, format="WEBP", quality=quality, method=4)
         data = buffer.getvalue()
@@ -79,7 +81,7 @@ def encode_webp(image: Image.Image) -> tuple[bytes, int]:
             return data, quality
 
     raise ValueError(
-        "Could not encode this image below 200 KB at 1024×1024, even at quality 10."
+        "Could not encode this image below 200 KB at 1024×1024, at minimum quality 60."
     )
 
 
@@ -184,6 +186,9 @@ def main() -> int:
                     opened.load()
                     webp_data, quality = encode_webp(opened)
                 digest = hashlib.sha256(webp_data).hexdigest()
+                if any(item.get("sha256") == digest for item in images):
+                    print(f"SKIP duplicate content: {relative}")
+                    continue
                 next_number = max(
                     [int(re.search(r"puzzle-(\d+)\.webp$", str(x.get("file", ""))).group(1))
                      for x in images
@@ -220,6 +225,7 @@ def main() -> int:
     manifest["library"] = "SnapVille"
     manifest["version"] = 2
     manifest["count"] = len(images)
+    manifest["activeCount"] = sum(item.get("status") == "ready" and item.get("qualityStatus") != "retired" for item in images)
     manifest["minResolution"] = 1024
     manifest["targetFileSizeKB"] = {"max": 200}
     manifest.pop("maxImagesPerFamily", None)

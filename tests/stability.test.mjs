@@ -37,3 +37,12 @@ for(let n=1;n<=100;n++)assert.ok(curated.a.pickLevelImages(n%5===0?18:8,n).image
 const legacySave=harness();legacySave.a.start(manifest.images.map(x=>({...x,qualityStatus:undefined})));
 legacySave.a.saveProgress();assert.equal(harness(legacySave.storage).a.start(manifest.images),true);
 console.log('PASS: retired images excluded from new levels while old saves restore');
+
+const varied=harness();varied.a.start(manifest.images);
+for(let n=2;n<=30;n++){
+ const previous=new Set([...varied.a.state.board,...varied.a.state.stacks.flat()].filter(Boolean).map(x=>x.scene));
+ varied.a.setLevel(n);
+ const next=[...varied.a.state.board,...varied.a.state.stacks.flat()].filter(Boolean).map(x=>x.scene);
+ assert(next.every(id=>!previous.has(id)), "Consecutive level reused a photo");
+}
+console.log("PASS: no photo repeats across 29 consecutive level transitions");
