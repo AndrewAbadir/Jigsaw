@@ -56,6 +56,8 @@ try{
   if(branding.title!=="SnapVille: Picture Puzzle"||branding.heading!=="SnapVille"||branding.pill!=="")throw new Error("SnapVille branding or duplicate pill removal is incorrect");
   const boardStyle=await desktop.evaluate(()=>({gap:getComputedStyle(document.getElementById("board")).gap,border:getComputedStyle(document.querySelector("#board .tile")).borderTopWidth,radius:getComputedStyle(document.querySelector("#board .tile")).borderRadius}));
   if(boardStyle.gap!=="0px"||boardStyle.border!=="0px"||boardStyle.radius!=="0px")throw new Error("Puzzle pieces must form one continuous board with no gaps or tile borders: "+JSON.stringify(boardStyle));
+  const bootMs=await desktop.evaluate(()=>performance.getEntriesByName("snapville-ready").at(-1)?.duration);
+  if(!Number.isFinite(bootMs))throw new Error("Boot timing missing");
   const normalState=await desktop.evaluate(()=>window.__pictureDropTest.state());
   if(normalState.legacyMode){
     if(!branding.imageStyle.includes("data:image/webp;base64,"))throw new Error("Legacy fallback atlas did not load");
@@ -347,7 +349,7 @@ try{
   if(await player.locator("#guideBtn").evaluate(el=>document.activeElement!==el))throw new Error("Dialog focus not restored");
   await player.close();
   if(failures.length)throw new Error(failures.join("\\n"));
-  console.log(JSON.stringify({status:"PASS",desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",normalConfig:{pictures:normalState.targetPictures,stackSizes:normalState.stacks,uniqueImages:new Set(normalState.levelScenes).size,uniqueFamilies:new Set(normalState.levelFamilies).size},hardConfig:{pictures:hardState.targetPictures,stackSizes:hardState.stacks,uniqueImages:new Set(hardState.levelScenes).size,uniqueFamilies:new Set(hardState.levelFamilies).size},legacyFallback:normalState.legacyMode,branding,hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
+  console.log(JSON.stringify({status:"PASS",bootMs,desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",normalConfig:{pictures:normalState.targetPictures,stackSizes:normalState.stacks,uniqueImages:new Set(normalState.levelScenes).size,uniqueFamilies:new Set(normalState.levelFamilies).size},hardConfig:{pictures:hardState.targetPictures,stackSizes:hardState.stacks,uniqueImages:new Set(hardState.levelScenes).size,uniqueFamilies:new Set(hardState.levelFamilies).size},legacyFallback:normalState.legacyMode,branding,hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
 }finally{
   await browser.close();
   await new Promise(resolve=>server.close(resolve));

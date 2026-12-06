@@ -211,6 +211,10 @@ function shuffleArray(items){for(let i=items.length-1;i>0;i--){const j=Math.floo
 function isHardLevel(n){return n%5===0;}
 function normalLevelNumber(n){return n-Math.floor(n/5);}
 function formatFamilyTitle(family){
+ if(language==="ar"){
+  const match=String(family||"").match(/^([a-z_]+)(\d*)$/i),dict={autumn:"الخريف",beach:"الشاطئ",birds:"الطيور",cats:"القطط",dogs:"الكلاب",flowers:"الزهور",forest:"الغابة",food:"الطعام",mountains:"الجبال",nature:"الطبيعة",sea:"البحر",cars:"السيارات",city:"المدينة",winter:"الشتاء",animals:"الحيوانات",travel:"السفر",landscape:"المناظر الطبيعية",boats:"القوارب",bridges:"الجسور",buildings:"المباني",butterflies:"الفراشات",desert:"الصحراء",farm_animals:"حيوانات المزرعة",fields:"الحقول",girls:"الفتيات",kids:"الأطفال",lakes:"البحيرات",lighthouses:"المنارات",love:"الحب",seals:"الفقمات",sports:"الرياضة",sunset:"الغروب",waterfalls:"الشلالات",wild_animals:"الحيوانات البرية"};
+  if(match&&dict[match[1].toLowerCase()])return dict[match[1].toLowerCase()]+(match[2]?" "+match[2]:"");
+ }
  return String(family||"").replace(/([a-z])([0-9]+)$/i,"$1 $2").replace(/[_-]+/g," ").trim().split(/\s+/).filter(Boolean).map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(" ");
 }
 function formatTime(ms){const t=Math.floor(ms/1000),m=Math.floor(t/60),s=t%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
@@ -604,13 +608,15 @@ function openPanel(kind){
   const filter=add("select");filter.setAttribute("aria-label",bi("Photo collection","مجموعة الصور"));
   for(const family of ["",...new Set(collected.map(x=>x.family))]){const opt=add("option",family?formatFamilyTitle(family):bi("All collections","كل المجموعات"),filter);opt.value=family;}
   const grid=add("div");grid.className="album-grid";
-  const draw=()=>{grid.innerHTML="";for(const image of collected.filter(x=>!filter.value||x.family===filter.value)){const btn=add("button","",grid);btn.className="album-photo";btn.setAttribute("aria-label",image.title);const img=add("img","",btn);img.src=image.file;img.alt=image.title;img.loading="lazy";btn.onclick=()=>{previewScene=image;openPanel("Lens");};}};
+  const draw=()=>{grid.innerHTML="";for(const image of collected.filter(x=>!filter.value||x.family===filter.value)){const btn=add("button","",grid);btn.className="album-photo";btn.setAttribute("aria-label",image.title);const img=add("img","",btn);img.src=image.file;img.alt=image.title;img.loading="lazy";btn.onclick=()=>{previewScene=image;openPanel("Lens");const back=add("button",bi("Back to album","العودة للألبوم"));back.onclick=()=>openPanel("Album");};}};
   filter.onchange=draw;draw();
   if(!album.size)add("p",tr("Complete levels to collect photos."));
  }else{
   add("h3",tr("Your next destination"));add("p",tr("Explore a new chapter every five levels."));
   const world=add("div");world.className="world-card";
-  const chapter=Math.floor((level-1)/5);const palettes=["🌅","🌿","🏔️","🌊","🌌"];add("div",palettes[chapter%5],world).className="world-icon";add("h3",bi("Chapter ","الفصل ")+(chapter+1),world);add("p",bi("Collect photos and unlock the next destination.","اجمع الصور وافتح الوجهة التالية."),world);
+  const chapter=Math.floor((level-1)/5);
+  const cover=levelScenes[0];if(cover&&!legacyMode){const hero=add("img","",world);hero.className="world-cover";hero.src=cover.file;hero.alt="";hero.loading="lazy";}
+  const palettes=["🌅","🌿","🏔️","🌊","🌌"];add("div",palettes[chapter%5],world).className="world-icon";add("h3",bi("Chapter ","الفصل ")+(chapter+1),world);add("p",bi("Collect photos and unlock the next destination.","اجمع الصور وافتح الوجهة التالية."),world);
   const route=add("div");route.className="route";const start=Math.floor((level-1)/5)*5+1;
   for(let i=start;i<start+5;i++){const node=add("span",i<level?"✓ "+i:String(i),route);node.className=i<level?"done":i===level?"current":"";}
   add("p",tr("Level")+" "+level+" · "+coins+" "+tr("coins")+" · "+album.size+" "+tr("pictures"));
@@ -771,15 +777,17 @@ async function loadLegacyAtlas(){
  PUZZLE_ATLAS=imageUrl;
 }
 async function bootGame(){
- let manifest=null;
+ const bootStarted=performance.now();let manifest=null;
  try{
   const response=await fetch("assets/list.json",{cache:"no-store"});
   if(!response.ok)throw new Error("assets/list.json is not available");
   manifest=await response.json();
   if(!Array.isArray(manifest.images))throw new Error("Image manifest must contain an images array");
-  const candidates=manifest.images.filter(image=>image.status==="ready");
+  const candidates=manifest.images.filter(image=>image&&image.status==="ready");
+  const ids=new Set();
   for(const image of candidates){
-   if(!image.id||!image.title||!image.family||!image.file||!image.file.startsWith("assets/images/"))throw new Error("Invalid image manifest entry");
+   if(typeof image.id!=="string"||!/^puzzle-\d+$/.test(image.id)||ids.has(image.id)||typeof image.title!=="string"||typeof image.family!=="string"||image.file!=="assets/images/"+image.id+".webp")throw new Error("Invalid image manifest entry");
+   ids.add(image.id);
   }
   const readyImages=[];
   for(let i=0;i<candidates.length;i+=30){
@@ -816,6 +824,7 @@ async function bootGame(){
   }
  }
  booted=true;if(!restoreProgress())resetGame();
+ performance.measure("snapville-ready",{start:bootStarted,end:performance.now()});
  if(saveSuspended){$("saveWarning").hidden=false;$("saveWarning").textContent=language==="ar"?"بعض الصور المحفوظة غير متاحة. تقدمك السابق محمي؛ أعد التحميل لاستعادته.":"Some saved photos are unavailable. Your previous progress is protected; reload to recover it.";}
 }
 bootGame().catch(error=>{
