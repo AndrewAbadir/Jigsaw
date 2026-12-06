@@ -68,7 +68,14 @@ button{font:inherit;cursor:pointer}.app{width:min(100%,620px);display:flex;flex-
 (()=>{
 const $=id=>document.getElementById(id);
 const bgMusic=$("bgMusic");
-let musicEnabled=true,soundEnabled=true,vibrationEnabled=true,audioReady=false,audioCtx=null;
+const qaMode=location.hostname==="127.0.0.1"||location.hostname==="localhost";
+const testing=qaMode&&new URLSearchParams(location.search).has("e2e");
+const SAVE_KEY="snapville.progress.v1", SETTINGS_KEY="snapville.settings.v1";
+function readStored(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch{return null;}}
+function writeStored(key,value){if(testing)return;try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
+const preferences=readStored(SETTINGS_KEY)||{};
+let musicEnabled=preferences.music!==false,soundEnabled=preferences.sound!==false,vibrationEnabled=preferences.vibration!==false,audioReady=false,audioCtx=null;
+function saveSettings(){writeStored(SETTINGS_KEY,{music:musicEnabled,sound:soundEnabled,vibration:vibrationEnabled});}
 if(bgMusic){bgMusic.volume=.24;bgMusic.loop=true;}
 function ensureAudio(){
  if(!audioCtx){const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx)audioCtx=new Ctx();}
@@ -76,7 +83,7 @@ function ensureAudio(){
  if(!audioReady){audioReady=true;if(musicEnabled&&bgMusic)bgMusic.play().catch(()=>{audioReady=false;});}
 }
 function setToggle(id,enabled,offLabel,onLabel){
- const el=$(id);if(!el)return;el.classList.toggle("active",enabled);el.setAttribute("aria-label",enabled?offLabel:onLabel);
+ const el=$(id);if(!el)return;el.classList.toggle("active",enabled);el.setAttribute("aria-label",enabled?offLabel:onLabel);el.setAttribute("aria-pressed",String(enabled));
 }
 function playMergeSound(){
  if(!soundEnabled)return;ensureAudio();if(!audioCtx)return;
@@ -97,6 +104,8 @@ function initAudioControls(){
  if(music)music.onclick=()=>{musicEnabled=!musicEnabled;if(musicEnabled){ensureAudio();if(bgMusic)bgMusic.play().catch(()=>{});}else if(bgMusic)bgMusic.pause();setToggle("musicToggle",musicEnabled,"Turn music off","Turn music on");};
  if(sound)sound.onclick=()=>{soundEnabled=!soundEnabled;setToggle("soundToggle",soundEnabled,"Turn sound effects off","Turn sound effects on");if(soundEnabled)ensureAudio();};
  if(vibe)vibe.onclick=()=>{vibrationEnabled=!vibrationEnabled;setToggle("vibrationToggle",vibrationEnabled,"Turn vibration off","Turn vibration on");if(vibrationEnabled&&navigator.vibrate)try{navigator.vibrate(18);}catch{}};
+ for(const [id,value,off,on] of [["musicToggle",musicEnabled,"Turn music off","Turn music on"],["soundToggle",soundEnabled,"Turn sound effects off","Turn sound effects on"],["vibrationToggle",vibrationEnabled,"Turn vibration off","Turn vibration on"]])setToggle(id,value,off,on);
+ for(const el of [music,sound,vibe])if(el)el.addEventListener("click",saveSettings);
  document.addEventListener("pointerdown",ensureAudio,{once:true,passive:true});
  document.addEventListener("keydown",ensureAudio,{once:true});
 }
@@ -122,6 +131,37 @@ let targetPictures = LEVEL_CONFIG.normal.pictures;
 let levelScenes = [];
 let rows=4,cols=4,board=[],stacks=[],selectedAnchor=-1,selectedCells=[],score=0,totalClears=0,coins=0,moves=0,combo=0,bestCombo=0,level=1,levelClears=0,locked=false,dragFrom=-1,dragPointer=null,dragState=null,suppressClick=false,gallery=[],pictureUid=0,pieceUid=0,levelStartedAt=Date.now(),currentReward=50,levelMode="mixed",levelTopic="",lastThemedFamily="";
 const releasedWelds=new Set();
+let cascadeTimer=null,levelGeneration=0,levelCompleted=false,booted=false,levelStartScore=0,levelStartClears=0,finishedElapsed=0;
+function cancelCascade(){clearTimeout(cascadeTimer);cascadeTimer=null;levelGeneration++;}
+function saveProgress(){
+ if(!booted||testing||legacyMode||!levelScenes.length)return;
+ const encode=p=>p?{uid:p.uid,id:p.id,q:p.q,scene:p.scene}:null;
+ writeStored(SAVE_KEY,{version:1,level,score,totalClears,coins,moves,combo,bestCombo,levelClears,rows,cols,targetPictures,currentReward,levelMode,levelTopic,lastThemedFamily,levelStartScore,levelStartClears,elapsed:levelCompleted?finishedElapsed:Date.now()-levelStartedAt,completed:levelCompleted,pending:locked&&!levelCompleted,scenes:levelScenes.map(x=>x.id),board:board.map(encode),stacks:stacks.map(a=>a.map(encode)),gallery,released:[...releasedWelds],pictureUid,pieceUid});
+}
+function restoreProgress(){
+ const d=testing?null:readStored(SAVE_KEY);if(!d||d.version!==1||legacyMode)return false;
+ try{
+  const num=n=>Number.isSafeInteger(n)&&n>=0;
+  const keys=["level","score","totalClears","coins","moves","combo","bestCombo","levelClears","levelStartScore","levelStartClears","elapsed","pictureUid","pieceUid"];
+  if(!keys.every(k=>num(d[k]))||d.level<1)return false;
+  const cfg=isHardLevel(d.level)?LEVEL_CONFIG.hard:LEVEL_CONFIG.normal;
+  if(d.rows!==cfg.boardSize||d.cols!==cfg.boardSize||d.targetPictures!==cfg.pictures||d.levelClears>cfg.pictures||d.currentReward!==cfg.reward||d.score<d.levelStartScore||d.totalClears<d.levelStartClears)return false;
+  const library=new Map(PUZZLE_LIBRARY.map(x=>[x.id,x]));
+  if(!Array.isArray(d.scenes)||d.scenes.length!==cfg.pictures||!d.scenes.every(id=>library.has(id)))return false;
+  if(!Array.isArray(d.board)||d.board.length!==d.rows*d.cols||!Array.isArray(d.stacks)||d.stacks.length!==d.cols||!d.stacks.every(a=>Array.isArray(a)&&a.length<=cfg.cardsPerColumn))return false;
+  if(!Array.isArray(d.gallery)||d.gallery.length!==d.levelClears||!d.gallery.every(id=>library.has(id)))return false;
+  const seen=new Set(),corners=new Set(),ids=new Map();
+  const decode=p=>{if(p===null)return null;if(!p||!num(p.uid)||p.uid<1||p.uid>d.pieceUid||!num(p.id)||p.id<1||p.id>d.pictureUid||!num(p.q)||p.q>3||!library.has(p.scene)||!d.scenes.includes(p.scene)||seen.has(p.uid)||corners.has(p.id+":"+p.q)|| (ids.has(p.id)&&ids.get(p.id)!==p.scene))throw Error("Invalid saved piece");seen.add(p.uid);corners.add(p.id+":"+p.q);ids.set(p.id,p.scene);const image=library.get(p.scene);return {...p,image,family:image.family,art:"url("+image.file+")"};};
+  const nextBoard=d.board.map(decode),nextStacks=d.stacks.map(a=>a.map(decode));
+  if(nextStacks.some(a=>a.some(p=>!p))||seen.size!==(cfg.pictures-d.levelClears)*4||[...ids.keys()].some(id=>[0,1,2,3].some(q=>!corners.has(id+":"+q)))||(d.completed&&!(d.levelClears===cfg.pictures&&seen.size===0))||(!d.completed&&!d.pending&&seen.size===0))return false;
+  ({level,score,totalClears,coins,moves,combo,bestCombo,levelClears,rows,cols,targetPictures,currentReward,levelMode,levelTopic,lastThemedFamily,levelStartScore,levelStartClears,pictureUid,pieceUid}=d);
+  board=nextBoard;stacks=nextStacks;levelScenes=d.scenes.map(id=>library.get(id));gallery=d.gallery.slice();levelStartedAt=Date.now()-d.elapsed;finishedElapsed=d.elapsed;
+  levelCompleted=Boolean(d.completed);locked=levelCompleted;releasedWelds.clear();if(Array.isArray(d.released))d.released.filter(k=>typeof k==="string"&&/^\d+:\d+$/.test(k)).forEach(k=>releasedWelds.add(k));pruneReleasedWelds();
+  if(levelCompleted){finishLevel();return true;}
+  if(d.pending){settleAndRefill();const m=findMatches();if(m.length)resolveMatches(m);else if(levelClears===targetPictures&&board.every(p=>!p)&&stacks.every(a=>!a.length))finishLevel();}
+  render();return true;
+ }catch{return false;}
+}
 const artCache={};
 let hintCells=[];
 function makeEmergencyImageLibrary(count){
@@ -214,7 +254,7 @@ function pickLevelImages(count,levelNumber){
  }
  // If there are fewer source images than slots, reuse images only as a last resort.
  const reusable=shuffleArray(pool.slice());
- while(images.length<count)images.push(reusable[(images.length-count+reusable.length)%reusable.length]);
+ while(images.length<count)images.push(reusable[images.length%reusable.length]);
  return {images:shuffleArray(images),mode,topic:"",family:""};
 }
 function shuffleArray(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
@@ -325,7 +365,7 @@ function renderBoard(){
  });
  renderDecks();updateStats();
 }
-function render(){renderBoard();}
+function render(){renderBoard();saveProgress();}
 function captureTileRects(){
  const rects=new Map();document.querySelectorAll("#board .tile[data-uid]").forEach(el=>{const r=el.getBoundingClientRect();rects.set(el.dataset.uid,{left:r.left,top:r.top});});return rects;
 }
@@ -339,6 +379,7 @@ function animateDragBack(state){
  if(!state)return;[...state.elements,state.frame].filter(Boolean).forEach(el=>{el.style.transition="transform 170ms cubic-bezier(.2,.85,.25,1),filter 170ms ease";el.style.transform="translate3d(0,0,0)";el.style.filter="";el.classList.remove("dragging");const clean=()=>{el.style.transition="";el.style.transform="";el.style.filter="";el.style.willChange="";el.style.zIndex="";el.removeEventListener("transitionend",clean);};el.addEventListener("transitionend",clean);setTimeout(clean,240);});
 }
 function setupLevel(){
+ cancelCascade();levelCompleted=false;finishedElapsed=0;levelStartScore=score;levelStartClears=totalClears;
  const cfg=isHardLevel(level)?LEVEL_CONFIG.hard:LEVEL_CONFIG.normal;
  releasedWelds.clear();dragState=null;dragFrom=-1;dragPointer=null;
  rows=cols=cfg.boardSize;
@@ -492,11 +533,14 @@ function resolveMatches(matches){
  celebrateMerge();
  toast(comboMessage(),combo>=2);
  render();
- setTimeout(()=>{
-  settleAndRefill();render();locked=false;
+ const generation=levelGeneration;
+ cascadeTimer=setTimeout(()=>{
+  if(generation!==levelGeneration)return;cascadeTimer=null;
+  settleAndRefill();locked=false;
   const cascade=findMatches();
   if(cascade.length)resolveMatches(cascade);
-  else if(levelClears>=targetPictures&&board.every(p=>!p)&&stacks.every(x=>x.length===0))finishLevel();
+  else if(levelClears>=targetPictures&&board.every(p=>!p)&&stacks.every(x=>x.length===0)){renderBoard();finishLevel();}
+  else render();
  },260);
 }
 function formatGallery(){
@@ -512,12 +556,12 @@ function formatGallery(){
  });
 }
 function finishLevel(){
- locked=true;const elapsed=Date.now()-levelStartedAt;coins+=currentReward;
+ locked=true;if(!levelCompleted){coins+=currentReward;finishedElapsed=Date.now()-levelStartedAt;levelCompleted=true;}const elapsed=finishedElapsed;
  $("modalEmoji").textContent=isHardLevel(level)?"🏆":"🎉";$("modalTitle").textContent=(isHardLevel(level)?"HARD ":"")+"LEVEL "+level+" COMPLETE!";
  $("modalText").textContent="The board is clear. You completed all "+targetPictures+" pictures.";
  $("resultTime").textContent=formatTime(elapsed);$("resultMoves").textContent=String(moves);$("resultCombo").textContent=bestCombo+"×";$("resultReward").textContent=currentReward+" 🪙";
  formatGallery();$("modalBtn").textContent="NEXT LEVEL";$("modalBtn").onclick=()=>{$("overlay").classList.remove("show");level++;setupLevel();};
- updateStats();$("overlay").classList.add("show");
+ updateStats();$("overlay").classList.add("show");saveProgress();
 }
 function updateStats(){
  $("score").textContent=score.toLocaleString();$("clears").textContent=totalClears;$("moves").textContent=moves;$("coins").textContent=coins.toLocaleString();
@@ -527,7 +571,12 @@ function updateStats(){
  $("progress").style.width=Math.min(100,levelClears/targetPictures*100)+"%";$("progressText").textContent=levelClears+" / "+targetPictures;
 }
 function resetGame(){score=0;totalClears=0;coins=0;level=1;lastThemedFamily="";setupLevel();$("overlay").classList.remove("show");}
-$("restartBtn").onclick=resetGame;
+$("restartBtn").onclick=()=>{
+ if(!booted||locked)return;
+ if(!window.confirm("Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept."))return;
+ score=levelStartScore;totalClears=levelStartClears;setupLevel();
+};
+window.addEventListener("pagehide",saveProgress);
 $("unweldBtn").onclick=unweldSelectedGroup;
 $("shuffleBtn").onclick=()=>{
  if(locked)return;
@@ -544,7 +593,7 @@ $("hintBtn").onclick=()=>{
  const best=findBestNear();if(best){hintCells=best.cells;render();toast("CLOSE! "+best.count+" OF 4 CORNERS");}else toast("WELD MATCHING CORNERS TOGETHER");
 };
 function installE2EHooks(){
- if(!new URLSearchParams(location.search).has("e2e"))return;
+ if(!testing)return;
  window.__pictureDropTest={
   comboMessageForTest:n=>{combo=n;return comboMessage();},
   state:()=>({rows,cols,board:board.map(p=>p?{id:p.id,q:p.q,scene:p.scene,family:p.family}:null),weldGroups:getAllComponents().filter(group=>group.length>1).map(group=>group.slice().sort((a,b)=>a-b)),releasedWeldCount:releasedWelds.size,stacks:stacks.map(x=>x.length),level,levelClears,targetPictures,legacyMode,levelScenes:levelScenes.map(x=>x.id),levelFamilies:levelScenes.map(x=>x.family),levelMode,levelTopic,lastThemedFamily,moves,combo,bestCombo}),
@@ -711,7 +760,7 @@ async function bootGame(){
   if(!readyImages.length)console.warn("No valid library photos were found; using built-in fallback pictures.");
   legacyMode=false;
  }catch(error){
-  if(manifest&&manifest.legacyAtlasRemoved){
+  if(!manifest||manifest.legacyAtlasRemoved){
    console.warn("The real library could not be read; using built-in fallback pictures.",error.message);
    PUZZLE_LIBRARY=makeEmergencyImageLibrary(18);
    legacyMode=false;
@@ -722,7 +771,7 @@ async function bootGame(){
    legacyMode=true;
   }
  }
- resetGame();
+ booted=true;if(!restoreProgress())resetGame();
 }
 bootGame().catch(error=>{
  console.error("SnapVille could not initialize:",error);
