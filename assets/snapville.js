@@ -590,6 +590,25 @@ function openPanel(kind){
   $("panelTitle").textContent=bi("Photo Lens","عدسة الصور");
   add("p",bi("Study the original photo, then return to match its four corners.","تأمل الصورة الأصلية ثم عد لتجميع أركانها الأربعة."));
   if(previewScene){const img=add("img");img.className="lens-photo";img.src=previewScene.file;img.alt=previewScene.title||bi("Reference photo","الصورة المرجعية");}
+ }else if(kind==="DailyPhoto"){
+  $("panelTitle").textContent=bi("Daily photo challenge","تحدي صورة اليوم");
+  const date=dateKey(),pool=PUZZLE_LIBRARY.filter(x=>x.id.startsWith("puzzle-")).slice().sort((a,b)=>a.id.localeCompare(b.id));
+  if(!pool.length){add("p",bi("Photos are currently unavailable.","الصور غير متاحة حالياً."));return;}
+  let seed=Number(date.replaceAll("-",""))>>>0;
+  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const photo=pool[Math.floor(random()*pool.length)],order=Array.from({length:9},(_,i)=>i);
+  for(let i=8;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  if(order.every((q,i)=>q===i))[order[0],order[1]]=[order[1],order[0]];
+  let selected=-1,attempts=0,done=false;
+  const best=readStored("snapville.dailyPhoto.v1"),counter=add("p");counter.setAttribute("role","status");
+  const preview=add("img");preview.className="daily-reference";preview.src=photo.file;preview.alt=bi("Today's reference photo","الصورة المرجعية لليوم");
+  add("p",bi("Swap tiles to reconstruct this 3 × 3 photo. This optional challenge never changes your main progress.","بدّل القطع لإكمال صورة ٣ × ٣. هذا التحدي الاختياري لا يغيّر تقدمك الأساسي."));
+  const grid=add("div");grid.className="daily-photo-board";
+  const draw=()=>{grid.innerHTML="";counter.textContent=bi("Moves: ","الحركات: ")+attempts+(best?.date===date?" · "+bi("Best: ","الأفضل: ")+best.moves:"");
+   if(done)counter.textContent+=" · "+bi("Completed!","تم الإكمال!");
+   order.forEach((q,i)=>{const el=add("button","",grid);el.type="button";el.className="daily-photo-tile"+(selected===i?" picked":"");el.style.backgroundImage="url("+photo.file+")";el.style.backgroundPosition=(q%3*50)+"% "+(Math.floor(q/3)*50)+"%";el.setAttribute("aria-label",bi("Photo piece ","قطعة صورة ")+(q+1));el.setAttribute("aria-pressed",String(selected===i));el.disabled=done;
+   el.onclick=()=>{if(done)return;if(selected<0)selected=i;else{if(selected!==i){[order[selected],order[i]]=[order[i],order[selected]];attempts++;}selected=-1;done=order.every((v,k)=>v===k);if(done&&(!best||best.date!==date||attempts<best.moves))writeStored("snapville.dailyPhoto.v1",{date,moves:attempts});}draw();if(!done)grid.children[i].focus();};});
+  };draw();
  }else if(kind==="Guide"){
   $("panelTitle").textContent=bi("How to play","طريقة اللعب");
   const steps=[[bi("1. Find four corners","١. ابحث عن أربعة أركان"),bi("Match pieces from the same photo in a 2 × 2 square.","اجمع أجزاء الصورة نفسها في مربع ٢ × ٢.")],[bi("2. Snap and move","٢. اجمع وحرك"),bi("Tap two locations or drag. Correct neighboring pieces weld and move together.","انقر موضعين أو اسحب. الأجزاء المتوافقة تلتحم وتتحرك معاً.")],[bi("3. Clear and refill","٣. أكمل وجدد"),bi("Complete photos to reveal new cards from each column. Clear the entire board to finish.","أكمل الصور لتظهر بطاقات جديدة في الأعمدة. أفرغ اللوحة لإنهاء المرحلة.")]];
@@ -635,6 +654,7 @@ function openPanel(kind){
   const route=add("div");route.className="route";const start=Math.floor((level-1)/5)*5+1;
   for(let i=start;i<start+5;i++){const node=add("span",i<level?"✓ "+i:String(i),route);node.className=i<level?"done":i===level?"current":"";}
   add("p",tr("Level")+" "+level+" · "+coins+" "+tr("coins")+" · "+album.size+" "+tr("pictures"));
+  const photoChallenge=add("button",bi("Play today's photo challenge","العب تحدي صورة اليوم"));photoChallenge.className="daily-launch";photoChallenge.disabled=!PUZZLE_LIBRARY.some(x=>x.id.startsWith("puzzle-"));photoChallenge.onclick=()=>openPanel("DailyPhoto");
   refreshDaily();add("h3",language==="ar"?"تحدي اليوم":"Daily challenge");add("p",(language==="ar"?"أكمل ٨ صور اليوم":"Complete 8 pictures today")+" · "+Math.min(daily.clears,8)+"/8");
   const claim=add("button",daily.claimed?(language==="ar"?"تم الاستلام":"Claimed"):(language==="ar"?"استلم ٢٥ عملة":"Claim 25 coins"));claim.disabled=daily.claimed||daily.clears<8;claim.onclick=()=>{if(claimDaily())openPanel("Journey");};
   add("h3",language==="ar"?"جواز الصور":"SnapPassport");

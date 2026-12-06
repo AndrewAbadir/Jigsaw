@@ -352,6 +352,16 @@ try{
   if(await player.evaluate(()=>localStorage.getItem("snapville.progress.v1"))!==beforePractice)throw new Error("Tutorial changed player progress");
   await player.keyboard.press("Escape");
   if(await player.locator("#guideBtn").evaluate(el=>document.activeElement!==el))throw new Error("Dialog focus not restored");
+  await player.locator("#homeBtn").click();
+  await player.locator(".daily-launch").click();
+  const dailyTiles=player.locator(".daily-photo-tile");
+  if(await dailyTiles.count()!==9)throw new Error("Daily 3x3 photo challenge missing");
+  const initial=await dailyTiles.evaluateAll(els=>els.map(e=>Number(e.getAttribute("aria-label").split(" ").at(-1))));
+  for(let i=0;i<9;i++){const at=initial.indexOf(i+1);if(at!==i){await dailyTiles.nth(i).click();await dailyTiles.nth(at).click();[initial[i],initial[at]]=[initial[at],initial[i]];}}
+  const dailyResult=await player.evaluate(()=>JSON.parse(localStorage.getItem("snapville.dailyPhoto.v1")));
+  if(!dailyResult||dailyResult.moves<1)throw new Error("Daily challenge result not saved");
+  if(await player.evaluate(()=>localStorage.getItem("snapville.progress.v1"))!==beforePractice)throw new Error("Daily challenge changed main progress");
+  await player.keyboard.press("Escape");
   await player.setViewportSize({width:320,height:640});
   if(await player.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw new Error("320px mobile horizontal overflow");
   await player.close();
