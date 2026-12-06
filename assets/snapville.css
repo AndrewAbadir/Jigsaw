@@ -73,3 +73,44 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .tutorial-board{display:grid;grid-template-columns:repeat(2,1fr);max-width:220px;margin:12px auto;overflow:hidden;border:3px solid #ffd16b;border-radius:14px;direction:ltr}.panel .practice-tile{aspect-ratio:1;border-radius:0;border:0;background-size:200% 200%;padding:0;color:white}.practice-tile.picked{outline:4px solid #ffdf80;outline-offset:-4px;z-index:1}.practice-tile:focus-visible{outline-offset:-4px}
 @media(max-width:360px){.app{gap:9px}.brand small{letter-spacing:1px}.audio-btn{width:34px}.stat{padding:7px 5px}.stat strong{font-size:18px}.stat span{letter-spacing:.3px}.extras button{font-size:11px;padding-inline:4px}.controls button{font-size:10px}.level-card{padding:12px}.progress{width:78px}}
 .panel .daily-launch{display:block;width:100%;background:#ffd16b;color:#593914;margin:10px 0}.daily-reference{display:block;width:100px;height:100px;object-fit:cover;margin:10px auto;border-radius:12px;border:2px solid #f9dca9}.daily-photo-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));direction:ltr;max-width:330px;margin:auto;border:3px solid #ffd16b;border-radius:12px;overflow:hidden}.panel .daily-photo-tile{aspect-ratio:1;min-height:0;padding:0;min-width:0;border:0;border-radius:0;background-size:300% 300%}.daily-photo-tile.picked{outline:3px solid #ffd16b;outline-offset:-3px;z-index:1}.daily-photo-tile:focus-visible{outline-offset:-3px}
+
+/* Claude suggestions: deal-in animation */
+.extras button{font-size:12px;padding:0 4px}
+@keyframes sv-deal{from{opacity:0;transform:perspective(500px) rotateY(85deg) translateY(-22px) scale(.82)}to{opacity:1;transform:none}}
+.board.dealing .tile:not(.empty){animation:sv-deal .46s cubic-bezier(.2,.85,.3,1.15) backwards}
+.board.dealing .tile:nth-child(1){animation-delay:0ms}
+.board.dealing .tile:nth-child(2){animation-delay:28ms}
+.board.dealing .tile:nth-child(3){animation-delay:56ms}
+.board.dealing .tile:nth-child(4){animation-delay:84ms}
+.board.dealing .tile:nth-child(5){animation-delay:112ms}
+.board.dealing .tile:nth-child(6){animation-delay:140ms}
+.board.dealing .tile:nth-child(7){animation-delay:168ms}
+.board.dealing .tile:nth-child(8){animation-delay:196ms}
+.board.dealing .tile:nth-child(9){animation-delay:224ms}
+.board.dealing .tile:nth-child(10){animation-delay:252ms}
+.board.dealing .tile:nth-child(11){animation-delay:280ms}
+.board.dealing .tile:nth-child(12){animation-delay:308ms}
+.board.dealing .tile:nth-child(13){animation-delay:336ms}
+.board.dealing .tile:nth-child(14){animation-delay:364ms}
+.board.dealing .tile:nth-child(15){animation-delay:392ms}
+.board.dealing .tile:nth-child(16){animation-delay:420ms}
+.board.dealing .tile:nth-child(17){animation-delay:448ms}
+.board.dealing .tile:nth-child(18){animation-delay:476ms}
+.board.dealing .tile:nth-child(19){animation-delay:504ms}
+.board.dealing .tile:nth-child(20){animation-delay:532ms}
+.board.dealing .tile:nth-child(21){animation-delay:560ms}
+.board.dealing .tile:nth-child(22){animation-delay:588ms}
+.board.dealing .tile:nth-child(23){animation-delay:616ms}
+.board.dealing .tile:nth-child(24){animation-delay:644ms}
+.board.dealing .tile:nth-child(25){animation-delay:672ms}
+.board.dealing .tile:nth-child(26){animation-delay:700ms}
+.board.dealing .tile:nth-child(27){animation-delay:728ms}
+.board.dealing .tile:nth-child(28){animation-delay:756ms}
+.board.dealing .tile:nth-child(29){animation-delay:784ms}
+.board.dealing .tile:nth-child(30){animation-delay:812ms}
+.board.dealing .tile:nth-child(31){animation-delay:840ms}
+.board.dealing .tile:nth-child(32){animation-delay:868ms}
+.board.dealing .tile:nth-child(33){animation-delay:896ms}
+.board.dealing .tile:nth-child(34){animation-delay:924ms}
+.board.dealing .tile:nth-child(35){animation-delay:952ms}
+.board.dealing .tile:nth-child(36){animation-delay:980ms}

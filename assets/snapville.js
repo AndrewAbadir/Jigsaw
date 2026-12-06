@@ -872,6 +872,101 @@ async function bootGame(){
  performance.measure("snapville-ready",{start:bootStarted,end:performance.now()});
  if(saveSuspended){$("saveWarning").hidden=false;$("saveWarning").textContent=language==="ar"?"بعض الصور المحفوظة غير متاحة. تقدمك السابق محمي؛ أعد التحميل لاستعادته.":"Some saved photos are unavailable. Your previous progress is protected; reload to recover it.";}
 }
+
+// ---- Claude suggestions: weld snap feedback, deal animation, "My Photos" levels ----
+let lastWeldEdges=-1,customMode=false,customScenes=[];
+function countWeldEdges(){
+ let n=0;
+ for(let i=0;i<board.length;i++){const p=board[i];if(!p)continue;
+  if(i%cols<cols-1&&canWeld(p,board[i+1],"right"))n++;
+  if(i+cols<board.length&&canWeld(p,board[i+cols],"down"))n++;}
+ return n;
+}
+function playSnap(){
+ if(vibrationEnabled&&navigator.vibrate){try{navigator.vibrate(14);}catch{}}
+ if(!soundEnabled)return;ensureAudio();if(!audioCtx)return;
+ const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type="triangle";osc.frequency.setValueAtTime(1500,now);osc.frequency.exponentialRampToValueAtTime(520,now+.07);
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.0001,.09*volume/.24),now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+.09);
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.1);
+}
+function detectNewWelds(){
+ const n=countWeldEdges();
+ if(lastWeldEdges>=0&&n>lastWeldEdges&&!levelCompleted)playSnap();
+ lastWeldEdges=n;
+}
+function dealAnimation(){
+ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const el=$("board");el.classList.remove("dealing");void el.offsetWidth;el.classList.add("dealing");
+ setTimeout(()=>el.classList.remove("dealing"),1400);
+}
+render=function(){renderBoard();detectNewWelds();saveProgress();warmUpcomingPhotos();};
+const baseSaveProgress=saveProgress;
+saveProgress=function(){if(customMode)return;return baseSaveProgress();};
+const basePickLevelImages=pickLevelImages;
+pickLevelImages=function(count,levelNumber){
+ if(!customMode||!customScenes.length)return basePickLevelImages(count,levelNumber);
+ const mine=shuffleArray(customScenes.slice()).slice(0,count);
+ const extra=shuffleArray(activePhotos().slice()).slice(0,Math.max(0,count-mine.length));
+ return {images:shuffleArray([...mine,...extra]),mode:"themed",topic:"my_photos",family:lastThemedFamily};
+};
+const baseSetupLevel=setupLevel;
+setupLevel=function(){lastWeldEdges=-1;const r=baseSetupLevel.apply(this,arguments);lastWeldEdges=countWeldEdges();dealAnimation();return r;};
+function exitCustomMode(){
+ customMode=false;
+ PUZZLE_LIBRARY=PUZZLE_LIBRARY.filter(x=>!String(x.id).startsWith("mine-"));
+ let changed=false;for(const id of [...album])if(String(id).startsWith("mine-")){album.delete(id);changed=true;}
+ if(changed)writeStored("snapville.album.v1",[...album]);
+ customScenes=[];updateMyPhotosButton();
+ $("overlay").classList.remove("show");
+ if(!restoreProgress())setupLevel();
+}
+const baseFinishLevel=finishLevel;
+finishLevel=function(){
+ const r=baseFinishLevel.apply(this,arguments);
+ if(customMode){$("modalBtn").textContent=bi("BACK TO JOURNEY","العودة للرحلة");$("modalBtn").onclick=exitCustomMode;}
+ return r;
+};
+function updateMyPhotosButton(){
+ const b=$("myPhotosBtn");if(!b)return;
+ b.textContent=customMode?bi("↩ BACK","↩ رجوع"):bi("📷 MY PHOTOS","📷 صوري");
+}
+function squarePhoto(file){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{try{
+   const side=Math.min(img.naturalWidth,img.naturalHeight),size=Math.min(1024,side),c=document.createElement("canvas");
+   c.width=c.height=size;c.getContext("2d").drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
+   URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.86));
+  }catch(e){URL.revokeObjectURL(url);reject(e);}};
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Unreadable image"));};
+  img.src=url;
+ });
+}
+async function startMyPhotos(files){
+ const picked=[...files].filter(f=>/^image\//.test(f.type)).slice(0,18);
+ if(!picked.length)return;
+ toast(bi("Preparing your photos…","جاري تجهيز صورك…"));
+ const scenes=[];let k=0;
+ for(const f of picked){try{const file=await squarePhoto(f);k++;
+  scenes.push({id:"mine-"+Date.now()+"-"+k,title:bi("My photo","صورتي")+" "+k,family:"my_photos",file,width:1024,height:1024,qualityStatus:"retired"});}catch{}}
+ if(!scenes.length){toast(bi("Those photos could not be opened.","مش قادر أفتح الصور دي."));return;}
+ if(!customMode)saveProgress();
+ PUZZLE_LIBRARY=PUZZLE_LIBRARY.filter(x=>!String(x.id).startsWith("mine-")).concat(scenes);
+ customScenes=scenes;customMode=true;updateMyPhotosButton();
+ setupLevel();
+ toast(scenes.length<8?bi("Your photos are mixed with library pictures.","صورك متلخبطة مع صور من المكتبة."):bi("Your photo puzzle is ready!","بازل صورك جاهز!"),true);
+}
+(function initMyPhotos(){
+ const b=$("myPhotosBtn"),input=$("myPhotosInput");if(!b||!input)return;
+ updateMyPhotosButton();
+ b.onclick=()=>{
+  if(!booted||locked)return;
+  if(customMode){if(window.confirm(bi("Leave your photo puzzle and return to the journey?","تخرج من بازل صورك وترجع للرحلة؟")))exitCustomMode();return;}
+  input.value="";input.click();
+ };
+ input.onchange=()=>startMyPhotos(input.files).catch(e=>console.warn(e));
+})();
 bootGame().catch(error=>{
  console.error("SnapVille could not initialize:",error);
  $("board").innerHTML="<p style='grid-column:1/-1;text-align:center;color:#704f32;padding:24px 12px'>Could not load the puzzle pictures. Please reload the game.</p>";
