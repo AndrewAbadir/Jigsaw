@@ -9,7 +9,7 @@ function harness(storage=new Map()){
  function element(){return {play:()=>Promise.resolve(),pause(){},style:{setProperty(){}},classList:{toggle(){},add(){},remove(){}},setAttribute(){},addEventListener(){},appendChild(){},dataset:{},clientWidth:400,clientHeight:400,innerHTML:'',textContent:''};}
  const document={getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id)},createElement:element,addEventListener(){},querySelectorAll(){return[]}};
  const ctx=vm.createContext({document,window:{addEventListener(){},confirm:()=>true},location:{hostname:'test.example',search:''},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},URLSearchParams,console,Date,Math,Set,Map,Array,setTimeout(fn){timers.set(++timer,fn);return timer},clearTimeout(id){timers.delete(id)},requestAnimationFrame(){},navigator:{}});
- const instrumented=source.replace('bootGame().catch(error=>{','globalThis.audit={start(pool){PUZZLE_LIBRARY=pool;legacyMode=false;booted=true;return restoreProgress()|| (resetGame(),false)},setupLevel,resetGame,restoreProgress,saveProgress,finishLevel,resolveMatches,claimDaily,unlockTheme,get daily(){return daily},get unlockedThemes(){return unlockedThemes},pickLevelImages,findMatches,translateGroup,setLevel(n){level=n;setupLevel()},get state(){return {level,score,totalClears,coins,moves,board,stacks,levelClears,levelCompleted,locked}},complete(){board=Array(rows*cols).fill(null);stacks=Array.from({length:cols},()=>[]);gallery=levelScenes.map(x=>x.id);levelClears=targetPictures;finishLevel()}};Promise.resolve().catch(error=>{');
+ const instrumented=source.replace('bootGame().catch(error=>{','globalThis.audit={start(pool){PUZZLE_LIBRARY=pool;legacyMode=false;booted=true;return restoreProgress()|| (resetGame(),false)},setupLevel,resetGame,restoreProgress,saveProgress,finishLevel,resolveMatches,settleAndRefill,getAllComponents,gravityFixture(size){rows=cols=size;board=Array(size*size).fill(null);stacks=Array.from({length:size},()=>[]);releasedWelds.clear();const p=makeSet(PUZZLE_LIBRARY[0]),q=makeSet(PUZZLE_LIBRARY[1]);stacks[0].push(p[0]);board[1]=q[0];board[2]=q[1];return {queued:p[0].uid,pair:[q[0].uid,q[1].uid]}},claimDaily,unlockTheme,get daily(){return daily},get unlockedThemes(){return unlockedThemes},pickLevelImages,findMatches,translateGroup,setLevel(n){level=n;setupLevel()},get state(){return {level,score,totalClears,coins,moves,board,stacks,levelClears,levelCompleted,locked}},complete(){board=Array(rows*cols).fill(null);stacks=Array.from({length:cols},()=>[]);gallery=levelScenes.map(x=>x.id);levelClears=targetPictures;finishLevel()}};Promise.resolve().catch(error=>{');
  vm.runInContext(instrumented,ctx);
  return {a:ctx.audit,storage,timers,elements};
 }
@@ -46,3 +46,14 @@ for(let n=2;n<=30;n++){
  assert(next.every(id=>!previous.has(id)), "Consecutive level reused a photo");
 }
 console.log("PASS: no photo repeats across 29 consecutive level transitions");
+
+for(const size of [4,6]){
+ const t=harness();t.a.start(manifest.images);
+ const f=t.a.gravityFixture(size);t.a.settleAndRefill();
+ const {board,stacks}=t.a.state, bottom=(size-1)*size;
+ assert.equal(board[bottom].uid,f.queued,"Short deck card must descend to lowest available cell");
+ assert.equal(board[bottom+1].uid,f.pair[0]);assert.equal(board[bottom+2].uid,f.pair[1]);
+ assert.equal(board.filter(Boolean).length,3);assert.equal(stacks.flat().length,0);
+ const before=JSON.stringify(t.a.state);t.a.settleAndRefill();assert.equal(JSON.stringify(t.a.state),before);
+}
+console.log("PASS: short decks settle at bottom; welded pair falls intact on 4x4 and 6x6; gravity is idempotent");

@@ -108,7 +108,7 @@ function restoreProgress(){
   if(d.daily&&typeof d.daily.date==="string"&&num(d.daily.clears))daily={date:d.daily.date,clears:d.daily.clears,claimed:d.daily.claimed===true};if(Array.isArray(d.unlockedThemes))unlockedThemes=["classic",...d.unlockedThemes.filter(x=>["forest","sunset"].includes(x))];
   levelCompleted=Boolean(d.completed);locked=levelCompleted;releasedWelds.clear();if(Array.isArray(d.released))d.released.filter(k=>typeof k==="string"&&/^\d+:\d+$/.test(k)).forEach(k=>releasedWelds.add(k));pruneReleasedWelds();
   if(levelCompleted){for(const id of gallery)album.add(id);writeStored("snapville.album.v1",[...album]);finishLevel();return true;}
-  if(d.pending){settleAndRefill();const m=findMatches();if(m.length)resolveMatches(m);else if(levelClears===targetPictures&&board.every(p=>!p)&&stacks.every(a=>!a.length))finishLevel();}
+  if(!levelCompleted){const prior=board.slice();settleAndRefill();const m=(d.pending||board.some((p,i)=>p!==prior[i]))?findMatches():[];if(m.length)resolveMatches(m);else if(levelClears===targetPictures&&board.every(p=>!p)&&stacks.every(a=>!a.length))finishLevel();}
   render();return true;
  }catch{return false;}
 }
@@ -270,7 +270,7 @@ function unweldSelectedGroup(){
  if(group.length<2||!neighbors.length){toast("SELECT A WELDED PIECE FIRST");return false;}
  // Unlink only the selected piece; every other weld in the same component stays intact.
  neighbors.forEach(n=>seams.push(weldKey(board[selectedAnchor],board[n])));
- seams.forEach(key=>releasedWelds.add(key));selectedAnchor=-1;selectedCells=[];render();toast("PIECE UNWELDED");return true;
+ seams.forEach(key=>releasedWelds.add(key));selectedAnchor=-1;selectedCells=[];const oldRects=captureTileRects();settleAndRefill();const matches=findMatches();if(matches.length)resolveMatches(matches);else{render();animateBoardFrom(oldRects);toast("PIECE UNWELDED");}return true;
 }
 function getWeldFlags(){
  const flags=Array.from({length:board.length},()=>({left:false,right:false,top:false,bottom:false}));
@@ -453,32 +453,27 @@ function tap(i){
  }
 }
 function settleAndRefill(){
- // Gravity advances complete welded components, never individual corners.
- // Re-scan after every one-row drop because two components may weld together.
- let steps=0;
- while(steps++<board.length*rows){
-  const groups=getAllComponents().sort((a,b)=>Math.max(...b.map(i=>Math.floor(i/cols)))-Math.max(...a.map(i=>Math.floor(i/cols))));
-  let moved=false;
-  for(const group of groups){
-   const own=new Set(group);
-   const canDrop=group.every(cell=>{
-    const below=cell+cols;
-    return below<board.length&&(!board[below]||own.has(below));
-   });
-   if(!canDrop)continue;
-   const old=board.slice();group.forEach(cell=>board[cell]=null);group.forEach(cell=>board[cell+cols]=old[cell]);
-   pruneReleasedWelds();
-   moved=true;break;
+ // Each pass either moves a rigid component downward or consumes queued cards.
+ // Recompute welds after every drop: newly adjacent quarters may join mid-fall.
+ while(true){
+  const groups=getAllComponents().sort((a,b)=>Math.max(...b)-Math.max(...a));
+  const falling=groups.find(group=>{const own=new Set(group);return group.every(cell=>{
+   const below=cell+cols;
+   return below<board.length&&(!board[below]||own.has(below));
+  });});
+  if(falling){
+   const old=board.slice();falling.forEach(cell=>board[cell]=null);falling.forEach(cell=>board[cell+cols]=old[cell]);
+   continue;
   }
-  if(!moved)break;
+  // A short deck must fill the lowest available cell, not leave a card
+  // suspended at the top. Recheck gravity and welds after each refill wave.
+  let refilled=false;
+  for(let c=0;c<cols;c++)for(let r=rows-1;r>=0;r--){
+   const cell=r*cols+c;
+   if(!board[cell]&&stacks[c].length){board[cell]=stacks[c].pop();refilled=true;break;}
+  }
+  if(!refilled){pruneReleasedWelds();return;}
  }
- // Refill every remaining empty slot from its own column stack without
- // overwriting a tile held in a welded component.
- for(let c=0;c<cols;c++)for(let r=0;r<rows;r++){
-  const cell=r*cols+c;
-  if(!board[cell]&&stacks[c].length)board[cell]=stacks[c].pop();
- }
- pruneReleasedWelds();
 }
 function comboMessage(){return combo>=4?"UNBELIEVABLE!":combo===3?"AMAZING!":combo===2?"EXCELLENT!":"PICTURE COMPLETE!";}
 function toast(s,comboStyle){
@@ -505,11 +500,11 @@ function resolveMatches(matches){
  const generation=levelGeneration;
  cascadeTimer=setTimeout(()=>{
   if(generation!==levelGeneration)return;cascadeTimer=null;
-  settleAndRefill();locked=false;
+  const oldRects=captureTileRects();settleAndRefill();locked=false;
   const cascade=findMatches();
   if(cascade.length)resolveMatches(cascade);
   else if(levelClears>=targetPictures&&board.every(p=>!p)&&stacks.every(x=>x.length===0)){renderBoard();finishLevel();}
-  else render();
+  else{render();animateBoardFrom(oldRects);}
  },260);
 }
 function formatGallery(){
@@ -556,7 +551,7 @@ $("shuffleBtn").onclick=()=>{
  const slots=board.map((p,i)=>p&&!fixed.has(i)?i:-1).filter(i=>i>=0);
  const pieces=shuffleArray(slots.map(i=>board[i]));slots.forEach((cell,i)=>board[cell]=pieces[i]);
  pruneReleasedWelds();moves++;combo=0;selectedAnchor=-1;selectedCells=[];hintCells=[];
- const m=findMatches();if(m.length)resolveMatches(m);else{render();toast("BOARD SHUFFLED");}
+ const oldRects=captureTileRects();settleAndRefill();const m=findMatches();if(m.length)resolveMatches(m);else{render();animateBoardFrom(oldRects);toast("BOARD SHUFFLED");}
 };
 $("hintBtn").onclick=()=>{
  if(locked)return;const matches=findMatches();
