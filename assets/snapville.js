@@ -13,7 +13,7 @@ const ar={"Score":"النقاط","Pictures":"الصور","Moves":"الحركات
 const tr=x=>language==="ar"?(ar[x]||x):x;
 const albumStored=readStored("snapville.album.v1");
 let album=new Set(Array.isArray(albumStored)?albumStored.filter(x=>typeof x==="string"):[]);
-function updateLook(){if(!document.documentElement)return;document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.classList.toggle("theme-forest",theme==="forest");document.body.classList.toggle("theme-sunset",theme==="sunset");document.body.classList.toggle("reduce-motion",reducedMotion);for(const el of document.querySelectorAll(".stat span,.decks-title b,.decks-title span,.nav button,.result-stats small,.gallery-title,#hintBtn,#shuffleBtn,#restartBtn")){el.dataset.original||=el.textContent;el.textContent=tr(el.dataset.original);}const tip=document.querySelector(".tip");if(tip){tip.dataset.original||=tip.textContent;tip.textContent=language==="ar"?"اجمع أرباع الصور المتوافقة. اسحب قطعة أو مجموعة ملتحمة، أو انقر على موضعين للتبديل. أكمل الصور لتجديد الأعمدة وإنهاء المرحلة.":tip.dataset.original;}}
+function updateLook(){if(!document.documentElement)return;document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.classList.toggle("theme-forest",theme==="forest");document.body.classList.toggle("theme-sunset",theme==="sunset");document.body.classList.toggle("reduce-motion",reducedMotion);$("lensBtn").textContent=language==="ar"?"◉ عدسة":"◉ LENS";$("guideBtn").textContent=language==="ar"?"؟ طريقة اللعب":"? HOW TO PLAY";for(const el of document.querySelectorAll(".stat span,.decks-title b,.decks-title span,.nav button,.result-stats small,.gallery-title,#hintBtn,#shuffleBtn,#restartBtn")){el.dataset.original||=el.textContent;el.textContent=tr(el.dataset.original);}const tip=document.querySelector(".tip");if(tip){tip.dataset.original||=tip.textContent;tip.textContent=language==="ar"?"اجمع أرباع الصور المتوافقة. اسحب قطعة أو مجموعة ملتحمة، أو انقر على موضعين للتبديل. أكمل الصور لتجديد الأعمدة وإنهاء المرحلة.":tip.dataset.original;}}
 
 let musicEnabled=preferences.music!==false,soundEnabled=preferences.sound!==false,vibrationEnabled=preferences.vibration!==false,audioReady=false,audioCtx=null;
 function saveSettings(){writeStored(SETTINGS_KEY,{music:musicEnabled,sound:soundEnabled,vibration:vibrationEnabled,language,theme,volume,reducedMotion});}
@@ -291,14 +291,14 @@ function renderDecks(){
  stacks.forEach((pile,i)=>{const d=document.createElement("div");d.className="deck"+(pile.length?"":" empty");d.setAttribute("aria-label",language==="ar"?"العمود "+(i+1)+"، "+pile.length+" بطاقة":"Column "+(i+1)+", "+pile.length+" cards remaining");const n=document.createElement("span");n.className="deck-count";n.textContent=pile.length;d.appendChild(n);host.appendChild(d);});
 }
 function renderBoard(){
- const el=$("board");el.innerHTML="";el.style.setProperty("--cols",cols);el.setAttribute("aria-label",language==="ar"?"لوحة "+rows+" × "+cols:rows+" by "+cols+" game board");
+ const el=$("board");const focusIndex=document.activeElement?.dataset?.index;el.innerHTML="";el.style.setProperty("--cols",cols);el.setAttribute("aria-label",language==="ar"?"لوحة "+rows+" × "+cols:rows+" by "+cols+" game board");
  const flags=getWeldFlags();
  board.forEach((p,i)=>{
   const b=document.createElement("button"),f=flags[i],cl=["tile"];
   if(!p)cl.push("empty");
   if(f.left)cl.push("weld-left");if(f.right)cl.push("weld-right");if(f.top)cl.push("weld-top");if(f.bottom)cl.push("weld-bottom");
   if(selectedCells.includes(i))cl.push("group-selected","selected");if(i===selectedAnchor)cl.push("anchor-selected");if(hintCells.includes(i))cl.push("target");
-  b.className=cl.join(" ");b.dataset.index=i;b.setAttribute("aria-label",tr(p?"Picture tile":"Empty space"));
+  b.className=cl.join(" ");b.dataset.index=i;b.setAttribute("aria-label",tr(p?"Picture tile":"Empty space")+" "+(Math.floor(i/cols)+1)+", "+(i%cols+1));b.setAttribute("aria-pressed",String(selectedCells.includes(i)));
   if(p){b.dataset.picture=p.id;b.dataset.corner=p.q;b.dataset.uid=p.uid;const art=document.createElement("span");art.className="art";art.style.backgroundImage=p.art;art.style.backgroundSize=legacyMode?"1000% 800%":"200% 200%";art.style.backgroundPosition=tileBackgroundPosition(p.image,p.q);b.appendChild(art);const shine=document.createElement("span");shine.className="shine";b.appendChild(shine);}
   b.addEventListener("pointerdown",e=>pointerDown(e,i));b.addEventListener("click",()=>tap(i));el.appendChild(b);
  });
@@ -311,20 +311,20 @@ function renderBoard(){
   frame.style.width=((Math.max(...cs)-Math.min(...cs)+1)*cellWidth)+"px";
   frame.style.height=((Math.max(...rs)-Math.min(...rs)+1)*cellHeight)+"px";el.appendChild(frame);
  });
- renderDecks();updateStats();
+ if(focusIndex!==undefined)el.querySelector?.("[data-index=\""+focusIndex+"\"]")?.focus({preventScroll:true});renderDecks();updateStats();
 }
 function render(){renderBoard();saveProgress();}
 function captureTileRects(){
  const rects=new Map();document.querySelectorAll("#board .tile[data-uid]").forEach(el=>{const r=el.getBoundingClientRect();rects.set(el.dataset.uid,{left:r.left,top:r.top});});return rects;
 }
 function animateBoardFrom(oldRects){
- if(!oldRects||!oldRects.size)return;const moved=[];
+ if(reducedMotion||!oldRects||!oldRects.size)return;const moved=[];
  document.querySelectorAll("#board .tile[data-uid]").forEach(el=>{const old=oldRects.get(el.dataset.uid);if(!old)return;const r=el.getBoundingClientRect(),dx=old.left-r.left,dy=old.top-r.top;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;el.style.transition="none";el.style.transform="translate3d("+dx+"px,"+dy+"px,0)";el.style.willChange="transform";moved.push(el);});
  if(!moved.length)return;
  requestAnimationFrame(()=>requestAnimationFrame(()=>moved.forEach(el=>{el.style.transition="transform 190ms cubic-bezier(.2,.85,.25,1)";el.style.transform="translate3d(0,0,0)";const clean=()=>{el.style.transition="";el.style.transform="";el.style.willChange="";el.removeEventListener("transitionend",clean);};el.addEventListener("transitionend",clean);setTimeout(clean,260);})));
 }
 function animateDragBack(state){
- if(!state)return;[...state.elements,state.frame].filter(Boolean).forEach(el=>{el.style.transition="transform 170ms cubic-bezier(.2,.85,.25,1),filter 170ms ease";el.style.transform="translate3d(0,0,0)";el.style.filter="";el.classList.remove("dragging");const clean=()=>{el.style.transition="";el.style.transform="";el.style.filter="";el.style.willChange="";el.style.zIndex="";el.removeEventListener("transitionend",clean);};el.addEventListener("transitionend",clean);setTimeout(clean,240);});
+ if(!state)return;[...state.elements,state.frame].filter(Boolean).forEach(el=>{el.style.transition=reducedMotion?"none":"transform 170ms cubic-bezier(.2,.85,.25,1),filter 170ms ease";el.style.transform="translate3d(0,0,0)";el.style.filter="";el.classList.remove("dragging");const clean=()=>{el.style.transition="";el.style.transform="";el.style.filter="";el.style.willChange="";el.style.zIndex="";el.removeEventListener("transitionend",clean);};el.addEventListener("transitionend",clean);setTimeout(clean,240);});
 }
 function setupLevel(){
  cancelCascade();levelCompleted=false;finishedElapsed=0;levelStartScore=score;levelStartClears=totalClears;
@@ -547,11 +547,30 @@ $("hintBtn").onclick=()=>{
  }else toast("WELD MATCHING CORNERS TOGETHER");
 };
 let panelOpener=null;
+let previewScene=null;
+const bi=(en,ar)=>language==="ar"?ar:en;
+function showLens(){
+ if(!booted||locked)return;
+ const scene=(selectedAnchor>=0?board[selectedAnchor]:board.find(Boolean))?.image;
+ if(!scene)return;
+ panelOpener=$("lensBtn");previewScene=scene;openPanel("Lens");
+}
+function showGuide(){panelOpener=$("guideBtn");openPanel("Guide");}
+$("lensBtn").onclick=showLens;$("guideBtn").onclick=showGuide;
+
 function openPanel(kind){
  if(!booted||levelCompleted)return;
  const host=$("panelContent");host.innerHTML="";$("productPanel").dir=language==="ar"?"rtl":"ltr";$("panelTitle").textContent=tr(kind);$("panelClose").textContent=tr("Continue playing");
  const add=(tag,text,parent=host)=>{const el=document.createElement(tag);if(text)el.textContent=text;parent.appendChild(el);return el;};
- if(kind==="Settings"){
+ if(kind==="Lens"){
+  $("panelTitle").textContent=bi("Photo Lens","عدسة الصور");
+  add("p",bi("Study the original photo, then return to match its four corners.","تأمل الصورة الأصلية ثم عد لتجميع أركانها الأربعة."));
+  if(previewScene){const img=add("img");img.className="lens-photo";img.src=previewScene.file;img.alt=previewScene.title||bi("Reference photo","الصورة المرجعية");}
+ }else if(kind==="Guide"){
+  $("panelTitle").textContent=bi("How to play","طريقة اللعب");
+  const steps=[[bi("1. Find four corners","١. ابحث عن أربعة أركان"),bi("Match pieces from the same photo in a 2 × 2 square.","اجمع أجزاء الصورة نفسها في مربع ٢ × ٢.")],[bi("2. Snap and move","٢. اجمع وحرك"),bi("Tap two locations or drag. Correct neighboring pieces weld and move together.","انقر موضعين أو اسحب. الأجزاء المتوافقة تلتحم وتتحرك معاً.")],[bi("3. Clear and refill","٣. أكمل وجدد"),bi("Complete photos to reveal new cards from each column. Clear the entire board to finish.","أكمل الصور لتظهر بطاقات جديدة في الأعمدة. أفرغ اللوحة لإنهاء المرحلة.")]];
+  for(const [title,desc] of steps){add("h3",title);add("p",desc);}
+ }else if(kind==="Settings"){
   const check=(name,value,change)=>{const label=add("label",tr(name));const input=add("input","",label);input.type="checkbox";input.checked=value;input.onchange=()=>{change(input.checked);saveSettings();};};
   check("Music",musicEnabled,v=>{if(v!==musicEnabled)$("musicToggle").onclick();});
   check("Sound effects",soundEnabled,v=>{if(v!==soundEnabled)$("soundToggle").onclick();});
@@ -571,6 +590,8 @@ function openPanel(kind){
   if(!album.size)add("p",tr("Complete levels to collect photos."));
  }else{
   add("h3",tr("Your next destination"));add("p",tr("Explore a new chapter every five levels."));
+  const world=add("div");world.className="world-card";
+  const chapter=Math.floor((level-1)/5);const palettes=["🌅","🌿","🏔️","🌊","🌌"];add("div",palettes[chapter%5],world).className="world-icon";add("h3",bi("Chapter ","الفصل ")+(chapter+1),world);add("p",bi("Collect photos and unlock the next destination.","اجمع الصور وافتح الوجهة التالية."),world);
   const route=add("div");route.className="route";const start=Math.floor((level-1)/5)*5+1;
   for(let i=start;i<start+5;i++){const node=add("span",i<level?"✓ "+i:String(i),route);node.className=i<level?"done":i===level?"current":"";}
   add("p",tr("Level")+" "+level+" · "+coins+" "+tr("coins")+" · "+album.size+" "+tr("pictures"));
@@ -585,7 +606,12 @@ function openPanel(kind){
 for(const [id,kind] of [["homeBtn","Journey"],["albumBtn","Album"],["settingsBtn","Settings"]])$(id).onclick=()=>{panelOpener=$(id);openPanel(kind);};
 function closePanel(){$("productOverlay").classList.remove("show");if(panelOpener?.focus)panelOpener.focus();}
 $("panelClose").onclick=closePanel;
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel();});
+document.addEventListener("keydown",e=>{
+ const overlay=$("productOverlay");if(!overlay.classList.contains("show"))return;
+ if(e.key==="Escape"){e.preventDefault();closePanel();}
+ if(e.key==="Tab"){const items=[...$("productPanel").querySelectorAll("button:not(:disabled),input,select")];const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}
+});
+$("productOverlay").addEventListener("click",e=>{if(e.target===$("productOverlay"))closePanel();});
 function installE2EHooks(){
  if(!testing)return;
  window.__pictureDropTest={

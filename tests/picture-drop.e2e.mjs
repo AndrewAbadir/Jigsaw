@@ -329,6 +329,17 @@ try{
   await player.locator("#panelClose").click();
   await player.locator("#homeBtn").click();
   if(await player.locator("#panelTitle").textContent()!=="الرحلة")throw new Error("Journey panel missing");
+  if(await player.locator(".world-card").count()!==1)throw new Error("World chapter missing");
+  await player.keyboard.press("Escape");
+  await player.locator("#lensBtn").click();
+  if(await player.locator("#panelTitle").textContent()!=="عدسة الصور")throw new Error("Lens translation missing");
+  await player.locator(".lens-photo").waitFor();
+  await player.locator(".lens-photo").evaluate(img=>img.decode());
+  await player.keyboard.press("Escape");
+  await player.locator("#guideBtn").click();
+  if(await player.locator("#panelTitle").textContent()!=="طريقة اللعب")throw new Error("Guide missing");
+  await player.keyboard.press("Escape");
+  if(await player.locator("#guideBtn").evaluate(el=>document.activeElement!==el))throw new Error("Dialog focus not restored");
   await player.close();
   if(failures.length)throw new Error(failures.join("\\n"));
   console.log(JSON.stringify({status:"PASS",desktop:"4x4 + welded drag swap + gravity refill",mobile:"touch pointer + responsive 4x4/6x6",normalConfig:{pictures:normalState.targetPictures,stackSizes:normalState.stacks,uniqueImages:new Set(normalState.levelScenes).size,uniqueFamilies:new Set(normalState.levelFamilies).size},hardConfig:{pictures:hardState.targetPictures,stackSizes:hardState.stacks,uniqueImages:new Set(hardState.levelScenes).size,uniqueFamilies:new Set(hardState.levelFamilies).size},legacyFallback:normalState.legacyMode,branding,hardBoard:hard,resultScreen:result,consoleErrors:0},null,2));
