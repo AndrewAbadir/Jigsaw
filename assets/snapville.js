@@ -820,7 +820,7 @@ async function loadLegacyAtlas(){
 async function bootGame(){
  const bootStarted=performance.now();let manifest=null;
  try{
-  const response=await fetch("assets/list.json",{cache:"no-store"});
+  const response=await fetch("assets/list.json",{cache:"no-cache"});
   if(!response.ok)throw new Error("assets/list.json is not available");
   manifest=await response.json();
   if(!Array.isArray(manifest.images))throw new Error("Image manifest must contain an images array");

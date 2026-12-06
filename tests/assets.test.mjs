@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 const manifest=JSON.parse(fs.readFileSync('assets/list.json','utf8'));
 assert.equal(manifest.count,manifest.images.length);
+for(let n=1;n<=141;n++)assert(manifest.images.some(x=>x.id==="puzzle-"+String(n).padStart(3,"0")),"Legacy photo ID removed");
 const ids=new Set(), digests=new Set();
 assert.equal(manifest.activeCount,manifest.images.filter(x=>x.status==="ready"&&x.qualityStatus!=="retired").length);
 for(const img of manifest.images.filter(x=>x.status==='ready')){

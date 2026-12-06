@@ -41,8 +41,10 @@ function watch(page,label){
 try{
   const desktop=await browser.newPage({viewport:{width:1280,height:900}});
   watch(desktop,"desktop");
+  const startupProbes=[];desktop.on("request",request=>{if(request.url().includes("/assets/images/")&&request.method()==="HEAD")startupProbes.push(request.url());});
   await desktop.goto("http://127.0.0.1:4173/?e2e=1");
   await desktop.waitForSelector("#board .tile");
+  if(startupProbes.length)throw new Error("Photo library made "+startupProbes.length+" redundant startup HEAD requests");
   const branding=await desktop.evaluate(()=>({
     title:document.title,
     heading:document.querySelector(".brand h1").textContent,
