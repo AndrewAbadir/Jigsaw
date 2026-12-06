@@ -5,10 +5,17 @@ on:
     paths:
       - "index.html"
       - "assets/list.json"
-      - "assets/images/**"
+      - "assets/**"
       - "scripts/**"
       - ".github/workflows/sync-drive-images.yml"
       - "tests/picture-drop.e2e.mjs"
+      - ".github/workflows/picture-drop-e2e.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "tests/**"
+      - "scripts/**"
+      - "assets/**"
       - ".github/workflows/picture-drop-e2e.yml"
   workflow_dispatch:
 
@@ -29,6 +36,10 @@ jobs:
           python-version: "3.11"
       - name: Compile image processor
         run: python -m py_compile scripts/sync_drive_images.py
+      - name: Run stability regression tests
+        run: |
+          node tests/stability.test.mjs
+          node tests/assets.test.mjs
       - name: Install Playwright
         run: |
           npm init -y
@@ -47,3 +58,4 @@ jobs:
           path: qa-test.log
           if-no-files-found: ignore
           retention-days: 1
+
