@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
-const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const source=fs.readFileSync('assets/snapville.js','utf8');
 const manifest=JSON.parse(fs.readFileSync('assets/list.json','utf8'));
 function harness(storage=new Map()){
  const elements=new Map(),timers=new Map();let timer=0;

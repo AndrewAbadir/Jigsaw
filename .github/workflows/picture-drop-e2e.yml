@@ -5,7 +5,7 @@ on:
     paths:
       - "index.html"
       - "assets/list.json"
-      - "assets/images/**"
+      - "assets/**"
       - "scripts/**"
       - ".github/workflows/sync-drive-images.yml"
       - "tests/picture-drop.e2e.mjs"
@@ -37,7 +37,9 @@ jobs:
       - name: Compile image processor
         run: python -m py_compile scripts/sync_drive_images.py
       - name: Run stability regression tests
-        run: node tests/stability.test.mjs
+        run: |
+          node tests/stability.test.mjs
+          node tests/assets.test.mjs
       - name: Install Playwright
         run: |
           npm init -y

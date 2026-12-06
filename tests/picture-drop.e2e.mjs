@@ -5,6 +5,10 @@ import fs from "node:fs";
 const html=fs.readFileSync("index.html","utf8");
 const server=http.createServer((req,res)=>{
   const pathname=new URL(req.url,"http://127.0.0.1").pathname;
+  if(pathname==="/assets/snapville.css"||pathname==="/assets/snapville.js"||pathname==="/assets/icon/snapville-icon.png"){
+    const type=pathname.endsWith(".css")?"text/css":pathname.endsWith(".js")?"application/javascript":"image/png";
+    res.writeHead(200,{"content-type":type});res.end(fs.readFileSync("."+pathname));return;
+  }
   if(pathname==="/assets/list.json"&&fs.existsSync("assets/list.json")){
     res.writeHead(200,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"});
     res.end(fs.readFileSync("assets/list.json","utf8"));return;
