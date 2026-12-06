@@ -16,6 +16,10 @@ function harness(storage=new Map()){
 const h=harness();h.a.start(manifest.images);
 for(let n=1;n<=100;n++){h.a.setLevel(n);const {board,stacks}=h.a.state;assert.equal(board.length+stacks.flat().length,n%5===0?72:32)}
 for(let n=1;n<=18;n++){const t=harness();t.a.start(manifest.images.slice(0,n));assert.equal(t.a.pickLevelImages(18,5).images.filter(Boolean).length,18)}
+h.a.setLevel(5);
+let undoTested=false;
+for(let i=1;i<36;i++){h.a.setLevel(5);const undoBefore=JSON.stringify(h.a.state);if(h.a.translateGroup(0,i)&&!h.a.state.locked){h.elements.get('undoBtn').onclick();assert.equal(JSON.stringify(h.a.state),undoBefore);undoTested=true;break;}}
+assert.ok(undoTested);
 h.a.setLevel(5);h.a.translateGroup(0,1);h.a.saveProgress();
 const before=JSON.stringify(h.a.state);const reload=harness(h.storage);assert.equal(reload.a.start(manifest.images),true);assert.equal(JSON.stringify(reload.a.state),before);
 reload.a.complete();const coins=reload.a.state.coins;const result=harness(h.storage);assert.equal(result.a.start(manifest.images),true);assert.equal(result.a.state.coins,coins);assert.equal(result.a.state.levelCompleted,true);

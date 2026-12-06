@@ -13,7 +13,7 @@ const ar={"Score":"النقاط","Pictures":"الصور","Moves":"الحركات
 const tr=x=>language==="ar"?(ar[x]||x):x;
 const albumStored=readStored("snapville.album.v1");
 let album=new Set(Array.isArray(albumStored)?albumStored.filter(x=>typeof x==="string"):[]);
-function updateLook(){if(!document.documentElement)return;document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.classList.toggle("theme-forest",theme==="forest");document.body.classList.toggle("theme-sunset",theme==="sunset");document.body.classList.toggle("reduce-motion",reducedMotion);document.body.classList.toggle("zen-mode",zen);$("lensBtn").textContent=language==="ar"?"◉ عدسة":"◉ LENS";$("guideBtn").textContent=language==="ar"?"؟ طريقة اللعب":"? HOW TO PLAY";for(const el of document.querySelectorAll(".stat span,.decks-title b,.decks-title span,.nav button,.result-stats small,.gallery-title,#hintBtn,#shuffleBtn,#restartBtn")){el.dataset.original||=el.textContent;el.textContent=tr(el.dataset.original);}const tip=document.querySelector(".tip");if(tip){tip.dataset.original||=tip.textContent;tip.textContent=language==="ar"?"اجمع أرباع الصور المتوافقة. اسحب قطعة أو مجموعة ملتحمة، أو انقر على موضعين للتبديل. أكمل الصور لتجديد الأعمدة وإنهاء المرحلة.":tip.dataset.original;}}
+function updateLook(){if(!document.documentElement)return;document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.classList.toggle("theme-forest",theme==="forest");document.body.classList.toggle("theme-sunset",theme==="sunset");document.body.classList.toggle("reduce-motion",reducedMotion);document.body.classList.toggle("zen-mode",zen);$("lensBtn").textContent=language==="ar"?"◉ عدسة":"◉ LENS";$( "guideBtn").textContent=language==="ar"?"؟ طريقة اللعب":"? HOW TO PLAY";$("undoBtn").textContent=language==="ar"?"↶ تراجع":"↶ UNDO";for(const el of document.querySelectorAll(".stat span,.decks-title b,.decks-title span,.nav button,.result-stats small,.gallery-title,#hintBtn,#shuffleBtn,#restartBtn")){el.dataset.original||=el.textContent;el.textContent=tr(el.dataset.original);}const tip=document.querySelector(".tip");if(tip){tip.dataset.original||=tip.textContent;tip.textContent=language==="ar"?"اجمع أرباع الصور المتوافقة. اسحب قطعة أو مجموعة ملتحمة، أو انقر على موضعين للتبديل. أكمل الصور لتجديد الأعمدة وإنهاء المرحلة.":tip.dataset.original;}}
 
 let musicEnabled=preferences.music!==false,soundEnabled=preferences.sound!==false,vibrationEnabled=preferences.vibration!==false,audioReady=false,audioCtx=null;
 function saveSettings(){writeStored(SETTINGS_KEY,{music:musicEnabled,sound:soundEnabled,vibration:vibrationEnabled,language,theme,volume,reducedMotion,zen});}
@@ -73,7 +73,7 @@ let levelScenes = [];
 let rows=4,cols=4,board=[],stacks=[],selectedAnchor=-1,selectedCells=[],score=0,totalClears=0,coins=0,moves=0,combo=0,bestCombo=0,level=1,levelClears=0,locked=false,dragFrom=-1,dragPointer=null,dragState=null,suppressClick=false,gallery=[],pictureUid=0,pieceUid=0,levelStartedAt=Date.now(),currentReward=50,levelMode="mixed",levelTopic="",lastThemedFamily="";
 const releasedWelds=new Set();
 let cascadeTimer=null,levelGeneration=0,levelCompleted=false,booted=false,levelStartScore=0,levelStartClears=0,finishedElapsed=0;
-let saveSuspended=false;
+let saveSuspended=false,undoState=null;
 let daily={date:"",clears:0,claimed:false},unlockedThemes=theme==="classic"?["classic"]:["classic",theme];
 function dateKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function refreshDaily(){if(daily.date!==dateKey())daily={date:dateKey(),clears:0,claimed:false};}
@@ -254,6 +254,7 @@ function pruneReleasedWelds(){
  for(const key of releasedWelds)if(!adjacent.has(key))releasedWelds.delete(key);
 }
 function unweldSelectedGroup(){
+ undoState=null;
  if(locked||selectedAnchor<0||!board[selectedAnchor])return false;
  const group=getComponent(selectedAnchor),neighbors=cellNeighbors(selectedAnchor),seams=[];
  if(group.length<2||!neighbors.length){toast("SELECT A WELDED PIECE FIRST");return false;}
@@ -329,7 +330,7 @@ function animateDragBack(state){
  if(!state)return;[...state.elements,state.frame].filter(Boolean).forEach(el=>{el.style.transition=reducedMotion?"none":"transform 170ms cubic-bezier(.2,.85,.25,1),filter 170ms ease";el.style.transform="translate3d(0,0,0)";el.style.filter="";el.classList.remove("dragging");const clean=()=>{el.style.transition="";el.style.transform="";el.style.filter="";el.style.willChange="";el.style.zIndex="";el.removeEventListener("transitionend",clean);};el.addEventListener("transitionend",clean);setTimeout(clean,240);});
 }
 function setupLevel(){
- cancelCascade();levelCompleted=false;finishedElapsed=0;levelStartScore=score;levelStartClears=totalClears;
+ cancelCascade();undoState=null;levelCompleted=false;finishedElapsed=0;levelStartScore=score;levelStartClears=totalClears;
  const cfg=isHardLevel(level)?LEVEL_CONFIG.hard:LEVEL_CONFIG.normal;
  releasedWelds.clear();dragState=null;dragFrom=-1;dragPointer=null;
  rows=cols=cfg.boardSize;
@@ -377,6 +378,7 @@ function translateGroup(anchor,target,applyGravity=true){
   const component=getComponent(cell);
   if(component.length>1)destinationGroups.set(component.join(","),component);
  }
+ const snapshot={board:board.slice(),stacks:stacks.map(a=>a.slice()),released:[...releasedWelds],moves,combo};
  const sourceShape=group.slice().sort((a,b)=>a-b).join(",");
  for(const component of destinationGroups.values()){
   const displaced=component.filter(cell=>dstOnly.includes(cell));
@@ -404,7 +406,7 @@ function translateGroup(anchor,target,applyGravity=true){
  // Unsupported pieces fall after each player move; welded groups stay rigid.
  if(applyGravity)settleAndRefill();
  const matches=findMatches();
- if(matches.length)resolveMatches(matches);else{render();animateBoardFrom(oldRects);toast(autoUnweldCount?"AUTO UNWELD + SWAP":"SWAPPED");}
+ if(matches.length){undoState=null;resolveMatches(matches);}else{undoState=snapshot;render();animateBoardFrom(oldRects);toast(autoUnweldCount?"AUTO UNWELD + SWAP":"SWAPPED");}
  return true;
 }
 function pointerDown(e,i){
@@ -474,7 +476,7 @@ function toast(s,comboStyle){
  clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show","combo-toast"),1250);
 }
 function resolveMatches(matches){
- if(locked)return;
+ if(locked)return;undoState=null;
  const cells=new Set();matches.forEach(g=>g.forEach(i=>cells.add(i)));if(!cells.size)return;
  locked=true;combo+=matches.length;bestCombo=Math.max(bestCombo,combo);levelClears+=matches.length;totalClears+=matches.length;refreshDaily();daily.clears+=matches.length;
  score+=matches.length*100+(combo>1?combo*50:0);
@@ -515,6 +517,7 @@ function finishLevel(){
 }
 function updateStats(){
  $("score").textContent=score.toLocaleString();$("clears").textContent=totalClears;$("moves").textContent=moves;$("coins").textContent=coins.toLocaleString();
+ const undo=$("undoBtn");if(undo)undo.disabled=locked||!undoState;
  const unweld=$("unweldBtn");if(unweld){const group=selectedAnchor>=0?getComponent(selectedAnchor):[];unweld.disabled=locked||group.length<2;unweld.textContent=group.length>1?tr("↗ UNWELD")+" ("+group.length+")":tr("↗ UNWELD");}
  $("levelTitle").textContent=tr("Level")+" "+level+" · "+(levelMode==="themed"?formatFamilyTitle(levelTopic):tr(isHardLevel(level)?"HARD":"MIXED"));
  $("levelSub").textContent=tr(isHardLevel(level)?"6 × 6 HARD BOARD":"4 × 4 NORMAL BOARD")+" · "+levelClears+"/"+targetPictures+" "+tr("pictures")+" · "+currentReward+" "+tr("coins");
@@ -530,6 +533,7 @@ window.addEventListener("pagehide",saveProgress);
 $("unweldBtn").onclick=unweldSelectedGroup;
 $("shuffleBtn").onclick=()=>{
  if(locked)return;
+ undoState=null;
  // Shuffle only singleton pieces; welded components remain intact in place.
  const fixed=new Set(getAllComponents().filter(group=>group.length>1).flat());
  const slots=board.map((p,i)=>p&&!fixed.has(i)?i:-1).filter(i=>i>=0);
@@ -558,6 +562,13 @@ function showLens(){
  panelOpener=$("lensBtn");previewScene=scene;openPanel("Lens");
 }
 function showGuide(){panelOpener=$("guideBtn");openPanel("Guide");}
+$("undoBtn").onclick=()=>{
+ if(locked||!undoState)return;
+ const previous=undoState;undoState=null;
+ board=previous.board;stacks=previous.stacks;moves=previous.moves;combo=previous.combo;
+ releasedWelds.clear();previous.released.forEach(k=>releasedWelds.add(k));
+ selectedAnchor=-1;selectedCells=[];hintCells=[];render();toast(bi("Move undone","تم التراجع عن الحركة"));
+};
 $("lensBtn").onclick=showLens;$("guideBtn").onclick=showGuide;
 
 function openPanel(kind){
