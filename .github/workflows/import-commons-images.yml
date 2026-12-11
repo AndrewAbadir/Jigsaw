@@ -5,12 +5,13 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/import-commons-images.yml"
+      - "assets/commons-import-state.json"
   workflow_dispatch:
     inputs:
       max_images:
         description: "Maximum number of Commons images to add in this batch"
         required: false
-        default: "40"
+        default: "80"
         type: choice
         options: ["20", "40", "60", "80", "100"]
 
@@ -55,9 +56,9 @@ jobs:
 
       - name: Import and process a curated batch
         env:
-          MAX_NEW_IMAGES: ${{ inputs.max_images || '40' }}
+          MAX_NEW_IMAGES: ${{ inputs.max_images || '80' }}
         run: |
-          python scripts/import_commons_images.py --max-new "$MAX_NEW_IMAGES" --scan-pool 120 --max-scan-pages 3
+          python scripts/import_commons_images.py --max-new "$MAX_NEW_IMAGES" --scan-pool 240 --max-scan-pages 4
 
       - name: Create a reviewable image batch PR
         env:

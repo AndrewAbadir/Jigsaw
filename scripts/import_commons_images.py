@@ -417,6 +417,26 @@ def save_json(path: Path, data: dict[str, Any]) -> None:
 def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: bool = False) -> dict[str, Any]:
     manifest = load_manifest()
     images: list[dict[str, Any]] = manifest["images"]
+    active_before = sum(item.get("status") == "ready" and item.get("qualityStatus") != "retired" for item in images)
+    if active_before >= 1500:
+        report = {
+            "source": "Wikimedia Commons Featured pictures",
+            "category": CATEGORY,
+            "targetActiveImages": 1500,
+            "activeBefore": active_before,
+            "importedThisRun": 0,
+            "activeAfter": active_before,
+            "remainingToTarget": 0,
+            "queuedForNextRun": 0,
+            "pagesScanned": 0,
+            "ignored": {},
+            "updatedAt": datetime.now(timezone.utc).isoformat(),
+        }
+        if not dry_run:
+            save_json(REPORT_PATH, report)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return report
+    max_new = min(max_new, 1500 - active_before)
     existing_ids = {str(item.get("sourceId")) for item in images if item.get("sourceId")}
     queue, next_state, pages_scanned = scan_featured_category(
         read_json(STATE_PATH, {"category": CATEGORY, "pending": [], "continue": None, "exhausted": False}),
@@ -500,10 +520,10 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
         "source": "Wikimedia Commons Featured pictures",
         "category": CATEGORY,
         "targetActiveImages": 1500,
-        "activeBefore": active_after - imported,
+        "activeBefore": active_before,
         "importedThisRun": imported,
-        "activeAfter": active_after if not dry_run else active_after + imported,
-        "remainingToTarget": max(0, 1500 - (active_after if not dry_run else active_after + imported)),
+        "activeAfter": active_after if not dry_run else active_before + imported,
+        "remainingToTarget": max(0, 1500 - (active_after if not dry_run else active_before + imported)),
         "queuedForNextRun": len(remaining),
         "pagesScanned": pages_scanned,
         "ignored": dict(ignored),
