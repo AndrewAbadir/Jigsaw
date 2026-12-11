@@ -87,6 +87,12 @@ for (const image of newImages) {
   if (image.deliveryMode !== "bundled-local") {
     errors.push(id + ": SnapVille library assets must use bundled-local delivery.");
   }
+  if (image.faceScan !== policies.projectRules.faceScanVersion) {
+    errors.push(id + ": image must pass the approved frontal/profile human-face scan.");
+  }
+  if (image.facesDetected !== 0) {
+    errors.push(id + ": visible human faces are prohibited in the SnapVille library.");
+  }
 
   if (
     ["pixabay", "pexels"].includes(image.sourceProvider) &&

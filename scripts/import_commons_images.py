@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from functools import lru_cache
+
+import cv2
+import numpy as np
 import html
 import io
 import json
@@ -33,6 +37,7 @@ MAX_BYTES = 200 * 1024
 MIN_SOURCE_SIDE = 1024
 THUMB_WIDTH = 2400
 MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024
+FACE_SCAN_VERSION = "opencv-haar-frontal-profile-v1"
 METADATA_BATCH_SIZE = 10
 API_DELAY_SECONDS = 0.4
 
@@ -171,6 +176,39 @@ def encode_webp(image: Image.Image) -> tuple[bytes, int]:
         if len(data) <= MAX_BYTES:
             return data, quality
     raise ValueError("Could not encode under 200 KiB at WebP quality 60 or better.")
+
+
+@lru_cache(maxsize=1)
+def face_cascades() -> dict[str, Any]:
+    """Load frontal and profile face detectors once; fail closed if unavailable."""
+    root = Path(cv2.data.haarcascades)
+    detectors = {
+        "frontal": cv2.CascadeClassifier(str(root / "haarcascade_frontalface_alt2.xml")),
+        "profile": cv2.CascadeClassifier(str(root / "haarcascade_profileface.xml")),
+    }
+    if any(detector.empty() for detector in detectors.values()):
+        raise RuntimeError("OpenCV human-face detector data is missing; refusing to import images.")
+    return detectors
+
+
+def detect_human_faces(image: Image.Image) -> list[tuple[str, int, int, int, int]]:
+    """Conservatively detect visible frontal/profile human faces in a source image."""
+    rgb = np.asarray(ImageOps.exif_transpose(image).convert("RGB"))
+    gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+    gray = cv2.equalizeHist(gray)
+    detections: list[tuple[str, int, int, int, int]] = []
+    for kind, detector in face_cascades().items():
+        views = [gray, cv2.flip(gray, 1)] if kind == "profile" else [gray]
+        for view in views:
+            boxes = detector.detectMultiScale(
+                view, scaleFactor=1.05, minNeighbors=5, minSize=(24, 24),
+                flags=cv2.CASCADE_SCALE_IMAGE,
+            )
+            for x, y, width, height in boxes:
+                box = (kind, int(x), int(y), int(width), int(height))
+                if box not in detections:
+                    detections.append(box)
+    return detections
 
 
 def api_get(params: dict[str, Any], attempts: int = 6) -> dict[str, Any]:
@@ -461,6 +499,11 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
             raw = download_bytes(candidate["downloadUrl"])
             with Image.open(io.BytesIO(raw)) as source:
                 source.load()
+                face_boxes = detect_human_faces(source)
+                if face_boxes:
+                    ignored["visible_human_faces"] += 1
+                    print(f"SKIP visible human face(s) detected ({len(face_boxes)}): {candidate['sourceName']}")
+                    continue
                 fingerprint = difference_hash(source)
                 if any((fingerprint ^ old).bit_count() <= 5 for old in fingerprints):
                     ignored["near_duplicate"] += 1
@@ -501,6 +544,8 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
                 "sha256": digest,
                 "webpQuality": quality,
                 "deliveryMode": "bundled-local",
+                "faceScan": FACE_SCAN_VERSION + ":no-detections",
+                "facesDetected": 0,
                 "originalWidth": candidate["width"],
                 "originalHeight": candidate["height"],
             })

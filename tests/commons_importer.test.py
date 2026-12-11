@@ -2,6 +2,7 @@ import importlib.util
 import io
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -48,6 +49,36 @@ class CommonsImporterTests(unittest.TestCase):
         with Image.open(io.BytesIO(data)) as encoded:
             self.assertEqual(encoded.size, (1024, 1024))
             self.assertEqual(encoded.format, "WEBP")
+
+    def test_human_face_scan_rejects_detected_frontal_and_profile_faces(self):
+        class FakeCascade:
+            def __init__(self, boxes):
+                self.boxes = boxes
+            def detectMultiScale(self, image, **kwargs):
+                return self.boxes
+
+        sample = Image.new("RGB", (128, 128), (120, 140, 160))
+        with patch.object(commons, "face_cascades", return_value={
+            "frontal": FakeCascade([(10, 12, 40, 40)]),
+            "profile": FakeCascade([]),
+        }):
+            self.assertTrue(commons.detect_human_faces(sample))
+        with patch.object(commons, "face_cascades", return_value={
+            "frontal": FakeCascade([]),
+            "profile": FakeCascade([(20, 18, 35, 35)]),
+        }):
+            self.assertTrue(commons.detect_human_faces(sample))
+
+    def test_human_face_scan_accepts_only_zero_detections(self):
+        class FakeCascade:
+            def detectMultiScale(self, image, **kwargs):
+                return []
+
+        with patch.object(commons, "face_cascades", return_value={
+            "frontal": FakeCascade(),
+            "profile": FakeCascade(),
+        }):
+            self.assertEqual(commons.detect_human_faces(Image.new("RGB", (128, 128))), [])
 
     def test_existing_ids_are_append_only(self):
         images = [{"id": "puzzle-543"}, {"id": "puzzle-100", "qualityStatus": "retired"}, {"id": "other"}]

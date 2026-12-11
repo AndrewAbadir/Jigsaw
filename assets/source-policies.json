@@ -28,7 +28,8 @@
     "sha256",
     "webpQuality",
     "deliveryMode",
-    "family"
+    "family",
+    "faceScan"
   ],
   "providers": {
     "pixabay": {
@@ -139,6 +140,8 @@
     "requireExactAndPerceptualDeduplication": true,
     "avoidRecognizableTrademarksAndUnreleasedPeople": true,
     "excludePeopleAndPortraitCategories": true,
-    "excludeLogosAndTrademarks": true
+    "excludeLogosAndTrademarks": true,
+    "excludeVisibleHumanFaces": true,
+    "faceScanVersion": "opencv-haar-frontal-profile-v1:no-detections"
   }
 }
