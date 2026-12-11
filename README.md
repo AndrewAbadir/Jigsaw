@@ -34,4 +34,4 @@ Detailed instructions and Play publishing notes: [ANDROID.md](ANDROID.md).
 
 ## Automated Android builds
 
-GitHub Actions builds a debug APK and an unsigned release AAB. The debug APK can be installed for device testing. The unsigned AAB needs an upload-key signing configuration before it can be uploaded to Google Play.
+Push builds create a debug APK and an unsigned preview AAB. Manually dispatching the Android workflow with a Play version code and the configured upload-key secrets creates a signed AAB candidate. The workflow never uploads or publishes to Google Play. See [ANDROID.md](ANDROID.md) for setup details.

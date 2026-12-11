@@ -20,6 +20,33 @@ if (!activity[0].includes("android:screenOrientation=")) {
 }
 await writeFile(manifestPath, manifest);
 
+// Apply a Play Console versionCode only when a release workflow supplies one.
+// Local/debug preview builds retain Capacitor's safe starter code (1).
+const packageJson = JSON.parse(await readFile("package.json", "utf8"));
+const versionName = packageJson.version;
+if (typeof versionName !== "string" || !/^[0-9A-Za-z][0-9A-Za-z._+-]*$/.test(versionName)) {
+  throw new Error("package.json must contain a valid Android versionName.");
+}
+const versionCode = (process.env.SNAPVILLE_VERSION_CODE || "1").trim();
+const numericVersionCode = Number(versionCode);
+if (!/^[1-9][0-9]*$/.test(versionCode) || !Number.isSafeInteger(numericVersionCode) || numericVersionCode > 2100000000) {
+  throw new Error("SNAPVILLE_VERSION_CODE must be a positive integer no greater than 2100000000.");
+}
+const buildGradlePath = "android/app/build.gradle";
+if (!existsSync(buildGradlePath)) {
+  throw new Error("Android app build.gradle is missing after Capacitor generation.");
+}
+let buildGradle = await readFile(buildGradlePath, "utf8");
+const codePattern = /(\bversionCode\s+)\d+/;
+const namePattern = /(\bversionName\s+)[\"'][^\"']*[\"']/;
+if (!codePattern.test(buildGradle) || !namePattern.test(buildGradle)) {
+  throw new Error("Could not locate Android versionCode/versionName in generated build.gradle.");
+}
+buildGradle = buildGradle
+  .replace(codePattern, `$1${numericVersionCode}`)
+  .replace(namePattern, `$1"${versionName}"`);
+await writeFile(buildGradlePath, buildGradle);
+
 // Install the approved SnapVille icon after every fresh Capacitor Android generation.
 const sourceIcon = "assets/icon/snapville-icon.png";
 if (!existsSync(sourceIcon)) {
@@ -38,4 +65,4 @@ for (const density of densities) {
 for (const name of ["ic_launcher.xml", "ic_launcher_round.xml"]) {
   await rm(resourceRoot + "/mipmap-anydpi-v26/" + name, { force: true });
 }
-console.log("SnapVille Android portrait orientation and approved launcher icons configured.");
+console.log(`SnapVille Android configured for version ${versionName} (${numericVersionCode}), portrait orientation, and approved launcher icons.`);
