@@ -531,12 +531,13 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
     existing_ids = {str(item.get("sourceId")) for item in images if item.get("sourceId")}
     state = read_json(STATE_PATH, {"category": CATEGORY, "pending": [], "continue": None, "exhausted": False})
     not_before = state.get("notBefore")
+    existing_deferred_until = None
     if isinstance(not_before, str):
         try:
-            deferred_until = datetime.fromisoformat(not_before.replace("Z", "+00:00"))
-            if deferred_until.tzinfo is None:
-                deferred_until = deferred_until.replace(tzinfo=timezone.utc)
-            if deferred_until > datetime.now(timezone.utc):
+            existing_deferred_until = datetime.fromisoformat(not_before.replace("Z", "+00:00"))
+            if existing_deferred_until.tzinfo is None:
+                existing_deferred_until = existing_deferred_until.replace(tzinfo=timezone.utc)
+            if existing_deferred_until > datetime.now(timezone.utc):
                 report = {
                     "source": "Wikimedia Commons Featured pictures",
                     "category": CATEGORY,
@@ -548,7 +549,7 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
                     "queuedForNextRun": len(state.get("pending", [])),
                     "pagesScanned": 0,
                     "ignored": {},
-                    "deferredUntil": deferred_until.isoformat(),
+                    "deferredUntil": existing_deferred_until.isoformat(),
                     "updatedAt": datetime.now(timezone.utc).isoformat(),
                 }
                 if not dry_run:
@@ -558,6 +559,27 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
         except ValueError:
             print(f"WARN: ignoring invalid notBefore value in import state: {not_before}")
 
+    if state.get("exhausted") and not state.get("pending"):
+        report = {
+            "source": "Wikimedia Commons Featured pictures",
+            "category": CATEGORY,
+            "targetActiveImages": 1500,
+            "activeBefore": active_before,
+            "importedThisRun": 0,
+            "activeAfter": active_before,
+            "remainingToTarget": max(0, 1500 - active_before),
+            "queuedForNextRun": 0,
+            "pagesScanned": 0,
+            "ignored": {},
+            "sourceExhausted": True,
+            "updatedAt": datetime.now(timezone.utc).isoformat(),
+        }
+        if not dry_run:
+            save_json(REPORT_PATH, report)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return report
+
+    deferred_until: str | None = None
     try:
         queue, next_state, pages_scanned = scan_featured_category(state, existing_ids, scan_pool, max_scan_pages)
     except RateLimitDeferred as error:
@@ -689,7 +711,7 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
             print(f"SKIP {candidate.get('sourceName', candidate.get('sourceId'))}: {error}")
 
     next_state["pending"] = [{"sourceId": item["sourceId"], "sourceName": item["sourceName"]} for item in remaining]
-    if "deferred_until" in locals():
+    if deferred_until is not None:
         next_state["notBefore"] = deferred_until
     active_after = sum(item.get("status") == "ready" and item.get("qualityStatus") != "retired" for item in images)
     report = {
@@ -702,7 +724,7 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
         "remainingToTarget": max(0, 1500 - (active_after if not dry_run else active_before + imported)),
         "queuedForNextRun": len(remaining),
         "pagesScanned": pages_scanned,
-        **({"deferredUntil": deferred_until} if "deferred_until" in locals() else {}),
+        **({"deferredUntil": deferred_until} if deferred_until is not None else {}),
         "ignored": dict(ignored),
         "updatedAt": datetime.now(timezone.utc).isoformat(),
     }
