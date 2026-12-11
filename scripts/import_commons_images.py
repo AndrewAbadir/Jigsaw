@@ -17,7 +17,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
@@ -40,6 +41,31 @@ MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024
 FACE_SCAN_VERSION = "opencv-haar-frontal-profile-v1"
 METADATA_BATCH_SIZE = 10
 API_DELAY_SECONDS = 0.4
+
+
+class RateLimitDeferred(RuntimeError):
+    """A source asked us to wait too long; persist work and retry on a later run."""
+
+    def __init__(self, retry_after_seconds: float, source: str) -> None:
+        self.retry_after_seconds = max(5.0, retry_after_seconds)
+        self.source = source
+        super().__init__(f"{source} requested a retry after {self.retry_after_seconds:.0f} seconds.")
+
+
+def retry_after_delay(headers: Any, fallback: float = 5.0) -> float:
+    raw = headers.get("Retry-After") if headers else None
+    if not raw:
+        return max(5.0, fallback)
+    try:
+        return max(5.0, float(raw))
+    except (TypeError, ValueError):
+        try:
+            when = parsedate_to_datetime(str(raw))
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            return max(5.0, (when - datetime.now(timezone.utc)).total_seconds())
+        except (TypeError, ValueError, OverflowError):
+            return max(5.0, fallback)
 
 FAMILY_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("lighthouses", ("lighthouse", "light house")),
@@ -231,13 +257,16 @@ def api_get(params: dict[str, Any], attempts: int = 6) -> dict[str, Any]:
             time.sleep(API_DELAY_SECONDS)
             return payload
         except urllib.error.HTTPError as error:
-            if error.code not in {429, 500, 502, 503, 504} or attempt == attempts - 1:
+            if error.code not in {429, 500, 502, 503, 504}:
                 raise
-            retry_after = error.headers.get("Retry-After")
-            try:
-                delay = float(retry_after) if retry_after else min(30, 2 ** attempt)
-            except ValueError:
-                delay = min(30, 2 ** attempt)
+            if error.code in {429, 503}:
+                delay = retry_after_delay(error.headers, max(5.0, 2 ** attempt))
+                if delay > 60 or attempt == attempts - 1:
+                    raise RateLimitDeferred(delay, "Wikimedia Action API") from error
+            else:
+                delay = min(30.0, 2 ** attempt)
+                if attempt == attempts - 1:
+                    raise
             time.sleep(delay)
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
             if attempt == attempts - 1:
@@ -417,15 +446,17 @@ def download_bytes(url: str, attempts: int = 3) -> bytes:
             time.sleep(DOWNLOAD_DELAY_SECONDS)
             return data
         except urllib.error.HTTPError as error:
-            if error.code not in RETRYABLE_HTTP_CODES or attempt == attempts - 1:
+            if error.code not in RETRYABLE_HTTP_CODES:
                 raise
-            retry_after = error.headers.get("Retry-After") if error.headers else None
-            try:
-                advertised = float(retry_after) if retry_after else 0.0
-            except (TypeError, ValueError):
-                advertised = 0.0
-            delay = max(5.0, advertised) if error.code == 429 else max(2.0, 2 ** attempt)
-            time.sleep(min(60.0, delay))
+            if error.code in {429, 503}:
+                delay = retry_after_delay(error.headers, max(5.0, 2 ** attempt))
+                if delay > 60 or attempt == attempts - 1:
+                    raise RateLimitDeferred(delay, "Wikimedia media host") from error
+            else:
+                delay = min(30.0, 2 ** attempt)
+                if attempt == attempts - 1:
+                    raise
+            time.sleep(delay)
         except (urllib.error.URLError, TimeoutError):
             if attempt == attempts - 1:
                 raise
@@ -498,10 +529,82 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
         return report
     max_new = min(max_new, 1500 - active_before)
     existing_ids = {str(item.get("sourceId")) for item in images if item.get("sourceId")}
-    queue, next_state, pages_scanned = scan_featured_category(
-        read_json(STATE_PATH, {"category": CATEGORY, "pending": [], "continue": None, "exhausted": False}),
-        existing_ids, scan_pool, max_scan_pages,
-    )
+    state = read_json(STATE_PATH, {"category": CATEGORY, "pending": [], "continue": None, "exhausted": False})
+    not_before = state.get("notBefore")
+    existing_deferred_until = None
+    if isinstance(not_before, str):
+        try:
+            existing_deferred_until = datetime.fromisoformat(not_before.replace("Z", "+00:00"))
+            if existing_deferred_until.tzinfo is None:
+                existing_deferred_until = existing_deferred_until.replace(tzinfo=timezone.utc)
+            if existing_deferred_until > datetime.now(timezone.utc):
+                report = {
+                    "source": "Wikimedia Commons Featured pictures",
+                    "category": CATEGORY,
+                    "targetActiveImages": 1500,
+                    "activeBefore": active_before,
+                    "importedThisRun": 0,
+                    "activeAfter": active_before,
+                    "remainingToTarget": max(0, 1500 - active_before),
+                    "queuedForNextRun": len(state.get("pending", [])),
+                    "pagesScanned": 0,
+                    "ignored": {},
+                    "deferredUntil": existing_deferred_until.isoformat(),
+                    "updatedAt": datetime.now(timezone.utc).isoformat(),
+                }
+                if not dry_run:
+                    save_json(REPORT_PATH, report)
+                print(json.dumps(report, ensure_ascii=False, indent=2))
+                return report
+        except ValueError:
+            print(f"WARN: ignoring invalid notBefore value in import state: {not_before}")
+
+    if state.get("exhausted") and not state.get("pending"):
+        report = {
+            "source": "Wikimedia Commons Featured pictures",
+            "category": CATEGORY,
+            "targetActiveImages": 1500,
+            "activeBefore": active_before,
+            "importedThisRun": 0,
+            "activeAfter": active_before,
+            "remainingToTarget": max(0, 1500 - active_before),
+            "queuedForNextRun": 0,
+            "pagesScanned": 0,
+            "ignored": {},
+            "sourceExhausted": True,
+            "updatedAt": datetime.now(timezone.utc).isoformat(),
+        }
+        if not dry_run:
+            save_json(REPORT_PATH, report)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return report
+
+    deferred_until: str | None = None
+    try:
+        queue, next_state, pages_scanned = scan_featured_category(state, existing_ids, scan_pool, max_scan_pages)
+    except RateLimitDeferred as error:
+        deferred_until = (datetime.now(timezone.utc) + timedelta(seconds=error.retry_after_seconds)).isoformat()
+        state["notBefore"] = deferred_until
+        report = {
+            "source": "Wikimedia Commons Featured pictures",
+            "category": CATEGORY,
+            "targetActiveImages": 1500,
+            "activeBefore": active_before,
+            "importedThisRun": 0,
+            "activeAfter": active_before,
+            "remainingToTarget": max(0, 1500 - active_before),
+            "queuedForNextRun": len(state.get("pending", [])),
+            "pagesScanned": 0,
+            "ignored": {"rate_limit_deferred": 1},
+            "deferredUntil": deferred_until,
+            "rateLimitSource": error.source,
+            "updatedAt": datetime.now(timezone.utc).isoformat(),
+        }
+        if not dry_run:
+            save_json(STATE_PATH, state)
+            save_json(REPORT_PATH, report)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return report
     fingerprints, digests = existing_fingerprints(images)
     imported = 0
     ignored: dict[str, int] = defaultdict(int)
@@ -577,11 +680,19 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
             imported += 1
             image_number += 1
             print(f"IMPORTED {image_id}: {candidate['title']} [{candidate['family']}] {len(webp_data)} bytes")
+        except RateLimitDeferred as error:
+            remaining.append(candidate)
+            remaining.extend(queue[candidate_index + 1:])
+            ignored["rate_limit_stop_and_requeue"] += 1
+            deferred_until = (datetime.now(timezone.utc) + timedelta(seconds=error.retry_after_seconds)).isoformat()
+            print(f"STOP BATCH and preserve {len(queue) - candidate_index} candidates; retry after {deferred_until} ({error.source}).")
+            break
         except urllib.error.HTTPError as error:
             if error.code == 429:
                 remaining.append(candidate)
                 remaining.extend(queue[candidate_index + 1:])
                 ignored["rate_limit_stop_and_requeue"] += 1
+                deferred_until = (datetime.now(timezone.utc) + timedelta(seconds=5)).isoformat()
                 print(f"STOP BATCH after HTTP 429; requeued {len(queue) - candidate_index} candidates.")
                 break
             if error.code in RETRYABLE_HTTP_CODES:
@@ -600,6 +711,8 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
             print(f"SKIP {candidate.get('sourceName', candidate.get('sourceId'))}: {error}")
 
     next_state["pending"] = [{"sourceId": item["sourceId"], "sourceName": item["sourceName"]} for item in remaining]
+    if deferred_until is not None:
+        next_state["notBefore"] = deferred_until
     active_after = sum(item.get("status") == "ready" and item.get("qualityStatus") != "retired" for item in images)
     report = {
         "source": "Wikimedia Commons Featured pictures",
@@ -611,6 +724,7 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
         "remainingToTarget": max(0, 1500 - (active_after if not dry_run else active_before + imported)),
         "queuedForNextRun": len(remaining),
         "pagesScanned": pages_scanned,
+        **({"deferredUntil": deferred_until} if deferred_until is not None else {}),
         "ignored": dict(ignored),
         "updatedAt": datetime.now(timezone.utc).isoformat(),
     }

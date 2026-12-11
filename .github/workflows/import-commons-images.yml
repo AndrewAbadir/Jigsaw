@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/import-commons-images.yml"
       - "assets/commons-import-state.json"
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       max_images:
@@ -48,7 +50,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          open_prs="$(gh pr list --base main --state open --json title --jq '[.[] | select(.title | contains("Commons image batch"))] | length')"
+          open_prs="$(gh pr list --base main --state open --json title,headRefName --jq '[.[] | select((.title | contains("Commons")) or (.headRefName | startswith("automation/commons-image-batch-")))] | length')"
           if [ "$open_prs" -gt 0 ]; then
             echo "An earlier Commons image batch PR is still open. Merge or close it before starting another batch."
             exit 1
@@ -56,30 +58,34 @@ jobs:
 
       - name: Import and process a curated batch
         env:
-          MAX_NEW_IMAGES: ${{ inputs.max_images || '80' }}
+          MAX_NEW_IMAGES: ${{ inputs.max_images || '40' }}
         run: |
-          python scripts/import_commons_images.py --max-new "$MAX_NEW_IMAGES" --scan-pool 240 --max-scan-pages 4
+          python scripts/import_commons_images.py --max-new "$MAX_NEW_IMAGES" --scan-pool 180 --max-scan-pages 3
 
       - name: Create a reviewable image batch PR
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           imported="$(python -c 'import json; print(json.load(open("assets/commons-import-report.json"))["importedThisRun"])')"
-          if [ "$imported" -eq 0 ]; then
-            echo "No eligible images were imported. No empty PR will be created."
-            exit 1
+          git add assets/images assets/list.json assets/commons-import-state.json
+          if [ "$imported" -gt 0 ]; then
+            git add assets/commons-import-report.json
           fi
-          git add assets/images assets/list.json assets/commons-import-state.json assets/commons-import-report.json
+          if git diff --cached --quiet; then
+            echo "No new images or import-cursor changes. Nothing to propose."
+            exit 0
+          fi
           branch="automation/commons-image-batch-$GITHUB_RUN_NUMBER"
           git switch -c "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Add $imported curated Wikimedia Commons images"
-          git push origin "$branch"
-          cat > /tmp/commons-pr-body.md <<EOF
+          if [ "$imported" -gt 0 ]; then
+            title="SnapVille: Commons image batch ($imported images)"
+            git commit -m "Add $imported curated Wikimedia Commons images"
+            cat > /tmp/commons-pr-body.md <<EOF
           ## Curated Wikimedia Commons image batch
 
-          Added $imported featured images after per-file license, author, source URL, and image-quality checks.
+          Added $imported featured images after per-file license, author, source URL, face-screening, and image-quality checks.
 
           - Source: Wikimedia Commons Featured pictures
           - Accepted licenses: CC0, CC BY, CC BY-SA, and Public domain only
@@ -89,7 +95,19 @@ jobs:
 
           Please allow Semaphore regression checks to complete before merging.
           EOF
-          if ! gh pr create --base main --head "$branch" --title "SnapVille: Commons image batch ($imported images)" --body-file /tmp/commons-pr-body.md --draft; then
-            echo "::warning::GitHub Actions could not create a PR with its token. The image batch branch was pushed and must be opened as a PR by the repository maintainer."
+          else
+            title="SnapVille: advance Commons import cursor"
+            git commit -m "Advance curated Commons import state"
+            cat > /tmp/commons-pr-body.md <<EOF
+          ## Commons import progress
+
+          No new image passed this scan. This change preserves the source cursor or a Retry-After deferral so the next scheduled run can continue without discarding candidates or retrying Wikimedia too early.
+
+          No existing images, IDs, saves, or player progress are changed.
+          EOF
+          fi
+          git push origin "$branch"
+          if ! gh pr create --base main --head "$branch" --title "$title" --body-file /tmp/commons-pr-body.md --draft; then
+            echo "::warning::GitHub Actions could not create a PR with its token. The import branch was pushed and must be opened as a PR by the repository maintainer."
             echo "Create PR: https://github.com/$GITHUB_REPOSITORY/pull/new/$branch"
           fi
