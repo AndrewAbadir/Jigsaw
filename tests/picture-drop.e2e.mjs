@@ -84,6 +84,8 @@ try{
   if(await desktop.locator("#board .tile").count()!==16)throw new Error("Normal board must contain 16 cells");
   if(await desktop.locator("#decks .deck").count()!==4)throw new Error("Normal mode must have 4 column stacks");
   if(await desktop.locator(".booster-btn").count()!==3)throw new Error("Three power-ups must be visible");
+  const boosterNote=await desktop.locator("#boostersNote").textContent();
+  if(!boosterNote||/ads|advert/i.test(boosterNote)||!/coins/i.test(boosterNote))throw new Error("Power-up copy must explain coin-only extra uses without advertising");
   if(!(await desktop.locator("#smartMoveBtn").textContent()).includes("FREE"))throw new Error("Smart Move must start with one free charge");
   if(await desktop.locator("#pictureRescueBtn").isEnabled())throw new Error("Picture Rescue must remain locked until a picture is nearly complete");
   if(await desktop.locator("#rewindBtn").isEnabled())throw new Error("Rewind must remain locked until at least one move is made");
