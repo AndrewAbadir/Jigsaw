@@ -12,7 +12,7 @@ blocks:
           commands:
             - checkout
             - sem-version node 22
-            - python3 -m pip install --disable-pip-version-check --no-warn-script-location --target /tmp/snapville-python "Pillow>=10.4,<13" "opencv-python-headless>=4.10,<5"
+            - 'python3 -m pip install --disable-pip-version-check --no-warn-script-location --target /tmp/snapville-python "Pillow>=10.4,<13" "opencv-python-headless>=4.10,<5"'
             - node --check scripts/prepare-android.mjs
             - node --check scripts/build-mobile.mjs
             - node --check scripts/audit_image_rights.mjs
@@ -23,11 +23,10 @@ blocks:
             - node tests/cache.test.mjs
             - node scripts/audit_image_rights.mjs --strict-new
             - npm install --no-audit --no-fund --no-save playwright
-            - npm run build:web
+            - 'npm run build:web'
             - node tests/mobile-build.test.mjs
             - npx playwright install --with-deps chromium
             - node tests/picture-drop.e2e.mjs
-
 promotions:
   - name: Import one open-source provider batch
     pipeline_file: import-open-source-batch.yml
@@ -43,20 +42,10 @@ promotions:
         - name: MAX_NEW_IMAGES
           description: Maximum accepted images from this provider
           required: true
-          default_value: "250"
+          default_value: '250'
           options:
-            - "50"
-            - "100"
-            - "250"
-
-  - name: Import one Wikimedia Commons batch
+            - '50'
+            - '100'
+            - '250'
+  - name: Import Wikimedia Commons batch
     pipeline_file: import-wikimedia-batch.yml
-    parameters:
-      env_vars:
-        - name: MAX_NEW_IMAGES
-          description: Maximum accepted Wikimedia images in this controlled batch
-          required: true
-          default_value: "100"
-          options:
-            - "50"
-            - "100"
