@@ -55,7 +55,7 @@ def load_manifest() -> dict[str, Any]:
         "count": 0,
         "minResolution": 1024,
         "targetFileSizeKB": {"max": 200},
-        "familyRule": "Themed normal levels require 8 images from one exact folder. Mixed normal and hard levels select one image from as many different base families as possible, then fill remaining slots from unused images; an image is reused only when the library has fewer images than the level needs.",
+        "familyRule": "Themed normal levels require 12 images from one exact folder. Mixed normal and hard levels select one image from as many different base families as possible, then fill remaining slots from unused images; an image is reused only when the library has fewer images than the level needs.",
         "images": [],
     }
 
