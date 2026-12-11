@@ -1,3 +1,4 @@
+# Semaphore trigger: use the controlled Wikimedia batch after the timeout fix
 version: v1.0
 name: SnapVille CI
 agent:
