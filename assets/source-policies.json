@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "target": {
+    "activeImages": 1500,
+    "newActiveImagesNeeded": 1000
+  },
+  "legacyBaseline": {
+    "commit": "489163748a8d92817388ade6c52d3db9be636979",
+    "lastExistingImageNumber": 543,
+    "totalManifestEntries": 543,
+    "activeImages": 500,
+    "retiredImages": 43,
+    "activeImagesWithItemLevelLicenseMetadata": 384,
+    "activeImagesWithoutItemLevelLicenseMetadata": 116,
+    "categoryCount": 33
+  },
+  "newImageRequiredFields": [
+    "sourceProvider",
+    "sourceId",
+    "sourceName",
+    "sourceUrl",
+    "author",
+    "license",
+    "licenseUrl",
+    "acquiredAt",
+    "modifications",
+    "sha256",
+    "webpQuality",
+    "deliveryMode"
+  ],
+  "providers": {
+    "pixabay": {
+      "displayName": "Pixabay",
+      "termsUrl": "https://pixabay.com/service/terms/",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "apiDocsUrl": "https://pixabay.com/api/docs/",
+      "freeCommercialUse": "Permitted subject to the Content License and Prohibited Uses.",
+      "bulkImportRequiresWrittenPermission": true,
+      "localBundledAssets": "Download to the game repository/server; permanent hotlinking of Pixabay image URLs is not allowed.",
+      "apiRules": {
+        "defaultRequestsPer60Seconds": 100,
+        "cacheHours": 24,
+        "systematicMassDownloadsAllowed": false,
+        "showSourceWhenDisplayingApiSearchResults": true
+      },
+      "attributionRequired": false,
+      "attributionRecommended": true
+    },
+    "pexels": {
+      "displayName": "Pexels",
+      "termsUrl": "https://www.pexels.com/terms-of-service/",
+      "licenseUrl": "https://www.pexels.com/license",
+      "apiDocsUrl": "https://www.pexels.com/api/documentation/",
+      "freeCommercialUse": "Permitted subject to the Pexels License and Terms of Service.",
+      "bulkImportRequiresWrittenPermission": true,
+      "apiRules": {
+        "defaultRequestsPerHour": 200,
+        "defaultRequestsPerMonth": 20000,
+        "prominentPexelsLinkRequired": true,
+        "photographerCreditWhenPossible": true,
+        "systematicBulkCopyingAllowed": false
+      },
+      "attributionRequired": false,
+      "attributionRecommended": true
+    },
+    "unsplash": {
+      "displayName": "Unsplash",
+      "termsUrl": "https://unsplash.com/terms",
+      "licenseUrl": "https://unsplash.com/license",
+      "apiGuidelinesUrl": "https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines",
+      "freeCommercialUse": "Permitted under the Unsplash License, subject to its restrictions.",
+      "localBundledLibraryRequiresWrittenPermission": true,
+      "apiRules": {
+        "hotlinkedPhotoUrlsRequired": true,
+        "downloadEndpointTrackingRequired": true,
+        "photographerAndUnsplashAttributionRequired": true,
+        "photographerProfileLinkRequired": true,
+        "accessAndSecretKeysMustRemainConfidential": true,
+        "apiDesignedForNonAutomatedHighQualityExperiences": true
+      },
+      "attributionRequired": true,
+      "attributionRecommended": true
+    },
+    "wikimedia_commons": {
+      "displayName": "Wikimedia Commons",
+      "termsUrl": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia",
+      "perAssetLicenseRequired": true,
+      "requiredPerAssetFields": [
+        "sourceUrl",
+        "author",
+        "license",
+        "licenseUrl",
+        "modifications"
+      ],
+      "allowedLicenseFamilies": [
+        "CC0",
+        "Public domain",
+        "CC BY",
+        "CC BY-SA"
+      ]
+    }
+  },
+  "projectRules": {
+    "doNotScrapeOrBypassRateLimits": true,
+    "noNewImageWithoutItemLevelRightsEvidence": true,
+    "preserveExistingImageIds": true,
+    "preserveRetiredFilesForSaveCompatibility": true,
+    "imageFormat": "WebP",
+    "width": 1024,
+    "height": 1024,
+    "maxBytes": 204800,
+    "minWebpQuality": 60,
+    "requireSha256": true,
+    "requireExactAndPerceptualDeduplication": true,
+    "avoidRecognizableTrademarksAndUnreleasedPeople": true
+  }
+}
