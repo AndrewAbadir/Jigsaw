@@ -250,9 +250,12 @@ def api_get(params: dict[str, Any], attempts: int = 6) -> dict[str, Any]:
                 payload = json.loads(response.read().decode("utf-8"))
             if "error" in payload:
                 error = payload["error"]
-                if error.get("code") in {"maxlag", "ratelimited", "readonly"} and attempt < attempts - 1:
-                    time.sleep(min(30, 2 ** attempt))
-                    continue
+                if error.get("code") in {"maxlag", "ratelimited", "readonly"}:
+                    delay = max(5.0, min(60.0, 2 ** attempt))
+                    if attempt < attempts - 1:
+                        time.sleep(delay)
+                        continue
+                    raise RateLimitDeferred(delay, f"Wikimedia API ({error.get('code')})")
                 raise RuntimeError(f"Commons API error: {error.get('code')}: {error.get('info')}")
             time.sleep(API_DELAY_SECONDS)
             return payload

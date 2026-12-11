@@ -93,6 +93,23 @@ class CommonsImporterTests(unittest.TestCase):
                 commons.download_bytes("https://upload.wikimedia.org/test.jpg")
         self.assertEqual(raised.exception.retry_after_seconds, 120.0)
 
+    def test_json_api_rate_limit_defers_after_bounded_backoff(self):
+        calls = {"count": 0}
+        class Response:
+            def __enter__(self):
+                return self
+            def __exit__(self, exc_type, exc, tb):
+                return False
+            def read(self):
+                calls["count"] += 1
+                return b'{"error":{"code":"ratelimited","info":"Too many requests"}}'
+
+        with patch.object(commons.urllib.request, "urlopen", return_value=Response()), patch.object(commons.time, "sleep"):
+            with self.assertRaises(commons.RateLimitDeferred) as raised:
+                commons.api_get({"action": "query"})
+        self.assertEqual(calls["count"], 6)
+        self.assertGreaterEqual(raised.exception.retry_after_seconds, 5.0)
+
     def test_long_api_retry_after_defers_without_retrying_early(self):
         def rate_limited(request, timeout):
             raise commons.urllib.error.HTTPError(request.full_url, 429, "Too Many Requests", {"Retry-After": "120"}, None)
