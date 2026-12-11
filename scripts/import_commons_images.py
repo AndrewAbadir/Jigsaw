@@ -38,7 +38,7 @@ MAX_BYTES = 200 * 1024
 MIN_SOURCE_SIDE = 1024
 THUMB_WIDTH = 2400
 MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024
-FACE_SCAN_VERSION = "opencv-haar-frontal-profile-v1"
+FACE_SCAN_VERSION = "opencv-resnet10-ssd-face-v1-confidence-0.60"
 METADATA_BATCH_SIZE = 10
 API_DELAY_SECONDS = 0.4
 
@@ -204,37 +204,64 @@ def encode_webp(image: Image.Image) -> tuple[bytes, int]:
     raise ValueError("Could not encode under 200 KiB at WebP quality 60 or better.")
 
 
+FACE_MODEL_DIR = Path("/tmp/snapville-face-models")
+FACE_PROTO_URL = "https://raw.githubusercontent.com/opencv/opencv/3.4.0/samples/dnn/face_detector/deploy.prototxt"
+FACE_MODEL_URL = "https://raw.githubusercontent.com/opencv/opencv_3rdparty/dnn_samples_face_detector_20170830/res10_300x300_ssd_iter_140000.caffemodel"
+FACE_PROTO_SHA1 = "006baf926232df6f6332defb9c24f94bb9f3764e"
+FACE_MODEL_SHA1 = "15aa726b4d46d9f023526d85537db81cbc8dd566"
+
+
+def verified_model_file(filename: str, url: str, expected_sha1: str) -> Path:
+    FACE_MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    path = FACE_MODEL_DIR / filename
+    if path.exists() and hashlib.sha1(path.read_bytes()).hexdigest() == expected_sha1:
+        return path
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=90) as response:
+        payload = response.read(20 * 1024 * 1024)
+    if hashlib.sha1(payload).hexdigest() != expected_sha1:
+        raise RuntimeError(f"Face detector model checksum mismatch: {filename}")
+    path.write_bytes(payload)
+    return path
+
+
 @lru_cache(maxsize=1)
-def face_cascades() -> dict[str, Any]:
-    """Load frontal and profile face detectors once; fail closed if unavailable."""
-    root = Path(cv2.data.haarcascades)
-    detectors = {
-        "frontal": cv2.CascadeClassifier(str(root / "haarcascade_frontalface_alt2.xml")),
-        "profile": cv2.CascadeClassifier(str(root / "haarcascade_profileface.xml")),
-    }
-    if any(detector.empty() for detector in detectors.values()):
-        raise RuntimeError("OpenCV human-face detector data is missing; refusing to import images.")
-    return detectors
+def face_net() -> Any:
+    """Load OpenCV's official ResNet-10 SSD human-face detector, verifying both files."""
+    proto = verified_model_file("deploy.prototxt", FACE_PROTO_URL, FACE_PROTO_SHA1)
+    weights = verified_model_file("res10_300x300_ssd_iter_140000.caffemodel", FACE_MODEL_URL, FACE_MODEL_SHA1)
+    network = cv2.dnn.readNetFromCaffe(str(proto), str(weights))
+    if network.empty():
+        raise RuntimeError("OpenCV DNN human-face detector could not be loaded.")
+    return network
 
 
-def detect_human_faces(image: Image.Image) -> list[tuple[str, int, int, int, int]]:
-    """Conservatively detect visible frontal/profile human faces in a source image."""
+def detect_human_faces(image: Image.Image) -> list[tuple[float, int, int, int, int]]:
+    """Detect visible human faces with a pretrained neural model (not texture-sensitive Haar cascades)."""
     rgb = np.asarray(ImageOps.exif_transpose(image).convert("RGB"))
-    gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
-    gray = cv2.equalizeHist(gray)
-    detections: list[tuple[str, int, int, int, int]] = []
-    for kind, detector in face_cascades().items():
-        views = [gray, cv2.flip(gray, 1)] if kind == "profile" else [gray]
-        for view in views:
-            boxes = detector.detectMultiScale(
-                view, scaleFactor=1.05, minNeighbors=5, minSize=(24, 24),
-                flags=cv2.CASCADE_SCALE_IMAGE,
-            )
-            for x, y, width, height in boxes:
-                box = (kind, int(x), int(y), int(width), int(height))
-                if box not in detections:
-                    detections.append(box)
-    return detections
+    height, width = rgb.shape[:2]
+    max_side = 1600
+    if max(height, width) > max_side:
+        scale = max_side / max(height, width)
+        rgb = cv2.resize(rgb, (int(width * scale), int(height * scale)), interpolation=cv2.INTER_AREA)
+    height, width = rgb.shape[:2]
+    blob = cv2.dnn.blobFromImage(
+        rgb, scalefactor=1.0, size=(300, 300),
+        mean=(104.0, 177.0, 123.0), swapRB=True, crop=False,
+    )
+    network = face_net()
+    network.setInput(blob)
+    detections = network.forward()
+    found: list[tuple[float, int, int, int, int]] = []
+    for index in range(detections.shape[2]):
+        confidence = float(detections[0, 0, index, 2])
+        if confidence < 0.60:
+            continue
+        box = detections[0, 0, index, 3:7]
+        x1, y1, x2, y2 = (int(max(0, min(1, float(value))) * limit) for value, limit in zip(box, (width, height, width, height)))
+        if x2 > x1 and y2 > y1:
+            found.append((confidence, x1, y1, x2 - x1, y2 - y1))
+    return found
 
 
 def api_get(params: dict[str, Any], attempts: int = 6) -> dict[str, Any]:

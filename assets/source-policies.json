@@ -142,6 +142,6 @@
     "excludePeopleAndPortraitCategories": true,
     "excludeLogosAndTrademarks": true,
     "excludeVisibleHumanFaces": true,
-    "faceScanVersion": "opencv-haar-frontal-profile-v1:no-detections"
+    "faceScanVersion": "opencv-resnet10-ssd-face-v1-confidence-0.60:no-detections"
   }
 }

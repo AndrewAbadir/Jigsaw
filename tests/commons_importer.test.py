@@ -50,34 +50,26 @@ class CommonsImporterTests(unittest.TestCase):
             self.assertEqual(encoded.size, (1024, 1024))
             self.assertEqual(encoded.format, "WEBP")
 
-    def test_human_face_scan_rejects_detected_frontal_and_profile_faces(self):
-        class FakeCascade:
-            def __init__(self, boxes):
-                self.boxes = boxes
-            def detectMultiScale(self, image, **kwargs):
-                return self.boxes
+    def test_human_face_scan_rejects_high_confidence_human_face(self):
+        class FakeNetwork:
+            def setInput(self, blob):
+                self.blob = blob
+            def forward(self):
+                import numpy as np
+                return np.array([[[[0, 0, 0.91, 0.2, 0.2, 0.7, 0.8]]]], dtype=float).reshape(1, 1, 1, 7)
 
-        sample = Image.new("RGB", (128, 128), (120, 140, 160))
-        with patch.object(commons, "face_cascades", return_value={
-            "frontal": FakeCascade([(10, 12, 40, 40)]),
-            "profile": FakeCascade([]),
-        }):
-            self.assertTrue(commons.detect_human_faces(sample))
-        with patch.object(commons, "face_cascades", return_value={
-            "frontal": FakeCascade([]),
-            "profile": FakeCascade([(20, 18, 35, 35)]),
-        }):
-            self.assertTrue(commons.detect_human_faces(sample))
+        with patch.object(commons, "face_net", return_value=FakeNetwork()), patch.object(commons.cv2.dnn, "blobFromImage", return_value=object()):
+            self.assertTrue(commons.detect_human_faces(Image.new("RGB", (128, 128))))
 
-    def test_human_face_scan_accepts_only_zero_detections(self):
-        class FakeCascade:
-            def detectMultiScale(self, image, **kwargs):
-                return []
+    def test_human_face_scan_ignores_low_confidence_texture_matches(self):
+        class FakeNetwork:
+            def setInput(self, blob):
+                self.blob = blob
+            def forward(self):
+                import numpy as np
+                return np.array([[[[0, 0, 0.42, 0.2, 0.2, 0.7, 0.8]]]], dtype=float).reshape(1, 1, 1, 7)
 
-        with patch.object(commons, "face_cascades", return_value={
-            "frontal": FakeCascade(),
-            "profile": FakeCascade(),
-        }):
+        with patch.object(commons, "face_net", return_value=FakeNetwork()), patch.object(commons.cv2.dnn, "blobFromImage", return_value=object()):
             self.assertEqual(commons.detect_human_faces(Image.new("RGB", (128, 128))), [])
 
     def test_retry_after_supports_seconds_and_http_dates(self):
