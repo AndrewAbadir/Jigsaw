@@ -25,7 +25,7 @@ Every new image must:
 3. Stay at or below 200 KiB, with WebP quality of at least 60.
 4. Carry a unique source ID and source URL, author, exact license and license URL, acquisition date, modification description, SHA-256, provider, and family.
 5. Pass exact SHA-256 and perceptual near-duplicate checks against the whole active library.
-6. Reject every image with a visible real human face. Candidate metadata must exclude people/portrait categories, and the full-resolution source must pass both frontal- and profile-face detection before import.
+6. Reject every image with a visible real human face. Candidate metadata must exclude people/portrait categories, and the full-resolution source must pass both neural human-face detection (OpenCV ResNet-10 SSD, confidence threshold 0.60) before import.
 7. Avoid visible watermarks, logos/trademarks, and identifiable people or private property where the necessary releases cannot be confirmed.
 8. Treat automated face detection as a conservative filter, not a guarantee: visually review every proposed batch before merging it.
 9. Be assigned to a useful family. Keep enough depth in each family for the game's existing eight-image themed-level rule; do not inflate the count with near-duplicates or weak filler.
