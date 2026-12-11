@@ -1,0 +1,91 @@
+name: Import curated Wikimedia Commons images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-commons-images.yml"
+  workflow_dispatch:
+    inputs:
+      max_images:
+        description: "Maximum number of Commons images to add in this batch"
+        required: false
+        default: "40"
+        type: choice
+        options: ["20", "40", "60", "80", "100"]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: snapville-commons-import
+  cancel-in-progress: false
+
+jobs:
+  import-and-open-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install image tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "Pillow>=10.4,<13"
+
+      - name: Check for an unfinished Commons batch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open_prs="$(gh pr list --base main --state open --json title --jq '[.[] | select(.title | contains("Commons image batch"))] | length')"
+          if [ "$open_prs" -gt 0 ]; then
+            echo "An earlier Commons image batch PR is still open. Merge or close it before starting another batch."
+            exit 1
+          fi
+
+      - name: Import and process a curated batch
+        env:
+          MAX_NEW_IMAGES: ${{ inputs.max_images || '40' }}
+        run: |
+          python scripts/import_commons_images.py --max-new "$MAX_NEW_IMAGES" --scan-pool 120 --max-scan-pages 3
+
+      - name: Create a reviewable image batch PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          imported="$(python -c 'import json; print(json.load(open("assets/commons-import-report.json"))["importedThisRun"])')"
+          if [ "$imported" -eq 0 ]; then
+            echo "No eligible images were imported. No empty PR will be created."
+            exit 1
+          fi
+          git add assets/images assets/list.json assets/commons-import-state.json assets/commons-import-report.json
+          branch="automation/commons-image-batch-$GITHUB_RUN_NUMBER"
+          git switch -c "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add $imported curated Wikimedia Commons images"
+          git push origin "$branch"
+          cat > /tmp/commons-pr-body.md <<EOF
+          ## Curated Wikimedia Commons image batch
+
+          Added $imported featured images after per-file license, author, source URL, and image-quality checks.
+
+          - Source: Wikimedia Commons Featured pictures
+          - Accepted licenses: CC0, CC BY, CC BY-SA, and Public domain only
+          - Excluded: non-commercial, no-derivatives, unknown-license, people/portrait, logo, and non-photo candidates
+          - Assets: 1024×1024 WebP, at most 200 KiB each, SHA-256 and near-duplicate checked
+          - Existing image IDs and retired assets are preserved
+
+          Please allow Semaphore regression checks to complete before merging.
+          EOF
+          gh pr create --base main --head "$branch" --title "SnapVille: Commons image batch ($imported images)" --body-file /tmp/commons-pr-body.md --draft

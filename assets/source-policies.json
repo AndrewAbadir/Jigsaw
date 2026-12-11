@@ -99,7 +99,30 @@
         "Public domain",
         "CC BY",
         "CC BY-SA"
-      ]
+      ],
+      "featuredCategory": "https://commons.wikimedia.org/wiki/Category:Featured_pictures_on_Wikimedia_Commons",
+      "importMethod": "MediaWiki Action API categorymembers plus per-file imageinfo/extmetadata",
+      "acceptedLicensePatterns": [
+        "CC0",
+        "Public domain",
+        "CC BY 1.0–4.0",
+        "CC BY-SA 1.0–4.0"
+      ],
+      "excludedLicensePatterns": [
+        "CC BY-NC",
+        "CC BY-ND",
+        "CC BY-NC-SA",
+        "CC BY-NC-ND",
+        "GFDL-only",
+        "unknown"
+      ],
+      "apiEtiquette": {
+        "userAgent": "SnapVilleImageLibrary/1.0 with project URL",
+        "maxlag": 5,
+        "apiDelaySeconds": 0.4,
+        "metadataBatchSize": 10,
+        "automaticRetries": true
+      }
     }
   },
   "projectRules": {
@@ -114,6 +137,8 @@
     "minWebpQuality": 60,
     "requireSha256": true,
     "requireExactAndPerceptualDeduplication": true,
-    "avoidRecognizableTrademarksAndUnreleasedPeople": true
+    "avoidRecognizableTrademarksAndUnreleasedPeople": true,
+    "excludePeopleAndPortraitCategories": true,
+    "excludeLogosAndTrademarks": true
   }
 }

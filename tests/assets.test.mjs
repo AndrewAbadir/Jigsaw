@@ -12,7 +12,13 @@ for(const img of manifest.images.filter(x=>x.status==='ready')){
  assert(!ids.has(img.id)); ids.add(img.id);
  if(img.qualityStatus!=="retired"){assert(!digests.has(img.sha256),"Duplicate active image: "+img.id);digests.add(img.sha256);}
  assert(!sources.has(img.sourceId),"Duplicate source: "+img.sourceId);sources.add(img.sourceId);
- if(img.sourceId.startsWith("commons-")){assert(img.sourceUrl&&img.license&&img.author);}
+ if(img.sourceId.startsWith("commons-")){assert(img.sourceUrl&&img.license&&img.author&&img.licenseUrl);}
+ if(Number(img.id.split("-")[1])>543){
+  assert.equal(img.sourceProvider,"wikimedia_commons");
+  for(const field of ["sourceUrl","author","license","licenseUrl","family","acquiredAt","modifications","sha256","deliveryMode"])assert(img[field],img.id+" missing "+field);
+  assert.match(img.sourceId,/^commons-\d+$/);
+  assert.equal(img.deliveryMode,"bundled-local");
+ }
  if(Number(img.id.split("-")[1])>384){assert(img.sourceUrl&&img.license&&img.author&&img.modifications);assert(img.webpQuality>=60);}
  const bytes=fs.readFileSync(img.file);
  assert.equal(bytes.length,img.bytes);
