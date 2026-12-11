@@ -124,3 +124,5 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .gift-launch{width:100%;margin:12px 0;background:linear-gradient(110deg,#e6b64f,#fff0b5 52%,#cf9341);color:#2b2630;border:1px solid #fff2bd}
 .event-badge{font-size:38px;text-align:center;padding:10px}.event-badge.christmas{filter:drop-shadow(0 0 14px #f6d77c)}
 .event-reward{text-align:center;font-weight:800;color:#80621d}
+
+.milestone .milestone-reward{font-weight:800;color:#77531a}.milestone .milestone-claim{width:100%;min-height:36px;padding:7px 10px;background:#ffd16b;color:#593914;border-color:#e7b94f;font-size:12px}.milestone .milestone-claim:disabled{opacity:.55;background:#dce3e7;color:#627482;cursor:default}.milestone.claimed .milestone-claim{background:#c9e7d6;color:#24513a;border-color:#8ec3a0}

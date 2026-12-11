@@ -102,7 +102,7 @@ let rows=4,cols=4,board=[],stacks=[],selectedAnchor=-1,selectedCells=[],score=0,
 const releasedWelds=new Set();
 let cascadeTimer=null,levelGeneration=0,levelCompleted=false,booted=false,levelStartScore=0,levelStartClears=0,finishedElapsed=0;
 let saveSuspended=false,undoState=null;
-let daily={date:"",clears:0,claimed:false},unlockedThemes=theme==="classic"?["classic"]:["classic",theme];
+let daily={date:"",clears:0,claimed:false},unlockedThemes=theme==="classic"?["classic"]:["classic",theme],claimedMilestones=new Set();
 let dailyPhotoTimer=null;
 function stopDailyPhotoTimer(){if(dailyPhotoTimer!==null){clearInterval(dailyPhotoTimer);dailyPhotoTimer=null;}}
 function formatDailyPhotoTime(seconds){const value=Math.max(0,Math.floor(Number(seconds)||0));return String(Math.floor(value/60)).padStart(2,"0")+":"+String(value%60).padStart(2,"0");}
@@ -128,12 +128,15 @@ function saveWeeklyEventRecord(id,record){const root=readStored(WEEKLY_EVENT_KEY
 function refreshDaily(){if(daily.date!==dateKey())daily={date:dateKey(),clears:0,claimed:false};}
 function claimDaily(){refreshDaily();if(daily.clears<8||daily.claimed)return false;daily.claimed=true;coins+=25;saveProgress();updateStats();return true;}
 function unlockTheme(id){if(!["forest","sunset","winter"].includes(id)||unlockedThemes.includes(id)||coins<(id==="winter"?150:100))return false;coins-=id==="winter"?150:100;unlockedThemes.push(id);saveProgress();updateStats();return true;}
+const MILESTONE_REWARDS=Object.freeze([{id:"chapter",metric:"levels",goal:5,reward:30},{id:"collector",metric:"photos",goal:25,reward:50},{id:"explorer",metric:"families",goal:10,reward:75},{id:"master",metric:"levels",goal:25,reward:150}]);
+function milestoneProgress(){const families=new Set(PUZZLE_LIBRARY.filter(x=>album.has(x.id)).map(x=>x.family));return {levels:Math.max(0,level-1),photos:album.size,families:families.size};}
+function claimMilestoneReward(id){const milestone=MILESTONE_REWARDS.find(x=>x.id===id);if(!milestone||claimedMilestones.has(id)||milestoneProgress()[milestone.metric]<milestone.goal)return false;claimedMilestones.add(id);coins+=milestone.reward;saveProgress();updateStats();return true;}
 
 function cancelCascade(){clearTimeout(cascadeTimer);cascadeTimer=null;levelGeneration++;}
 function saveProgress(){
  if(saveSuspended||!booted||testing||legacyMode||!levelScenes.length||levelScenes.some(x=>x.id.startsWith("fallback-")))return;
  const encode=p=>p?{uid:p.uid,id:p.id,q:p.q,scene:p.scene}:null;
- writeStored(SAVE_KEY,{version:1,level,score,totalClears,coins,moves,combo,bestCombo,levelClears,rows,cols,targetPictures,currentReward,levelMode,levelTopic,lastThemedFamily,levelStartScore,levelStartClears,elapsed:levelCompleted?finishedElapsed:Date.now()-levelStartedAt,daily,unlockedThemes,completed:levelCompleted,pending:locked&&!levelCompleted,scenes:levelScenes.map(x=>x.id),board:board.map(encode),stacks:stacks.map(a=>a.map(encode)),gallery,released:[...releasedWelds],pictureUid,pieceUid});
+ writeStored(SAVE_KEY,{version:1,level,score,totalClears,coins,moves,combo,bestCombo,levelClears,rows,cols,targetPictures,currentReward,levelMode,levelTopic,lastThemedFamily,levelStartScore,levelStartClears,elapsed:levelCompleted?finishedElapsed:Date.now()-levelStartedAt,daily,unlockedThemes,claimedMilestones:[...claimedMilestones],completed:levelCompleted,pending:locked&&!levelCompleted,scenes:levelScenes.map(x=>x.id),board:board.map(encode),stacks:stacks.map(a=>a.map(encode)),gallery,released:[...releasedWelds],pictureUid,pieceUid});
 }
 function restoreProgress(){
  const d=testing?null:readStored(SAVE_KEY);if(!d||d.version!==1||legacyMode)return false;
@@ -153,7 +156,7 @@ function restoreProgress(){
   const decode=p=>{if(p===null)return null;if(!p||!num(p.uid)||p.uid<1||p.uid>d.pieceUid||!num(p.id)||p.id<1||p.id>d.pictureUid||!num(p.q)||p.q>3||!library.has(p.scene)||!d.scenes.includes(p.scene)||seen.has(p.uid)||corners.has(p.id+":"+p.q)|| (ids.has(p.id)&&ids.get(p.id)!==p.scene))throw Error("Invalid saved piece");seen.add(p.uid);corners.add(p.id+":"+p.q);ids.set(p.id,p.scene);const image=library.get(p.scene);return {...p,image,family:image.family,art:"url("+image.file+")"};};
   const nextBoard=d.board.map(decode),nextStacks=d.stacks.map(a=>a.map(decode));
   if(nextStacks.some(a=>a.some(p=>!p))||seen.size!==(d.targetPictures-d.levelClears)*4||[...ids.keys()].some(id=>[0,1,2,3].some(q=>!corners.has(id+":"+q)))||(d.completed&&!(d.levelClears===cfg.pictures&&seen.size===0))||(!d.completed&&!d.pending&&seen.size===0))return false;
-  ({level,score,totalClears,coins,moves,combo,bestCombo,levelClears,rows,cols,targetPictures,currentReward,levelMode,levelTopic,lastThemedFamily,levelStartScore,levelStartClears,pictureUid,pieceUid}=d);
+  ({level,score,totalClears,coins,moves,combo,bestCombo,levelClears,rows,cols,targetPictures,currentReward,levelMode,levelTopic,lastThemedFamily,levelStartScore,levelStartClears,pictureUid,pieceUid}=d);claimedMilestones=new Set(Array.isArray(d.claimedMilestones)?d.claimedMilestones.filter(id=>MILESTONE_REWARDS.some(x=>x.id===id)):[]);
   board=nextBoard;stacks=nextStacks;levelScenes=d.scenes.map(id=>library.get(id));gallery=d.gallery.slice();levelStartedAt=Date.now()-d.elapsed;finishedElapsed=d.elapsed;
   if(d.daily&&typeof d.daily.date==="string"&&num(d.daily.clears))daily={date:d.daily.date,clears:d.daily.clears,claimed:d.daily.claimed===true};if(Array.isArray(d.unlockedThemes))unlockedThemes=["classic",...d.unlockedThemes.filter(x=>["forest","sunset","winter"].includes(x))];
   levelCompleted=Boolean(d.completed);locked=levelCompleted;releasedWelds.clear();if(Array.isArray(d.released))d.released.filter(k=>typeof k==="string"&&/^\d+:\d+$/.test(k)).forEach(k=>releasedWelds.add(k));pruneReleasedWelds();
@@ -773,8 +776,20 @@ function openPanel(kind){
   for(const family of [...families].sort())add("p","✓ "+formatFamilyTitle(family));
   add("h3",bi("Milestones","الإنجازات"));
   const badges=add("div");badges.className="milestones";
-  for(const [icon,title,value,goal] of [["★",bi("First chapter","الفصل الأول"),level-1,5],["▧",bi("Collector","جامع الصور"),album.size,25],["✦",bi("Explorer","المستكشف"),families.size,10],["◆",bi("Puzzle master","خبير الألغاز"),level-1,25]]){
-   const card=add("div","",badges);card.className="milestone"+(value>=goal?" earned":"");add("b",icon+" "+title,card);add("span",Math.min(value,goal)+"/"+goal,card);const bar=add("progress","",card);bar.max=goal;bar.value=Math.min(value,goal);
+  const definitions=[
+   {id:"chapter",icon:"★",title:bi("First chapter","الفصل الأول"),value:level-1,goal:5,reward:30},
+   {id:"collector",icon:"▧",title:bi("Collector","جامع الصور"),value:album.size,goal:25,reward:50},
+   {id:"explorer",icon:"✦",title:bi("Explorer","المستكشف"),value:families.size,goal:10,reward:75},
+   {id:"master",icon:"◆",title:bi("Puzzle master","خبير الألغاز"),value:level-1,goal:25,reward:150}
+  ];
+  for(const milestone of definitions){
+   const {id,icon,title,value,goal,reward}=milestone,claimed=claimedMilestones.has(id),earned=value>=goal;
+   const card=add("div","",badges);card.className="milestone"+(earned?" earned":"")+(claimed?" claimed":"");
+   add("b",icon+" "+title,card);add("span",Math.min(value,goal)+"/"+goal,card);
+   const bar=add("progress","",card);bar.max=goal;bar.value=Math.min(value,goal);
+   const rewardLine=add("span",bi("Reward: ","المكافأة: ")+reward+" "+bi("coins","عملات"),card);rewardLine.className="milestone-reward";
+   const claim=add("button",claimed?bi("Claimed","تم الاستلام"):bi("Claim reward","استلم المكافأة"),card);claim.type="button";claim.className="milestone-claim";claim.disabled=!earned||claimed;
+   claim.onclick=()=>{if(claimMilestoneReward(id)){toast(bi("Milestone reward collected: +","استلمت مكافأة الإنجاز: +")+reward+" "+bi("coins","عملات"));openPanel("Journey");}};
   }
  }
  $("productOverlay").classList.add("show");if($("panelClose").focus)$("panelClose").focus();
