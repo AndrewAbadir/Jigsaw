@@ -101,7 +101,11 @@ for(const n of [1,2,3,4,6,7,9,11,15,21,30,99]){
 console.log("PASS: normal boards start deeply scrambled with no free welds or near-complete pictures");
 
 const boosterRun=harness();boosterRun.a.start(manifest.images);
-assert.deepEqual(boosterRun.a.boosterState.charges,{smartMove:1,pictureRescue:1,rewind:1});
+const initialCharges=boosterRun.a.boosterState.charges;
+assert.equal(initialCharges.smartMove,1);
+assert.equal(initialCharges.pictureRescue,1);
+assert.equal(initialCharges.rewind,1);
+assert.deepEqual(Object.keys(initialCharges).sort(),["pictureRescue","rewind","smartMove"]);
 assert.equal(boosterRun.a.canUseBooster("smartMove"),true);
 assert.equal(boosterRun.a.canUseBooster("pictureRescue"),false);
 assert.equal(boosterRun.a.canUseBooster("rewind"),false);
