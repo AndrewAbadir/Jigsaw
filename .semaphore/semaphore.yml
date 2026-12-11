@@ -29,61 +29,18 @@ blocks:
             - node tests/picture-drop.e2e.mjs
 
 promotions:
-  - name: Import one open-source provider batch
-    pipeline_file: import-open-source-batch.yml
-    parameters:
-      env_vars:
-        - name: SOURCE_PROVIDER
-          description: Provider to import in this controlled batch
-          required: true
-          options:
-            - pixabay
-            - pexels
-            - unsplash
-        - name: MAX_NEW_IMAGES
-          description: Maximum accepted images from this provider
-          required: true
-          default_value: "250"
-          options:
-            - "50"
-            - "100"
-            - "250"
   - name: Start Pixabay batch once
-    pipeline_file: import-open-source-batch.yml
+    pipeline_file: import-pixabay-batch.yml
     auto_promote:
       when: branch = 'main' AND result = 'passed' AND change_in('.semaphore/run-import-now')
-    parameters:
-      env_vars:
-        - name: SOURCE_PROVIDER
-          required: true
-          default_value: pixabay
-        - name: MAX_NEW_IMAGES
-          required: true
-          default_value: "250"
   - name: Start Pexels batch once
-    pipeline_file: import-open-source-batch.yml
+    pipeline_file: import-pexels-batch.yml
     auto_promote:
       when: branch = 'main' AND result = 'passed' AND change_in('.semaphore/run-import-now')
-    parameters:
-      env_vars:
-        - name: SOURCE_PROVIDER
-          required: true
-          default_value: pexels
-        - name: MAX_NEW_IMAGES
-          required: true
-          default_value: "250"
   - name: Start Unsplash batch once
-    pipeline_file: import-open-source-batch.yml
+    pipeline_file: import-unsplash-batch.yml
     auto_promote:
       when: branch = 'main' AND result = 'passed' AND change_in('.semaphore/run-import-now')
-    parameters:
-      env_vars:
-        - name: SOURCE_PROVIDER
-          required: true
-          default_value: unsplash
-        - name: MAX_NEW_IMAGES
-          required: true
-          default_value: "250"
   - name: Start Wikimedia batch once
     pipeline_file: import-wikimedia-batch.yml
     auto_promote:
