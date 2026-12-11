@@ -284,7 +284,7 @@ try{
   if(one.levelMode!=="themed"||one.levelFamilies.length!==12||new Set(one.levelFamilies).size!==1||!["Dogs1","Dogs2"].includes(one.levelTopic))throw new Error("Themed level must use 12 images from one exact numbered folder");
   if(selectionChecks.titleOne!=="Level 1 · "+one.levelTopic.replace(/([a-z])([0-9]+)$/i,"$1 $2"))throw new Error("The numbered topic name is not shown in the level title");
   if(two.levelMode!=="themed"||two.levelTopic===one.levelTopic||new Set(two.levelFamilies).size!==1)throw new Error("dogs1 and dogs2 must be eligible as separate consecutive topics");
-  if(three.levelMode!=="mixed"||three.levelFamilies.length!==12||new Set(three.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase() )).size!==12||!(three.levelFamilies.includes("Dogs1")||three.levelFamilies.includes("Dogs2")))throw new Error("Mixed level must select 10 base families and include the dogs family once");
+  if(three.levelMode!=="mixed"||three.levelFamilies.length!==12||new Set(three.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase() )).size!==12||!(three.levelFamilies.includes("Dogs1")||three.levelFamilies.includes("Dogs2")))throw new Error("Mixed level must select 12 base families and include the dogs family once");
   if(three.levelFamilies.includes("Dogs1")&&three.levelFamilies.includes("Dogs2"))throw new Error("Mixed level must never select dogs1 and dogs2 together");
   if(four.levelMode!=="themed"||four.levelTopic===two.levelTopic)throw new Error("Themed folder must not repeat the last themed folder after a mixed level");
   if(five.levelMode!=="hard"||five.targetPictures!==21||five.levelFamilies.length!==21||new Set(five.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==21||(five.levelFamilies.includes("Dogs1")&&five.levelFamilies.includes("Dogs2")))throw new Error("Hard level must contain 21 distinct base families and only one dogs variant");
@@ -315,8 +315,8 @@ try{
     level2:smallLibraryChecks.normal2,
     level3:smallLibraryChecks.normal3
   })){
-    if(state.levelMode!=="mixed"||state.levelScenes.length!==12||new Set(state.levelScenes).size!==10||new Set(state.levelFamilies).size!==10){
-      throw new Error(name+" must stay playable as a mixed 12-picture level when no folder has 10 images");
+    if(state.levelMode!=="mixed"||state.levelScenes.length!==12||new Set(state.levelScenes).size!==12||new Set(state.levelFamilies).size!==10){
+      throw new Error(name+" must stay playable as a mixed 12-picture level when no folder has 12 images");
     }
   }
   const smallHard=smallLibraryChecks.hard;
