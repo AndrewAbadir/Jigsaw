@@ -93,6 +93,23 @@ class CommonsImporterTests(unittest.TestCase):
                 commons.download_bytes("https://upload.wikimedia.org/test.jpg")
         self.assertEqual(raised.exception.retry_after_seconds, 120.0)
 
+    def test_json_api_rate_limit_defers_after_bounded_backoff(self):
+        calls = {"count": 0}
+        class Response:
+            def __enter__(self):
+                return self
+            def __exit__(self, exc_type, exc, tb):
+                return False
+            def read(self):
+                calls["count"] += 1
+                return b'{"error":{"code":"ratelimited","info":"Too many requests"}}'
+
+        with patch.object(commons.urllib.request, "urlopen", return_value=Response()), patch.object(commons.time, "sleep"):
+            with self.assertRaises(commons.RateLimitDeferred) as raised:
+                commons.api_get({"action": "query"})
+        self.assertEqual(calls["count"], 6)
+        self.assertGreaterEqual(raised.exception.retry_after_seconds, 5.0)
+
     def test_long_api_retry_after_defers_without_retrying_early(self):
         def rate_limited(request, timeout):
             raise commons.urllib.error.HTTPError(request.full_url, 429, "Too Many Requests", {"Retry-After": "120"}, None)
@@ -121,6 +138,21 @@ class CommonsImporterTests(unittest.TestCase):
         with patch.object(commons.urllib.request, "urlopen", side_effect=fake_urlopen), patch.object(commons.time, "sleep"):
             self.assertEqual(commons.download_bytes("https://upload.wikimedia.org/test.jpg"), b"image-bytes")
         self.assertEqual(calls["count"], 2)
+
+    def test_balanced_queue_prioritizes_underfilled_image_families(self):
+        candidates = [
+            {"family": "birds", "title": "Bird A", "sourceId": "b1"},
+            {"family": "birds", "title": "Bird B", "sourceId": "b2"},
+            {"family": "desert", "title": "Desert A", "sourceId": "d1"},
+            {"family": "desert", "title": "Desert B", "sourceId": "d2"},
+            {"family": "old_streets", "title": "Street A", "sourceId": "s1"},
+            {"family": "old_streets", "title": "Street B", "sourceId": "s2"},
+        ]
+        ordered = commons.balanced_queue(candidates, {"birds": 40, "desert": 2, "old_streets": 1})
+        self.assertEqual(ordered[0]["family"], "old_streets")
+        self.assertEqual(ordered[1]["family"], "desert")
+        self.assertEqual(ordered[2]["family"], "old_streets")
+        self.assertEqual({item["sourceId"] for item in ordered}, {"b1", "b2", "d1", "d2", "s1", "s2"})
 
     def test_existing_ids_are_append_only(self):
         images = [{"id": "puzzle-543"}, {"id": "puzzle-100", "qualityStatus": "retired"}, {"id": "other"}]

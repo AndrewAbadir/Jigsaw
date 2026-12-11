@@ -23,12 +23,12 @@ permissions:
 
 concurrency:
   group: snapville-commons-import
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   import-and-open-pr:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - name: Check out main
         uses: actions/checkout@v4
