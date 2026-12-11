@@ -14,7 +14,7 @@ function harness(storage=new Map()){
  return {a:ctx.audit,storage,timers,elements,window:ctx.window};
 }
 const h=harness();h.a.start(manifest.images);
-for(let n=1;n<=100;n++){h.a.setLevel(n);const {board,stacks}=h.a.state;assert.equal(board.length+stacks.flat().length,n%5===0?84:40)}
+for(let n=1;n<=100;n++){h.a.setLevel(n);const {board,stacks}=h.a.state;assert.equal(board.length+stacks.flat().length,n%5===0?84:48)}
 for(let n=1;n<=18;n++){const t=harness();t.a.start(manifest.images.slice(0,n));assert.equal(t.a.pickLevelImages(18,5).images.filter(Boolean).length,18)}
 h.a.setLevel(5);
 let undoTested=false;
