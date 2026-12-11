@@ -114,3 +114,5 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .board.dealing .tile:nth-child(34){animation-delay:924ms}
 .board.dealing .tile:nth-child(35){animation-delay:952ms}
 .board.dealing .tile:nth-child(36){animation-delay:980ms}
+
+.daily-photo-clock{margin:4px 0 12px;text-align:center;color:#82631f;font-weight:800;font-variant-numeric:tabular-nums;}

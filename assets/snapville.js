@@ -75,6 +75,9 @@ const releasedWelds=new Set();
 let cascadeTimer=null,levelGeneration=0,levelCompleted=false,booted=false,levelStartScore=0,levelStartClears=0,finishedElapsed=0;
 let saveSuspended=false,undoState=null;
 let daily={date:"",clears:0,claimed:false},unlockedThemes=theme==="classic"?["classic"]:["classic",theme];
+let dailyPhotoTimer=null;
+function stopDailyPhotoTimer(){if(dailyPhotoTimer!==null){clearInterval(dailyPhotoTimer);dailyPhotoTimer=null;}}
+function formatDailyPhotoTime(seconds){const value=Math.max(0,Math.floor(Number(seconds)||0));return String(Math.floor(value/60)).padStart(2,"0")+":"+String(value%60).padStart(2,"0");}
 function dateKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function refreshDaily(){if(daily.date!==dateKey())daily={date:dateKey(),clears:0,claimed:false};}
 function claimDaily(){refreshDaily();if(daily.clears<8||daily.claimed)return false;daily.claimed=true;coins+=25;saveProgress();updateStats();return true;}
@@ -601,6 +604,7 @@ $("lensBtn").onclick=showLens;$("guideBtn").onclick=showGuide;
 
 function openPanel(kind){
  if(!booted||levelCompleted)return;
+ stopDailyPhotoTimer();
  const host=$("panelContent");host.innerHTML="";$("productPanel").dir=language==="ar"?"rtl":"ltr";$("panelTitle").textContent=tr(kind);$("panelClose").textContent=tr("Continue playing");
  const add=(tag,text,parent=host)=>{const el=document.createElement(tag);if(text)el.textContent=text;parent.appendChild(el);return el;};
  if(kind==="Lens"){
@@ -610,21 +614,32 @@ function openPanel(kind){
  }else if(kind==="DailyPhoto"){
   $("panelTitle").textContent=bi("Daily photo challenge","تحدي صورة اليوم");
   const date=dateKey(),pool=activePhotos().filter(x=>x.id.startsWith("puzzle-")).slice().sort((a,b)=>a.id.localeCompare(b.id));
-  if(!pool.length){add("p",bi("Photos are currently unavailable.","الصور غير متاحة حالياً."));return;}
+  if(!pool.length){add("p","Photos are currently unavailable.");return;}
   let seed=Number(date.replaceAll("-",""))>>>0;
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   const photo=pool[Math.floor(random()*pool.length)],order=Array.from({length:9},(_,i)=>i);
   for(let i=8;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
   if(order.every((q,i)=>q===i))[order[0],order[1]]=[order[1],order[0]];
-  let selected=-1,attempts=0,done=false;
-  const best=readStored("snapville.dailyPhoto.v1"),counter=add("p");counter.setAttribute("role","status");
+  let selected=-1,attempts=0,done=false,startedAt=0,completedAt=0;
+  const stored=readStored("snapville.dailyPhoto.v1");
+  const best=stored?.date===date?stored:null;
+  let bestMoves=Number.isSafeInteger(best?.moves)&&best.moves>=0?best.moves:null;
+  let bestSeconds=Number.isSafeInteger(best?.seconds)&&best.seconds>=0?best.seconds:null;
+  const counter=add("p");counter.setAttribute("role","status");
+  const clock=add("p");clock.className="daily-photo-clock";clock.setAttribute("role","timer");clock.setAttribute("aria-label",bi("Challenge time","وقت التحدي"));
   const preview=add("img");preview.className="daily-reference";preview.src=photo.file;preview.alt=bi("Today's reference photo","الصورة المرجعية لليوم");
-  add("p",bi("Swap tiles to reconstruct this 3 × 3 photo. This optional challenge never changes your main progress.","بدّل القطع لإكمال صورة ٣ × ٣. هذا التحدي الاختياري لا يغيّر تقدمك الأساسي."));
+  add("p",bi("Swap tiles to reconstruct this 3 × 3 photo. Time starts with your first swap. This challenge never changes your journey progress.","بدّل القطع لإكمال صورة ٣ × ٣. يبدأ الوقت مع أول تبديل، والتحدي لا يغيّر تقدم رحلتك."));
   const grid=add("div");grid.className="daily-photo-board";
-  const draw=()=>{grid.innerHTML="";counter.textContent=bi("Moves: ","الحركات: ")+attempts+(best?.date===date?" · "+bi("Best: ","الأفضل: ")+best.moves:"");
+  const elapsedSeconds=()=>startedAt?Math.ceil(Math.max(0,((done?completedAt:Date.now())-startedAt))/1000):0;
+  const drawClock=()=>{
+   clock.textContent=bi("Time: ","الوقت: ")+formatDailyPhotoTime(elapsedSeconds());
+   if(bestSeconds!==null)clock.textContent+=" · "+bi("Best time: ","أفضل وقت: ")+formatDailyPhotoTime(bestSeconds);
+  };
+  const draw=()=>{grid.innerHTML="";counter.textContent=bi("Moves: ","الحركات: ")+attempts+(bestMoves!==null?" · "+bi("Best: ","الأفضل: ")+bestMoves:"");
    if(done)counter.textContent+=" · "+bi("Completed!","تم الإكمال!");
+   drawClock();
    order.forEach((q,i)=>{const el=add("button","",grid);el.type="button";el.className="daily-photo-tile"+(selected===i?" picked":"");el.style.backgroundImage="url("+photo.file+")";el.style.backgroundPosition=(q%3*50)+"% "+(Math.floor(q/3)*50)+"%";el.setAttribute("aria-label",bi("Photo piece ","قطعة صورة ")+(q+1));el.setAttribute("aria-pressed",String(selected===i));el.disabled=done;
-   el.onclick=()=>{if(done)return;if(selected<0)selected=i;else{if(selected!==i){[order[selected],order[i]]=[order[i],order[selected]];attempts++;}selected=-1;done=order.every((v,k)=>v===k);if(done&&(!best||best.date!==date||attempts<best.moves))writeStored("snapville.dailyPhoto.v1",{date,moves:attempts});}draw();if(!done)grid.children[i].focus();};});
+   el.onclick=()=>{if(done)return;if(selected<0)selected=i;else{if(selected!==i){if(!startedAt){startedAt=Date.now();dailyPhotoTimer=setInterval(drawClock,1000);} [order[selected],order[i]]=[order[i],order[selected]];attempts++;}selected=-1;done=order.every((v,k)=>v===k);if(done){completedAt=Date.now();stopDailyPhotoTimer();const seconds=elapsedSeconds();bestMoves=bestMoves===null?attempts:Math.min(bestMoves,attempts);bestSeconds=bestSeconds===null?seconds:Math.min(bestSeconds,seconds);writeStored("snapville.dailyPhoto.v1",{date,moves:bestMoves,seconds:bestSeconds});}}draw();if(!done)grid.children[i].focus();};});
   };draw();
  }else if(kind==="Guide"){
   $("panelTitle").textContent=bi("How to play","طريقة اللعب");
@@ -691,7 +706,7 @@ function openPanel(kind){
  $("productOverlay").classList.add("show");if($("panelClose").focus)$("panelClose").focus();
 }
 for(const [id,kind] of [["homeBtn","Journey"],["albumBtn","Album"],["settingsBtn","Settings"]])$(id).onclick=()=>{panelOpener=$(id);openPanel(kind);};
-function closePanel(){$("productOverlay").classList.remove("show");if(panelOpener?.focus)panelOpener.focus();}
+function closePanel(){stopDailyPhotoTimer();$("productOverlay").classList.remove("show");if(panelOpener?.focus)panelOpener.focus();}
 $("panelClose").onclick=closePanel;
 document.addEventListener("keydown",e=>{
  const overlay=$("productOverlay");if(!overlay.classList.contains("show"))return;
