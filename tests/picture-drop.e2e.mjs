@@ -329,6 +329,8 @@ try{
   await player.locator("#productPanel select").first().selectOption("ar");
   if(await player.locator("html").getAttribute("dir")!=="rtl")throw new Error("Arabic RTL missing");
   if(await player.locator("#panelTitle").textContent()!=="الإعدادات")throw new Error("Arabic settings missing");
+  await player.locator("#productPanel select").nth(1).selectOption("harbor");
+  if(JSON.parse(await player.evaluate(()=>localStorage.getItem("snapville.settings.v1"))).musicTrack!=="harbor")throw new Error("Original music style preference was not saved");
   if(await player.locator("#board").evaluate(el=>getComputedStyle(el).direction)!=="ltr")throw new Error("Puzzle geometry reversed in RTL");
   const zen=player.locator("label").filter({hasText:"وضع الاسترخاء"}).locator("input");
   await zen.check();
