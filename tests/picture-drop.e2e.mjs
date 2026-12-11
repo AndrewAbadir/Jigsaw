@@ -255,11 +255,11 @@ try{
   // Verify numbered folders are separate topics but one family in mixed levels.
   // 20 small families plus dogs1/dogs2 produce 21 mixed families.
   const syntheticSpec=[
-    {family:"Dogs1",count:10},{family:"Dogs2",count:10},
+    {family:"Dogs1",count:12},{family:"Dogs2",count:12},
     ...Array.from({length:20},(_,i)=>({family:"SmallFamily"+String.fromCharCode(65+i),count:1}))
   ];
   const syntheticCount=await desktop.evaluate(spec=>window.__pictureDropTest.configureTestLibrary(spec),syntheticSpec);
-  if(syntheticCount!==40)throw new Error("Synthetic image library setup failed");
+  if(syntheticCount!==44)throw new Error("Synthetic image library setup failed");
   const selectionChecks=await desktop.evaluate(()=>{
     const originalRandom=Math.random;
     Math.random=()=>0.999;
@@ -281,15 +281,15 @@ try{
     }finally{Math.random=originalRandom;}
   });
   const {one,two,three,four,five,six}=selectionChecks;
-  if(one.levelMode!=="themed"||one.levelFamilies.length!==10||new Set(one.levelFamilies).size!==1||!["Dogs1","Dogs2"].includes(one.levelTopic))throw new Error("Themed level must use 10 images from one exact numbered folder");
+  if(one.levelMode!=="themed"||one.levelFamilies.length!==12||new Set(one.levelFamilies).size!==1||!["Dogs1","Dogs2"].includes(one.levelTopic))throw new Error("Themed level must use 12 images from one exact numbered folder");
   if(selectionChecks.titleOne!=="Level 1 · "+one.levelTopic.replace(/([a-z])([0-9]+)$/i,"$1 $2"))throw new Error("The numbered topic name is not shown in the level title");
   if(two.levelMode!=="themed"||two.levelTopic===one.levelTopic||new Set(two.levelFamilies).size!==1)throw new Error("dogs1 and dogs2 must be eligible as separate consecutive topics");
-  if(three.levelMode!=="mixed"||three.levelFamilies.length!==10||new Set(three.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==10||!(three.levelFamilies.includes("Dogs1")||three.levelFamilies.includes("Dogs2")))throw new Error("Mixed level must select 10 base families and include the dogs family once");
+  if(three.levelMode!=="mixed"||three.levelFamilies.length!==12||new Set(three.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase() )).size!==12||!(three.levelFamilies.includes("Dogs1")||three.levelFamilies.includes("Dogs2")))throw new Error("Mixed level must select 10 base families and include the dogs family once");
   if(three.levelFamilies.includes("Dogs1")&&three.levelFamilies.includes("Dogs2"))throw new Error("Mixed level must never select dogs1 and dogs2 together");
   if(four.levelMode!=="themed"||four.levelTopic===two.levelTopic)throw new Error("Themed folder must not repeat the last themed folder after a mixed level");
   if(five.levelMode!=="hard"||five.targetPictures!==21||five.levelFamilies.length!==21||new Set(five.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==21||(five.levelFamilies.includes("Dogs1")&&five.levelFamilies.includes("Dogs2")))throw new Error("Hard level must contain 21 distinct base families and only one dogs variant");
   if(six.levelMode!=="themed"||six.levelTopic===four.levelTopic)throw new Error("Hard levels must not break the previous themed-folder memory");
-  // Small-library regression: no folder has 10 images and only 10 mixed families exist.
+  // Small-library regression: no folder has 12 images and only 10 mixed families exist.
   const smallLibrarySpec=Array.from({length:10},(_,i)=>({
     family:"SmallFamily"+String.fromCharCode(65+i),count:3
   }));
@@ -315,8 +315,8 @@ try{
     level2:smallLibraryChecks.normal2,
     level3:smallLibraryChecks.normal3
   })){
-    if(state.levelMode!=="mixed"||state.levelScenes.length!==10||new Set(state.levelScenes).size!==10||new Set(state.levelFamilies).size!==10){
-      throw new Error(name+" must stay playable as a mixed 10-picture level when no folder has 10 images");
+    if(state.levelMode!=="mixed"||state.levelScenes.length!==12||new Set(state.levelScenes).size!==10||new Set(state.levelFamilies).size!==10){
+      throw new Error(name+" must stay playable as a mixed 12-picture level when no folder has 10 images");
     }
   }
   const smallHard=smallLibraryChecks.hard;
