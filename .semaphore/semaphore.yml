@@ -12,7 +12,7 @@ blocks:
           commands:
             - checkout
             - sem-version node 22
-            - python3 -m pip install --disable-pip-version-check --no-warn-script-location --target /tmp/snapville-python "Pillow>=10.4,<13"
+            - python3 -m pip install --disable-pip-version-check --no-warn-script-location --target /tmp/snapville-python "Pillow>=10.4,<13" "opencv-python-headless>=4.10,<5"
             - node --check scripts/prepare-android.mjs
             - node --check scripts/build-mobile.mjs
             - node --check scripts/audit_image_rights.mjs
