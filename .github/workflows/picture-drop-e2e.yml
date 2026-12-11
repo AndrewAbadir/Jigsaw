@@ -1,26 +1,5 @@
 name: Picture Drop browser QA
 on:
-  push:
-    branches: [main]
-    paths:
-      - "index.html"
-      - "sw.js"
-      - "manifest.webmanifest"
-      - "assets/list.json"
-      - "assets/**"
-      - "scripts/**"
-      - ".github/workflows/sync-drive-images.yml"
-      - "tests/picture-drop.e2e.mjs"
-      - ".github/workflows/picture-drop-e2e.yml"
-  pull_request:
-    paths:
-      - "index.html"
-      - "sw.js"
-      - "manifest.webmanifest"
-      - "tests/**"
-      - "scripts/**"
-      - "assets/**"
-      - ".github/workflows/picture-drop-e2e.yml"
   workflow_dispatch:
 
 permissions:

@@ -18,7 +18,16 @@ if (!activity[0].includes("android:screenOrientation=")) {
   const updated = activity[0].replace(/>$/, ' android:screenOrientation="portrait">');
   manifest = manifest.replace(activity[0], updated);
 }
+if (manifest.includes("com.google.android.gms.ads.APPLICATION_ID")) {
+  manifest = manifest.replace(/\s*<meta-data\b(?=[^>]*com\.google\.android\.gms\.ads\.APPLICATION_ID)[^>]*\/>/, "");
+}
 await writeFile(manifestPath, manifest);
+const stringsPath = "android/app/src/main/res/values/strings.xml";
+if (existsSync(stringsPath)) {
+  let strings = await readFile(stringsPath, "utf8");
+  strings = strings.replace(/\s*<string\s+name="admob_app_id">[\s\S]*?<\/string>/, "");
+  await writeFile(stringsPath, strings);
+}
 
 // Apply a Play Console versionCode only when a release workflow supplies one.
 // Local/debug preview builds retain Capacitor's safe starter code (1).

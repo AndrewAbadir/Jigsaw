@@ -1,21 +1,6 @@
 name: SnapVille Android Build
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "index.html"
-      - "tests/**"
-      - "assets/**"
-      - "scripts/build-mobile.mjs"
-      - "scripts/init-android.mjs"
-      - "scripts/prepare-android.mjs"
-      - "README.md"
-      - ".gitignore"
-      - "package.json"
-      - "capacitor.config.json"
-      - "ANDROID.md"
-      - ".github/workflows/android-build.yml"
   workflow_dispatch:
     inputs:
       version_code:
@@ -78,7 +63,7 @@ jobs:
 
       - name: Package game and generate Android project
         env:
-          SNAPVILLE_VERSION_CODE: ${{ github.event_name == 'workflow_dispatch' && inputs.version_code || '1' }}
+          SNAPVILLE_VERSION_CODE: ${{ inputs.version_code }}
         run: |
           npm run android:init
           cd android

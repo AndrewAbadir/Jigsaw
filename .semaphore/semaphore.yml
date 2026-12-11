@@ -13,10 +13,13 @@ blocks:
             - checkout
             - sem-version node 22
             - node --check scripts/prepare-android.mjs
+            - node --check scripts/build-mobile.mjs
             - python3 -m py_compile scripts/sync_drive_images.py
             - node tests/stability.test.mjs
             - node tests/assets.test.mjs
             - node tests/cache.test.mjs
-            - npm install --no-save playwright
+            - npm install --no-audit --no-fund --no-save playwright
+            - npm run build:web
+            - node tests/mobile-build.test.mjs
             - npx playwright install --with-deps chromium
             - node tests/picture-drop.e2e.mjs

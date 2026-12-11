@@ -4,7 +4,7 @@
 
 - Android application ID: `com.andrewabadir.snapville`; preserve it if this is an update to an existing Play listing.
 - Capacitor 8 targets Android API 36, which meets the current Google Play target API requirement for app updates.
-- The game currently has no account, analytics, ads, or in-app-purchase SDK in the reviewed source. Progress/settings use local storage. `MY PHOTOS` processes selected images in memory and does not send them to an app endpoint.
+- Progress and settings use local storage. The game contains no advertising, analytics, login, or in-app-purchase SDK. `MY PHOTOS` processes selected images in memory and does not send them to an app endpoint.
 - The background music file is hosted remotely on a CloudFront URL and is requested when music playback is enabled; the hosting service may receive ordinary connection metadata.
 - A 512×512 PNG icon is present at `assets/icon/snapville-512.png`.
 - The Android build workflow can produce a signed AAB candidate when supplied the registered upload key and the next Play version code. The workflow only creates an artifact; it does not submit it to Play.
