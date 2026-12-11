@@ -1,12 +1,21 @@
 version: v1.0
-name: ''
+name: SnapVille CI
 agent:
   machine:
     type: f1-standard-2
     os_image: ubuntu2404
-blocks: []
-v1.0
-name: SnapVille CI
-agent:
-    machine:
-      
+blocks:
+  - name: Regression and browser QA
+    task:
+      jobs:
+        - name: Run project checks
+          commands:
+            - checkout
+            - sem-version node 22
+            - python3 -m py_compile scripts/sync_drive_images.py
+            - node tests/stability.test.mjs
+            - node tests/assets.test.mjs
+            - node tests/cache.test.mjs
+            - npm install --no-save playwright
+            - npx playwright install --with-deps chromium
+            - node tests/picture-drop.e2e.mjs
