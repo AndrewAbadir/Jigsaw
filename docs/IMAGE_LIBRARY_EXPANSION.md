@@ -11,7 +11,7 @@ Snapshot from main commit `489163748a8d92817388ade6c52d3db9be636979`:
 - 543 manifest records and 543 WebP files.
 - 500 active images and 43 retired images.
 - 33 existing image families.
-- 384 active images have item-level source, author, license, and license URL metadata.
+- 384 active images have a source page, author, and license label recorded. Ten of these public-domain records are missing a dedicated license URL and need a metadata follow-up.
 - 116 active legacy Google Drive images do not have item-level license evidence. Their presence in the old library is **not** treated as proof of permission. They are preserved in this expansion work to avoid silently changing existing saves or levels; do not import more Drive files without full rights evidence.
 
 The manifest and existing file IDs remain append-only. Retired files remain available for old saves and album compatibility.
@@ -23,7 +23,7 @@ Every new image must:
 1. Be a strong, recognisable puzzle subject with clear focal detail and good colour/shape variation.
 2. Be square-cropped and exported as WebP at 1024×1024.
 3. Stay at or below 200 KiB, with WebP quality of at least 60.
-4. Carry a unique source ID and source URL, author, exact license and license URL, acquisition date, modification description, SHA-256, and provider.
+4. Carry a unique source ID and source URL, author, exact license and license URL, acquisition date, modification description, SHA-256, provider, and family.
 5. Pass exact SHA-256 and perceptual near-duplicate checks against the whole active library.
 6. Avoid visible watermarks, logos/trademarks, and identifiable people or private property where the necessary releases cannot be confirmed.
 7. Be assigned to a useful family. Keep enough depth in each family for the game's existing eight-image themed-level rule; do not inflate the count with near-duplicates or weak filler.

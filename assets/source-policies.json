@@ -10,7 +10,8 @@
     "totalManifestEntries": 543,
     "activeImages": 500,
     "retiredImages": 43,
-    "activeImagesWithItemLevelLicenseMetadata": 384,
+    "activeImagesWithSourceAuthorAndLicense": 384,
+    "activeImagesMissingLicenseUrl": 10,
     "activeImagesWithoutItemLevelLicenseMetadata": 116,
     "categoryCount": 33
   },
@@ -26,7 +27,8 @@
     "modifications",
     "sha256",
     "webpQuality",
-    "deliveryMode"
+    "deliveryMode",
+    "family"
   ],
   "providers": {
     "pixabay": {

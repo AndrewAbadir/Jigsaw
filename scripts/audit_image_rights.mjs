@@ -8,12 +8,15 @@ const requiredFields = policies.newImageRequiredFields;
 const active = manifest.images.filter((image) =>
   image.status === "ready" && image.qualityStatus !== "retired"
 );
-const hasRights = (image) =>
-  ["sourceUrl", "author", "license", "licenseUrl"].every((key) =>
+const hasItemRights = (image) =>
+  ["sourceUrl", "author", "license"].every((key) =>
     typeof image[key] === "string" && image[key].trim()
   );
-const activeWithRights = active.filter(hasRights);
-const activeWithoutRights = active.filter((image) => !hasRights(image));
+const activeWithRights = active.filter(hasItemRights);
+const activeWithoutRights = active.filter((image) => !hasItemRights(image));
+const activeMissingLicenseUrl = active.filter((image) =>
+  typeof image.licenseUrl !== "string" || !image.licenseUrl.trim()
+);
 const strictNew = process.argv.includes("--strict-new");
 const errors = [];
 const newImages = manifest.images.filter((image) => {
@@ -118,8 +121,9 @@ const report = {
   remainingActiveImages: Math.max(0, policies.target.activeImages - active.length),
   totalManifestEntries: manifest.images.length,
   retiredImages: manifest.images.length - active.length,
-  activeWithItemLevelLicenseMetadata: activeWithRights.length,
-  activeWithoutItemLevelLicenseMetadata: activeWithoutRights.length,
+  activeWithItemLevelSourceAuthorAndLicense: activeWithRights.length,
+  activeMissingLicenseUrl: activeMissingLicenseUrl.length,
+  activeWithoutItemLevelRights: activeWithoutRights.length,
   newImagesAfterBaseline: newImages.length,
   strictNewMode: strictNew,
   newImageErrors: errors
