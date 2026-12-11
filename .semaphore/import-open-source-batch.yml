@@ -1,0 +1,23 @@
+version: v1.0
+name: SnapVille open-source image batch
+agent:
+  machine:
+    type: f1-standard-2
+    os_image: ubuntu2404
+blocks:
+  - name: Import one controlled source batch
+    task:
+      jobs:
+        - name: Import and publish branch
+          commands:
+            - checkout
+            - python3 -m pip install --disable-pip-version-check --no-warn-script-location --no-cache-dir --target /tmp/snapville-python "Pillow>=10.4,<13" "opencv-python-headless>=4.10,<5"
+            - PYTHONPATH=/tmp/snapville-python:scripts python3 scripts/import_open_source_images.py --provider "$SOURCE_PROVIDER" --max-new "$MAX_NEW_IMAGES"
+            - imported="$(python3 -c 'import json; print(json.load(open("assets/open-source-import-report.json"))["importedThisRun"])')"
+            - git config user.name "Semaphore SnapVille importer"
+            - git config user.email "snapville-importer@users.noreply.github.com"
+            - git switch -c "automation/$SOURCE_PROVIDER-image-batch-$SEMAPHORE_WORKFLOW_ID"
+            - git add assets/images assets/list.json assets/open-source-import-report.json
+            - git commit -m "Add $imported curated $SOURCE_PROVIDER images"
+            - git push origin "automation/$SOURCE_PROVIDER-image-batch-$SEMAPHORE_WORKFLOW_ID"
+            - echo "Import branch pushed. Open a PR and wait for SnapVille CI before merging."

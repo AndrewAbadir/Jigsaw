@@ -96,7 +96,7 @@ for (const image of newImages) {
 
   if (
     ["pixabay", "pexels"].includes(image.sourceProvider) &&
-    provider.bulkImportRequiresWrittenPermission &&
+    provider.bulkImportRequiresWrittenPermission !== false &&
     !(typeof image.permissionEvidence === "string" && image.permissionEvidence.trim())
   ) {
     errors.push(id + ": written permission evidence is required for bulk local-library use.");
@@ -104,6 +104,7 @@ for (const image of newImages) {
   if (
     image.sourceProvider === "unsplash" &&
     image.deliveryMode === "bundled-local" &&
+    provider.localBundledLibraryRequiresWrittenPermission !== false &&
     !(typeof image.permissionEvidence === "string" && image.permissionEvidence.trim())
   ) {
     errors.push(id + ": written permission evidence is required before bundling Unsplash images locally.");

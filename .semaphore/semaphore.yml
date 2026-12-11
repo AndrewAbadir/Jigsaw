@@ -16,7 +16,7 @@ blocks:
             - node --check scripts/prepare-android.mjs
             - node --check scripts/build-mobile.mjs
             - node --check scripts/audit_image_rights.mjs
-            - PYTHONPATH=/tmp/snapville-python python3 -m py_compile scripts/sync_drive_images.py scripts/import_commons_images.py
+            - PYTHONPATH=/tmp/snapville-python python3 -m py_compile scripts/sync_drive_images.py scripts/import_commons_images.py scripts/import_open_source_images.py
             - PYTHONPATH=/tmp/snapville-python python3 tests/commons_importer.test.py
             - node tests/stability.test.mjs
             - node tests/assets.test.mjs
@@ -27,3 +27,24 @@ blocks:
             - node tests/mobile-build.test.mjs
             - npx playwright install --with-deps chromium
             - node tests/picture-drop.e2e.mjs
+
+promotions:
+  - name: Import one open-source provider batch
+    pipeline_file: import-open-source-batch.yml
+    parameters:
+      env_vars:
+        - name: SOURCE_PROVIDER
+          description: Provider to import in this controlled batch
+          required: true
+          options:
+            - pixabay
+            - pexels
+            - unsplash
+        - name: MAX_NEW_IMAGES
+          description: Maximum accepted images from this provider
+          required: true
+          default_value: "250"
+          options:
+            - "50"
+            - "100"
+            - "250"
