@@ -9,7 +9,7 @@ function readStored(key){try{return JSON.parse(localStorage.getItem(key)||"null"
 function writeStored(key,value){if(testing||(key==="snapville.album.v1"&&saveSuspended))return;try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 const preferences=readStored(SETTINGS_KEY)||{};
 let language=preferences.language==="ar"?"ar":"en",theme=["forest","sunset","winter"].includes(preferences.theme)?preferences.theme:"classic",volume=Number.isFinite(preferences.volume)?Math.max(0,Math.min(1,preferences.volume)):.24,reducedMotion=preferences.reducedMotion===true,zen=preferences.zen===true;
-const ar={"Music style":"نمط الموسيقى","Existing soundtrack":"الموسيقى الحالية","Harbor piano":"بيانو الميناء","Forest bells":"أجراس الغابة","Winter night":"ليلة شتوية","Winter":"شتوية","Snowfall":"تساقط الثلوج","Your next gift is ready":"هدية اليوم في انتظارك","Collect your daily gift":"استلم هدية دخولك اليومية","Daily gift claimed":"تم استلام هدية اليوم","Weekly postcard contest":"مسابقة البطاقات الأسبوعية","Christmas postcard event":"فعالية بطاقات الكريسماس","Starts December 15":"تبدأ ١٥ ديسمبر","Play this week’s postcard":"العب تحدي هذا الأسبوع","Complete the photo to win coins and a seasonal theme":"أكمل الصورة واربح عملات وخلفية موسمية","Share result":"مشاركة النتيجة","Your best":"أفضل نتيجة","Event reward":"جائزة الفعالية","Score":"النقاط","Pictures":"الصور","Moves":"الحركات","Coins":"العملات","Incoming cards":"البطاقات القادمة","Each column refills from its own stack":"كل عمود يتجدد من مخزونه","✦ HINT":"✦ تلميح","⟳ SHUFFLE":"⟳ خلط","↗ UNWELD":"↗ فصل","↻ RESTART":"↻ إعادة","✦ JOURNEY":"✦ الرحلة","▧ ALBUM":"▧ الألبوم","⚙ SETTINGS":"⚙ الإعدادات","TIME":"الوقت","MOVES":"الحركات","BEST COMBO":"أفضل سلسلة","REWARD":"المكافأة","Completed pictures":"الصور المكتملة","NEXT LEVEL":"المرحلة التالية","Level":"المرحلة","HARD":"صعبة","MIXED":"متنوعة","pictures":"صور","coins":"عملات","4 × 4 NORMAL BOARD":"لوحة عادية ٤ × ٤","6 × 6 HARD BOARD":"لوحة صعبة ٦ × ٦","PICTURE COMPLETE!":"اكتملت الصورة!","EXCELLENT!":"ممتاز!","AMAZING!":"رائع!","UNBELIEVABLE!":"مذهل!","SWAPPED":"تم التبديل","BOARD SHUFFLED":"تم خلط اللوحة","PIECE UNWELDED":"تم فصل القطعة","AUTO UNWELD + SWAP":"فصل وتبديل تلقائي","A PICTURE IS READY!":"الصورة جاهزة!","WELD MATCHING CORNERS TOGETHER":"اجمع الأجزاء المتوافقة","SELECTED WELDED GROUP":"تم اختيار المجموعة","SELECT A WELDED PIECE FIRST":"اختر قطعة ملتحمة أولاً","Turn music off":"إيقاف الموسيقى","Turn music on":"تشغيل الموسيقى","Turn sound effects off":"إيقاف المؤثرات","Turn sound effects on":"تشغيل المؤثرات","Turn vibration off":"إيقاف الاهتزاز","Turn vibration on":"تشغيل الاهتزاز","Picture tile":"قطعة صورة","Empty space":"مكان فارغ","Continue playing":"متابعة اللعب","Settings":"الإعدادات","Journey":"الرحلة","Album":"الألبوم","Music":"الموسيقى","Sound effects":"المؤثرات الصوتية","Vibration":"الاهتزاز","Volume":"مستوى الصوت","Reduced motion":"تقليل الحركة","Language":"اللغة","Theme":"الخلفية","Classic":"كلاسيكية","Forest":"الغابة","Sunset":"الغروب","Your reconstructed photos":"صورك المكتملة","Complete levels to collect photos.":"أكمل المراحل لجمع الصور.","Your next destination":"وجهتك التالية","Explore a new chapter every five levels.":"اكتشف فصلاً جديداً كل خمس مراحل.","Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept.":"إعادة المرحلة الحالية؟ ستُحذف حركاتها وصورها مع الاحتفاظ بالمراحل السابقة والعملات."};
+const ar={"POWER-UPS":"وسائل المساعدة","One free use per level · watch an optional ad to recharge":"استخدام مجاني لكل وسيلة في كل مرحلة · شاهد إعلانًا اختياريًا لإعادة الشحن","SMART MOVE":"حركة ذكية","PICTURE RESCUE":"إنقاذ صورة","REWIND ×3":"تراجع ×٣","FREE ×1":"مجانية ×١","WATCH AD":"شاهد إعلانًا","ANDROID APP":"تطبيق أندرويد","No useful move is available right now":"لا توجد حركة مفيدة متاحة الآن","Rewarded ads are available in the Android app":"الإعلانات المكافئة متاحة في تطبيق أندرويد","Ad not completed · no booster used":"لم يكتمل الإعلان · لم تُستخدم المساعدة","The move was not available · reward saved":"الحركة غير متاحة · تم حفظ المكافأة","Smart move activated":"تم تنفيذ الحركة الذكية","Picture rescued":"تم إنقاذ الصورة","Rewound recent moves":"تم التراجع عن الحركات الأخيرة","Music style":"نمط الموسيقى","Existing soundtrack":"الموسيقى الحالية","Harbor piano":"بيانو الميناء","Forest bells":"أجراس الغابة","Winter night":"ليلة شتوية","Winter":"شتوية","Snowfall":"تساقط الثلوج","Your next gift is ready":"هدية اليوم في انتظارك","Collect your daily gift":"استلم هدية دخولك اليومية","Daily gift claimed":"تم استلام هدية اليوم","Weekly postcard contest":"مسابقة البطاقات الأسبوعية","Christmas postcard event":"فعالية بطاقات الكريسماس","Starts December 15":"تبدأ ١٥ ديسمبر","Play this week’s postcard":"العب تحدي هذا الأسبوع","Complete the photo to win coins and a seasonal theme":"أكمل الصورة واربح عملات وخلفية موسمية","Share result":"مشاركة النتيجة","Your best":"أفضل نتيجة","Event reward":"جائزة الفعالية","Score":"النقاط","Pictures":"الصور","Moves":"الحركات","Coins":"العملات","Incoming cards":"البطاقات القادمة","Each column refills from its own stack":"كل عمود يتجدد من مخزونه","✦ HINT":"✦ تلميح","⟳ SHUFFLE":"⟳ خلط","↗ UNWELD":"↗ فصل","↻ RESTART":"↻ إعادة","✦ JOURNEY":"✦ الرحلة","▧ ALBUM":"▧ الألبوم","⚙ SETTINGS":"⚙ الإعدادات","TIME":"الوقت","MOVES":"الحركات","BEST COMBO":"أفضل سلسلة","REWARD":"المكافأة","Completed pictures":"الصور المكتملة","NEXT LEVEL":"المرحلة التالية","Level":"المرحلة","HARD":"صعبة","MIXED":"متنوعة","pictures":"صور","coins":"عملات","4 × 4 NORMAL BOARD":"لوحة عادية ٤ × ٤","6 × 6 HARD BOARD":"لوحة صعبة ٦ × ٦","PICTURE COMPLETE!":"اكتملت الصورة!","EXCELLENT!":"ممتاز!","AMAZING!":"رائع!","UNBELIEVABLE!":"مذهل!","SWAPPED":"تم التبديل","BOARD SHUFFLED":"تم خلط اللوحة","PIECE UNWELDED":"تم فصل القطعة","AUTO UNWELD + SWAP":"فصل وتبديل تلقائي","A PICTURE IS READY!":"الصورة جاهزة!","WELD MATCHING CORNERS TOGETHER":"اجمع الأجزاء المتوافقة","SELECTED WELDED GROUP":"تم اختيار المجموعة","SELECT A WELDED PIECE FIRST":"اختر قطعة ملتحمة أولاً","Turn music off":"إيقاف الموسيقى","Turn music on":"تشغيل الموسيقى","Turn sound effects off":"إيقاف المؤثرات","Turn sound effects on":"تشغيل المؤثرات","Turn vibration off":"إيقاف الاهتزاز","Turn vibration on":"تشغيل الاهتزاز","Picture tile":"قطعة صورة","Empty space":"مكان فارغ","Continue playing":"متابعة اللعب","Settings":"الإعدادات","Journey":"الرحلة","Album":"الألبوم","Music":"الموسيقى","Sound effects":"المؤثرات الصوتية","Vibration":"الاهتزاز","Volume":"مستوى الصوت","Reduced motion":"تقليل الحركة","Language":"اللغة","Theme":"الخلفية","Classic":"كلاسيكية","Forest":"الغابة","Sunset":"الغروب","Your reconstructed photos":"صورك المكتملة","Complete levels to collect photos.":"أكمل المراحل لجمع الصور.","Your next destination":"وجهتك التالية","Explore a new chapter every five levels.":"اكتشف فصلاً جديداً كل خمس مراحل.","Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept.":"إعادة المرحلة الحالية؟ ستُحذف حركاتها وصورها مع الاحتفاظ بالمراحل السابقة والعملات."};
 const tr=x=>language==="ar"?(ar[x]||x):x;
 const albumStored=readStored("snapville.album.v1");
 let album=new Set(Array.isArray(albumStored)?albumStored.filter(x=>typeof x==="string"):[]);
@@ -101,7 +101,9 @@ let levelScenes = [];
 let rows=4,cols=4,board=[],stacks=[],selectedAnchor=-1,selectedCells=[],score=0,totalClears=0,coins=0,moves=0,combo=0,bestCombo=0,level=1,levelClears=0,locked=false,dragFrom=-1,dragPointer=null,dragState=null,suppressClick=false,gallery=[],pictureUid=0,pieceUid=0,levelStartedAt=Date.now(),currentReward=50,levelMode="mixed",levelTopic="",lastThemedFamily="";
 const releasedWelds=new Set();
 let cascadeTimer=null,levelGeneration=0,levelCompleted=false,booted=false,levelStartScore=0,levelStartClears=0,finishedElapsed=0;
-let saveSuspended=false,undoState=null;
+let saveSuspended=false,undoState=null,undoHistory=[];
+let boosterState=null,boosterBusy=false,initialScrambleQuality={weldEdges:0,nearWindows:0,matches:0};
+const BOOSTER_KEY="snapville.boosters.v1";
 let daily={date:"",clears:0,claimed:false},unlockedThemes=theme==="classic"?["classic"]:["classic",theme],claimedMilestones=new Set();
 let dailyPhotoTimer=null;
 function stopDailyPhotoTimer(){if(dailyPhotoTimer!==null){clearInterval(dailyPhotoTimer);dailyPhotoTimer=null;}}
@@ -131,6 +133,91 @@ function unlockTheme(id){if(!["forest","sunset","winter"].includes(id)||unlocked
 const MILESTONE_REWARDS=Object.freeze([{id:"chapter",metric:"levels",goal:5,reward:30},{id:"collector",metric:"photos",goal:25,reward:50},{id:"explorer",metric:"families",goal:10,reward:75},{id:"master",metric:"levels",goal:25,reward:150}]);
 function milestoneProgress(){const families=new Set(PUZZLE_LIBRARY.filter(x=>album.has(x.id)).map(x=>x.family));return {levels:Math.max(0,level-1),photos:album.size,families:families.size};}
 function claimMilestoneReward(id){const milestone=MILESTONE_REWARDS.find(x=>x.id===id);if(!milestone||claimedMilestones.has(id)||milestoneProgress()[milestone.metric]<milestone.goal)return false;claimedMilestones.add(id);coins+=milestone.reward;saveProgress();updateStats();return true;}
+const BOOSTER_DEFINITIONS=[
+ {id:"smartMove",button:"smartMoveBtn",meta:"smartMoveMeta",label:"SMART MOVE"},
+ {id:"pictureRescue",button:"pictureRescueBtn",meta:"pictureRescueMeta",label:"PICTURE RESCUE"},
+ {id:"rewind",button:"rewindBtn",meta:"rewindMeta",label:"REWIND ×3"}
+];
+function ensureBoosterState(){
+ const saved=readStored(BOOSTER_KEY);
+ if(saved&&saved.level===level&&saved.charges&&typeof saved.charges==="object"){
+  boosterState={level,charges:{smartMove:0,pictureRescue:0,rewind:0}};
+  for(const id of Object.keys(boosterState.charges)){const n=saved.charges[id];boosterState.charges[id]=Number.isSafeInteger(n)?Math.max(0,Math.min(9,n)):0;}
+ }else{boosterState={level,charges:{smartMove:1,pictureRescue:1,rewind:1}};saveBoosterState();}
+}
+function saveBoosterState(){if(boosterState)writeStored(BOOSTER_KEY,boosterState);}
+function smartMoveCandidates(best=findBestNear()){
+ if(!best)return [];
+ const moves=[];
+ for(let q=0;q<4;q++){
+  const target=best.cells[q];
+  if(board[target]?.id===best.id&&board[target]?.q===q)continue;
+  const source=board.findIndex(p=>p?.id===best.id&&p.q===q);
+  if(source>=0&&source!==target&&getComponent(source).length===1)moves.push({source,target});
+ }
+ return moves;
+}
+function canUseBooster(id){
+ if(locked||!boosterState)return false;
+ if(id==="smartMove")return smartMoveCandidates().length>0;
+ if(id==="pictureRescue"){const best=findBestNear();return Boolean(best&&best.count>=3&&smartMoveCandidates(best).length);}
+ if(id==="rewind")return undoHistory.length>0;
+ return false;
+}
+function updateBoosterUI(){
+ const adsAvailable=Boolean(window.snapvilleAds?.isAvailable?.());
+ for(const item of BOOSTER_DEFINITIONS){
+  const button=$(item.button),meta=$(item.meta);if(!button||!meta)continue;
+  const free=Boolean(boosterState&&boosterState.charges[item.id]>0);
+  const name=button.querySelector?.(".booster-name");
+  if(name)name.textContent=bi(item.label,item.id==="smartMove"?"حركة ذكية":item.id==="pictureRescue"?"إنقاذ صورة":"تراجع ×٣");
+  meta.textContent=free?bi("FREE ×1","مجانية ×١"):(adsAvailable?bi("WATCH AD","شاهد إعلانًا"):bi("ANDROID APP","تطبيق أندرويد"));
+  button.disabled=boosterBusy||!canUseBooster(item.id);
+  button.classList.toggle("ad-ready",!free&&adsAvailable);
+  button.setAttribute("aria-label",free?bi(item.label+" · one free use",item.id==="smartMove"?"حركة ذكية · استخدام مجاني":item.id==="pictureRescue"?"إنقاذ صورة · استخدام مجاني":"تراجع ثلاث حركات · استخدام مجاني"):bi("Watch a rewarded ad for "+item.label,item.id==="smartMove"?"شاهد إعلانًا للحصول على حركة ذكية":item.id==="pictureRescue"?"شاهد إعلانًا لإنقاذ صورة":"شاهد إعلانًا للتراجع عن ثلاث حركات"));
+ }
+ const title=$("boostersTitle"),note=$("boostersNote");
+ if(title)title.textContent=bi("POWER-UPS","وسائل المساعدة");
+ if(note)note.textContent=tr("One free use per level · watch an optional ad to recharge");
+}
+async function useBooster(id){
+ if(boosterBusy||!canUseBooster(id))return false;
+ ensureBoosterState();
+ const hasFree=boosterState.charges[id]>0;
+ if(!hasFree){
+  const ads=window.snapvilleAds;
+  if(!ads?.isAvailable?.()){toast("Rewarded ads are available in the Android app");return false;}
+  boosterBusy=true;updateBoosterUI();
+  let earned=false;try{earned=await ads.showRewardedAd();}catch{earned=false;}
+  boosterBusy=false;
+  if(!earned){toast("Ad not completed · no booster used");updateBoosterUI();return false;}
+ }else{boosterState.charges[id]--;saveBoosterState();updateBoosterUI();}
+ const applied=performBooster(id);
+ if(!applied){boosterState.charges[id]++;saveBoosterState();toast(hasFree?"No useful move is available right now":"The move was not available · reward saved");updateBoosterUI();return false;}
+ saveBoosterState();updateBoosterUI();
+ toast(id==="smartMove"?"Smart move activated":id==="pictureRescue"?"Picture rescued":"Rewound recent moves",true);
+ return true;
+}
+function performBooster(id){
+ if(!canUseBooster(id))return false;
+ if(id==="smartMove"||id==="pictureRescue"){
+  const best=findBestNear();if(!best||(id==="pictureRescue"&&best.count<3))return false;
+  for(const move of smartMoveCandidates(best))if(translateGroup(move.source,move.target))return true;
+  return false;
+ }
+ if(id==="rewind")return rewindRecentMoves(3);
+ return false;
+}
+function rewindRecentMoves(limit=3){
+ if(locked||!undoHistory.length)return false;
+ const count=Math.min(limit,undoHistory.length),previous=undoHistory[undoHistory.length-count];
+ undoHistory.length-=count;undoState=null;
+ board=previous.board.slice();stacks=previous.stacks.map(column=>column.slice());moves=previous.moves;combo=previous.combo;
+ releasedWelds.clear();previous.released.forEach(key=>releasedWelds.add(key));
+ selectedAnchor=-1;selectedCells=[];hintCells=[];render();
+ toast(bi("Rewound "+count+" moves","تم التراجع عن "+count+" حركات"));
+ return true;
+}
 
 function cancelCascade(){clearTimeout(cascadeTimer);cascadeTimer=null;levelGeneration++;}
 function saveProgress(){
@@ -156,7 +243,7 @@ function restoreProgress(){
   const decode=p=>{if(p===null)return null;if(!p||!num(p.uid)||p.uid<1||p.uid>d.pieceUid||!num(p.id)||p.id<1||p.id>d.pictureUid||!num(p.q)||p.q>3||!library.has(p.scene)||!d.scenes.includes(p.scene)||seen.has(p.uid)||corners.has(p.id+":"+p.q)|| (ids.has(p.id)&&ids.get(p.id)!==p.scene))throw Error("Invalid saved piece");seen.add(p.uid);corners.add(p.id+":"+p.q);ids.set(p.id,p.scene);const image=library.get(p.scene);return {...p,image,family:image.family,art:"url("+image.file+")"};};
   const nextBoard=d.board.map(decode),nextStacks=d.stacks.map(a=>a.map(decode));
   if(nextStacks.some(a=>a.some(p=>!p))||seen.size!==(d.targetPictures-d.levelClears)*4||[...ids.keys()].some(id=>[0,1,2,3].some(q=>!corners.has(id+":"+q)))||(d.completed&&!(d.levelClears===cfg.pictures&&seen.size===0))||(!d.completed&&!d.pending&&seen.size===0))return false;
-  ({level,score,totalClears,coins,moves,combo,bestCombo,levelClears,rows,cols,targetPictures,currentReward,levelMode,levelTopic,lastThemedFamily,levelStartScore,levelStartClears,pictureUid,pieceUid}=d);claimedMilestones=new Set(Array.isArray(d.claimedMilestones)?d.claimedMilestones.filter(id=>MILESTONE_REWARDS.some(x=>x.id===id)):[]);
+  ({level,score,totalClears,coins,moves,combo,bestCombo,levelClears,rows,cols,targetPictures,currentReward,levelMode,levelTopic,lastThemedFamily,levelStartScore,levelStartClears,pictureUid,pieceUid}=d);claimedMilestones=new Set(Array.isArray(d.claimedMilestones)?d.claimedMilestones.filter(id=>MILESTONE_REWARDS.some(x=>x.id===id)):[]);undoHistory=[];undoState=null;ensureBoosterState();
   board=nextBoard;stacks=nextStacks;levelScenes=d.scenes.map(id=>library.get(id));gallery=d.gallery.slice();levelStartedAt=Date.now()-d.elapsed;finishedElapsed=d.elapsed;
   if(d.daily&&typeof d.daily.date==="string"&&num(d.daily.clears))daily={date:d.daily.date,clears:d.daily.clears,claimed:d.daily.claimed===true};if(Array.isArray(d.unlockedThemes))unlockedThemes=["classic",...d.unlockedThemes.filter(x=>["forest","sunset","winter"].includes(x))];
   levelCompleted=Boolean(d.completed);locked=levelCompleted;releasedWelds.clear();if(Array.isArray(d.released))d.released.filter(k=>typeof k==="string"&&/^\d+:\d+$/.test(k)).forEach(k=>releasedWelds.add(k));pruneReleasedWelds();
@@ -283,6 +370,34 @@ function pickLevelImages(count,levelNumber){
  return {images:shuffleArray(images),mode,topic:"",family:""};
 }
 function shuffleArray(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
+function measureScramble(candidate){
+ const previous=board;board=candidate;
+ let weldEdges=0,nearWindows=0;
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  const i=r*cols+c;
+  if(c<cols-1&&canWeld(board[i],board[i+1],"right"))weldEdges++;
+  if(r<rows-1&&canWeld(board[i],board[i+cols],"down"))weldEdges++;
+ }
+ for(let r=0;r<rows-1;r++)for(let c=0;c<cols-1;c++){
+  const cells=[r*cols+c,r*cols+c+1,(r+1)*cols+c,(r+1)*cols+c+1],pieces=cells.map(i=>board[i]);
+  let best=0;
+  for(const piece of pieces.filter(Boolean))best=Math.max(best,pieces.filter((other,q)=>other&&other.id===piece.id&&other.q===q).length);
+  if(best>=3)nearWindows++;
+ }
+ const matches=findMatches().length;board=previous;
+ return {weldEdges,nearWindows,matches};
+}
+function scrambleNormalBoard(pieces){
+ let best=pieces.slice(),bestQuality={weldEdges:Infinity,nearWindows:Infinity,matches:Infinity},bestScore=Infinity;
+ for(let attempt=0;attempt<48;attempt++){
+  const candidate=shuffleArray(pieces.slice()),quality=measureScramble(candidate);
+  const score=quality.weldEdges*20+quality.nearWindows*8+quality.matches*100;
+  if(score<bestScore){best=candidate;bestQuality=quality;bestScore=score;}
+  if(quality.weldEdges===0&&quality.nearWindows===0&&quality.matches===0)break;
+ }
+ initialScrambleQuality=bestQuality;
+ return best;
+}
 function isHardLevel(n){return n%5===0;}
 function normalLevelNumber(n){return n-Math.floor(n/5);}
 function formatFamilyTitle(family){
@@ -333,7 +448,7 @@ function pruneReleasedWelds(){
  for(const key of releasedWelds)if(!adjacent.has(key))releasedWelds.delete(key);
 }
 function unweldSelectedGroup(){
- undoState=null;
+ undoState=null;undoHistory=[];
  if(locked||selectedAnchor<0||!board[selectedAnchor])return false;
  const group=getComponent(selectedAnchor),neighbors=cellNeighbors(selectedAnchor),seams=[];
  if(group.length<2||!neighbors.length){toast("SELECT A WELDED PIECE FIRST");return false;}
@@ -409,7 +524,7 @@ function animateDragBack(state){
  if(!state)return;[...state.elements,state.frame].filter(Boolean).forEach(el=>{el.style.transition=reducedMotion?"none":"transform 170ms cubic-bezier(.2,.85,.25,1),filter 170ms ease";el.style.transform="translate3d(0,0,0)";el.style.filter="";el.classList.remove("dragging");const clean=()=>{el.style.transition="";el.style.transform="";el.style.filter="";el.style.willChange="";el.style.zIndex="";el.removeEventListener("transitionend",clean);};el.addEventListener("transitionend",clean);setTimeout(clean,240);});
 }
 function setupLevel(){
- cancelCascade();undoState=null;levelCompleted=false;finishedElapsed=0;levelStartScore=score;levelStartClears=totalClears;
+ cancelCascade();undoState=null;undoHistory=[];levelCompleted=false;finishedElapsed=0;levelStartScore=score;levelStartClears=totalClears;
  const cfg=isHardLevel(level)?LEVEL_CONFIG.hard:LEVEL_CONFIG.normal;
  releasedWelds.clear();dragState=null;dragFrom=-1;dragPointer=null;
  rows=cols=cfg.boardSize;
@@ -417,12 +532,13 @@ function setupLevel(){
  board=Array(rows*cols).fill(null);
  stacks=Array.from({length:cols},()=>[]);
  selectedAnchor=-1;selectedCells=[];hintCells=[];locked=false;dragFrom=-1;dragPointer=null;
- moves=0;combo=0;bestCombo=0;levelClears=0;gallery=[];pictureUid=0;pieceUid=0;levelStartedAt=Date.now();
+ moves=0;combo=0;bestCombo=0;levelClears=0;gallery=[];pictureUid=0;pieceUid=0;levelStartedAt=Date.now();ensureBoosterState();
  // Pick without replacement: a picture can appear only once in this level.
  const selection=pickLevelImages(targetPictures,level); levelScenes=selection.images;levelMode=selection.mode;levelTopic=selection.topic; if(levelMode==="themed")lastThemedFamily=selection.family;
  const sets=levelScenes.map(scene=>makeSet(scene));
  const initialPictures=(rows*cols)/4;
- board=shuffleArray(sets.slice(0,initialPictures).flat());
+ const initialPieces=sets.slice(0,initialPictures).flat();
+  board=cfg.boardSize===4?scrambleNormalBoard(initialPieces):shuffleArray(initialPieces);
  // Distribute queued cards evenly, with exactly cfg.cardsPerColumn in every stack.
  const capacity=Array(cols).fill(cfg.cardsPerColumn);
  shuffleArray(sets.slice(initialPictures)).forEach(set=>{
@@ -434,7 +550,7 @@ function setupLevel(){
   set.forEach((piece,i)=>{stacks[columns[i]].push(piece);capacity[columns[i]]--;});
  });
  if(capacity.some(n=>n!==0))throw new Error("Column stacks do not match the configured level length");
- let tries=0;while(findMatches().length&&tries++<100)shuffleArray(board);
+ if(cfg.boardSize!==4){let tries=0;while(findMatches().length&&tries++<100)shuffleArray(board);initialScrambleQuality=measureScramble(board);}
  currentReward=cfg.reward;
  render();
 }
@@ -457,7 +573,7 @@ function translateGroup(anchor,target,applyGravity=true){
   const component=getComponent(cell);
   if(component.length>1)destinationGroups.set(component.join(","),component);
  }
- const snapshot={board:board.slice(),stacks:stacks.map(a=>a.slice()),released:[...releasedWelds],moves,combo};
+ const snapshot={board:board.slice(),stacks:stacks.map(a=>a.slice()),released:[...releasedWelds],moves,combo};undoHistory.push(snapshot);if(undoHistory.length>8)undoHistory.shift();
  const sourceShape=group.slice().sort((a,b)=>a-b).join(",");
  for(const component of destinationGroups.values()){
   const displaced=component.filter(cell=>dstOnly.includes(cell));
@@ -556,7 +672,7 @@ function showChainEffect(count){
  clearTimeout(showChainEffect.timer);showChainEffect.timer=setTimeout(()=>effect.classList.remove("burst"),900);
 }
 function resolveMatches(matches){
- if(locked)return;undoState=null;
+ if(locked)return;undoState=null;undoHistory=[];
  const cells=new Set();matches.forEach(g=>g.forEach(i=>cells.add(i)));if(!cells.size)return;
  locked=true;combo+=matches.length;bestCombo=Math.max(bestCombo,combo);levelClears+=matches.length;totalClears+=matches.length;refreshDaily();daily.clears+=matches.length;
  score+=matches.length*100+(combo>1?combo*50:0);
@@ -597,7 +713,7 @@ function finishLevel(){
  updateStats();$("overlay").classList.add("show");saveProgress();
 }
 function updateStats(){
- $("score").textContent=score.toLocaleString();$("clears").textContent=totalClears;$("moves").textContent=moves;$("coins").textContent=coins.toLocaleString();
+ $("score").textContent=score.toLocaleString();$("clears").textContent=totalClears;$("moves").textContent=moves;$("coins").textContent=coins.toLocaleString();updateBoosterUI();
  const undo=$("undoBtn");if(undo)undo.disabled=locked||!undoState;
  const unweld=$("unweldBtn");if(unweld){const group=selectedAnchor>=0?getComponent(selectedAnchor):[];unweld.disabled=locked||group.length<2;unweld.textContent=group.length>1?tr("↗ UNWELD")+" ("+group.length+")":tr("↗ UNWELD");}
  $("levelTitle").textContent=tr("Level")+" "+level+" · "+(levelMode==="themed"?formatFamilyTitle(levelTopic):tr(isHardLevel(level)?"HARD":"MIXED"));
@@ -614,7 +730,7 @@ window.addEventListener("pagehide",saveProgress);
 $("unweldBtn").onclick=unweldSelectedGroup;
 $("shuffleBtn").onclick=()=>{
  if(locked)return;
- undoState=null;
+ undoState=null;undoHistory=[];
  // Shuffle only singleton pieces; welded components remain intact in place.
  const fixed=new Set(getAllComponents().filter(group=>group.length>1).flat());
  const slots=board.map((p,i)=>p&&!fixed.has(i)?i:-1).filter(i=>i>=0);
@@ -622,17 +738,19 @@ $("shuffleBtn").onclick=()=>{
  pruneReleasedWelds();moves++;combo=0;selectedAnchor=-1;selectedCells=[];hintCells=[];
  const oldRects=captureTileRects();settleAndRefill();const m=findMatches();if(m.length)resolveMatches(m);else{render();animateBoardFrom(oldRects);toast("BOARD SHUFFLED");}
 };
-$("hintBtn").onclick=()=>{
+function showHint(){
  if(locked)return;const matches=findMatches();
  if(matches.length){hintCells=matches[0];render();toast("A PICTURE IS READY!");return;}
  const best=findBestNear();if(best){
-  const options=best.cells.map((cell,q)=>({cell,q,p:board[cell]})).filter(x=>x.p&&x.p.q===x.q);
-  const anchor=options.find(x=>x.p.id===best.id)?.p;
-  let move=null;
-  if(anchor)for(let q=0;q<4;q++){const target=best.cells[q];if(board[target]?.id===anchor.id&&board[target]?.q===q)continue;const source=board.findIndex(p=>p?.id===anchor.id&&p.q===q);if(source>=0&&getComponent(source).length===1){move=[source,target];break;}}
-  hintCells=move||best.cells;render();toast(move?(language==="ar"?"بدّل القطعتين المحددتين":"SWAP THE TWO HIGHLIGHTED TILES"):(language==="ar"?"اقتربت من اكتمال الصورة":"CLOSE! "+best.count+" OF 4 CORNERS"));
+  const move=smartMoveCandidates(best)[0];
+  hintCells=move?[move.source,move.target]:best.cells;render();
+  toast(move?(language==="ar"?"بدّل القطعتين المحددتين":"SWAP THE TWO HIGHLIGHTED TILES"):(language==="ar"?"اقتربت من اكتمال الصورة":"CLOSE! "+best.count+" OF 4 CORNERS"));
  }else toast("WELD MATCHING CORNERS TOGETHER");
-};
+}
+$("hintBtn").onclick=showHint;
+for(const [id,button] of [["smartMove","smartMoveBtn"],["pictureRescue","pictureRescueBtn"],["rewind","rewindBtn"]])$(button).onclick=()=>useBooster(id);
+
+let panelOpener=null;
 let panelOpener=null;
 let previewScene=null;
 const bi=(en,ar)=>language==="ar"?ar:en;
@@ -645,8 +763,8 @@ function showLens(){
 function showGuide(){panelOpener=$("guideBtn");openPanel("Guide");}
 $("undoBtn").onclick=()=>{
  if(locked||!undoState)return;
- const previous=undoState;undoState=null;
- board=previous.board;stacks=previous.stacks;moves=previous.moves;combo=previous.combo;
+ const previous=undoState;undoState=null;if(undoHistory.at(-1)===previous)undoHistory.pop();
+ board=previous.board.slice();stacks=previous.stacks.map(column=>column.slice());moves=previous.moves;combo=previous.combo;
  releasedWelds.clear();previous.released.forEach(k=>releasedWelds.add(k));
  selectedAnchor=-1;selectedCells=[];hintCells=[];render();toast(bi("Move undone","تم التراجع عن الحركة"));
 };
@@ -739,6 +857,7 @@ function openPanel(kind){
   select("Language",[["en","English"],["ar","العربية"]],language,v=>language=v);
   select("Music style",[["classic","Existing soundtrack"],["harbor","Harbor piano"],["forest","Forest bells"],["winter","Winter night"]],musicTrack,v=>{musicTrack=v;if(musicEnabled)startMusic();});
   select("Theme",[["classic","Classic"],["forest","Forest"],["sunset","Sunset"],["winter","Winter"]].filter(([v])=>unlockedThemes.includes(v)),theme,v=>theme=v);
+   if(window.snapvilleAds?.isAvailable?.()){add("h3",bi("Ad privacy","خصوصية الإعلانات"));const privacy=add("button",bi("Privacy choices","خيارات الخصوصية"));privacy.className="wide";privacy.onclick=()=>window.snapvilleAds.showPrivacyOptions().catch(()=>toast(bi("Privacy options are unavailable right now.","خيارات الخصوصية غير متاحة الآن.")));}
   add("h3",language==="ar"?"متجر الخلفيات":"Theme shop");
   for(const [id,name,cost] of [["forest","Forest",100],["sunset","Sunset",100],["winter","Winter",150]])if(!unlockedThemes.includes(id)){const btn=add("button",tr(name)+" · "+cost+" "+tr("coins"));btn.disabled=coins<cost;btn.onclick=()=>{if(unlockTheme(id)){openPanel("Settings");}};}
   add("p",language==="ar"?"العملات تُكتسب من اللعب فقط. لا توجد مدفوعات حقيقية.":"Coins are earned through play only. No real payments.");
@@ -1071,7 +1190,7 @@ async function startMyPhotos(files){
  };
  input.onchange=()=>startMyPhotos(input.files).catch(e=>console.warn(e));
 })();
-bootGame().catch(error=>{
+bootGame().then(()=>{if(window.snapvilleAds?.isAvailable?.())void window.snapvilleAds.prepare();}).catch(error=>{
  console.error("SnapVille could not initialize:",error);
  $("board").innerHTML="<p style='grid-column:1/-1;text-align:center;color:#704f32;padding:24px 12px'>Could not load the puzzle pictures. Please reload the game.</p>";
 });

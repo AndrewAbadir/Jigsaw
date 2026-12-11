@@ -1,21 +1,6 @@
 name: SnapVille Android Build
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "index.html"
-      - "tests/**"
-      - "assets/**"
-      - "scripts/build-mobile.mjs"
-      - "scripts/init-android.mjs"
-      - "scripts/prepare-android.mjs"
-      - "README.md"
-      - ".gitignore"
-      - "package.json"
-      - "capacitor.config.json"
-      - "ANDROID.md"
-      - ".github/workflows/android-build.yml"
   workflow_dispatch:
     inputs:
       version_code:
@@ -44,6 +29,8 @@ jobs:
           SNAPVILLE_UPLOAD_STORE_PASSWORD: ${{ secrets.SNAPVILLE_UPLOAD_STORE_PASSWORD }}
           SNAPVILLE_UPLOAD_KEY_ALIAS: ${{ secrets.SNAPVILLE_UPLOAD_KEY_ALIAS }}
           SNAPVILLE_UPLOAD_KEY_PASSWORD: ${{ secrets.SNAPVILLE_UPLOAD_KEY_PASSWORD }}
+          SNAPVILLE_ADMOB_APP_ID: ${{ secrets.SNAPVILLE_ADMOB_APP_ID }}
+          SNAPVILLE_REWARDED_AD_UNIT_ID: ${{ secrets.SNAPVILLE_REWARDED_AD_UNIT_ID }}
         run: |
           set -euo pipefail
           [[ "$SNAPVILLE_VERSION_CODE" =~ ^[1-9][0-9]*$ ]] || { echo "::error::version_code must be a positive integer."; exit 1; }
@@ -51,6 +38,10 @@ jobs:
           test -n "$SNAPVILLE_UPLOAD_STORE_PASSWORD" || { echo "::error::Set SNAPVILLE_UPLOAD_STORE_PASSWORD in repository Actions secrets."; exit 1; }
           test -n "$SNAPVILLE_UPLOAD_KEY_ALIAS" || { echo "::error::Set SNAPVILLE_UPLOAD_KEY_ALIAS in repository Actions secrets."; exit 1; }
           test -n "$SNAPVILLE_UPLOAD_KEY_PASSWORD" || { echo "::error::Set SNAPVILLE_UPLOAD_KEY_PASSWORD in repository Actions secrets."; exit 1; }
+          [[ "$SNAPVILLE_ADMOB_APP_ID" =~ ^ca-app-pub-[0-9]{16}~[0-9]{10}$ ]] || { echo "::error::Set a valid production SNAPVILLE_ADMOB_APP_ID."; exit 1; }
+          [[ "$SNAPVILLE_REWARDED_AD_UNIT_ID" =~ ^ca-app-pub-[0-9]{16}\/[0-9]{10}$ ]] || { echo "::error::Set a valid production SNAPVILLE_REWARDED_AD_UNIT_ID."; exit 1; }
+          test "$SNAPVILLE_ADMOB_APP_ID" != "ca-app-pub-3940256099942544~3347511713" || { echo "::error::Google test app ID cannot be used for a Play candidate."; exit 1; }
+          test "$SNAPVILLE_REWARDED_AD_UNIT_ID" != "ca-app-pub-3940256099942544/5224354917" || { echo "::error::Google test ad unit cannot be used for a Play candidate."; exit 1; }
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -78,7 +69,9 @@ jobs:
 
       - name: Package game and generate Android project
         env:
-          SNAPVILLE_VERSION_CODE: ${{ github.event_name == 'workflow_dispatch' && inputs.version_code || '1' }}
+          SNAPVILLE_VERSION_CODE: ${{ inputs.version_code }}
+          SNAPVILLE_ADMOB_APP_ID: ${{ secrets.SNAPVILLE_ADMOB_APP_ID }}
+          SNAPVILLE_REWARDED_AD_UNIT_ID: ${{ secrets.SNAPVILLE_REWARDED_AD_UNIT_ID }}
         run: |
           npm run android:init
           cd android

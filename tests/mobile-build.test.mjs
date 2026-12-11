@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const html=fs.readFileSync("www/index.html","utf8");
+const configSource=fs.readFileSync("www/assets/snapville-admob-config.js","utf8");
+const bundle=fs.readFileSync("www/assets/snapville-admob.js","utf8");
+const marker="window.SNAPVILLE_AD_CONFIG = Object.freeze(";
+assert.ok(configSource.startsWith(marker),"Android AdMob build config must be generated");
+const config=JSON.parse(configSource.slice(marker.length,configSource.lastIndexOf(");")));
+assert.equal(config.appId,"ca-app-pub-3940256099942544~3347511713");
+assert.equal(config.rewardedAdUnitId,"ca-app-pub-3940256099942544/5224354917");
+assert.equal(config.testMode,true,"CI and preview builds must use test ads");
+const configTag=html.indexOf("assets/snapville-admob-config.js");
+const bridgeTag=html.indexOf("assets/snapville-admob.js");
+const gameTag=html.indexOf("assets/snapville.js");
+assert.ok(configTag>=0&&bridgeTag>configTag&&gameTag>bridgeTag,"AdMob config and bridge must load before the game script");
+assert.ok(bundle.includes("prepareRewardVideoAd"),"Native bridge must prepare rewarded ads");
+assert.ok(bundle.includes("showRewardVideoAd"),"Native bridge must show rewarded ads");
+assert.ok(bundle.includes("showConsentForm"),"Native bridge must request UMP consent when required");
+assert.ok(bundle.includes("showPrivacyOptionsForm"),"Native bridge must expose privacy options");
+console.log("PASS: Android-only AdMob bridge is bundled before the game, with UMP consent and Google test IDs");

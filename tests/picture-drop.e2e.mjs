@@ -78,6 +78,10 @@ try{
   }
   if(await desktop.locator("#board .tile").count()!==16)throw new Error("Normal board must contain 16 cells");
   if(await desktop.locator("#decks .deck").count()!==4)throw new Error("Normal mode must have 4 column stacks");
+  if(await desktop.locator(".booster-btn").count()!==3)throw new Error("Three power-ups must be visible");
+  if(!(await desktop.locator("#smartMoveBtn").textContent()).includes("FREE"))throw new Error("Smart Move must start with one free charge");
+  if(await desktop.locator("#pictureRescueBtn").isEnabled())throw new Error("Picture Rescue must remain locked until a picture is nearly complete");
+  if(await desktop.locator("#rewindBtn").isEnabled())throw new Error("Rewind must remain locked until at least one move is made");
   if(await desktop.locator(".preview-row, .incoming, .qtag").count()!==0)throw new Error("Old preview row or corner labels remain");
   const horizontal=await desktop.evaluate(()=>window.__pictureDropTest.seedHorizontalWeldCase());
   if(horizontal.group.join(",")!=="5,6")throw new Error("Correct horizontal half-picture neighbors must weld immediately");
