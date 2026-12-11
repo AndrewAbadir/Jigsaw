@@ -345,6 +345,8 @@ try{
   await player.locator("#homeBtn").click();
   if(await player.locator("#panelTitle").textContent()!=="الرحلة")throw new Error("Journey panel missing");
   if(await player.locator(".milestone").count()!==4)throw new Error("Milestones missing");
+   if(await player.locator(".milestone-claim").count()!==4)throw new Error("Milestone reward claim controls missing");
+   if(await player.locator(".milestone-claim:not([disabled])").count()!==0)throw new Error("Milestone rewards must stay locked until their goals are reached");
   if(await player.locator(".world-card").count()!==1)throw new Error("World chapter missing");
   await player.keyboard.press("Escape");
   await player.locator("#lensBtn").click();
