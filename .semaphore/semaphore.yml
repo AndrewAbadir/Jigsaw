@@ -49,5 +49,14 @@ promotions:
             - "100"
             - "250"
 
-  - name: Import Wikimedia Commons batch
+  - name: Import one Wikimedia Commons batch
     pipeline_file: import-wikimedia-batch.yml
+    parameters:
+      env_vars:
+        - name: MAX_NEW_IMAGES
+          description: Maximum accepted Wikimedia images in this controlled batch
+          required: true
+          default_value: "100"
+          options:
+            - "50"
+            - "100"

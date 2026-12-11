@@ -5,20 +5,19 @@ agent:
     type: f1-standard-2
     os_image: ubuntu2404
 blocks:
-  - name: Import 250 Wikimedia images
+  - name: Import one Wikimedia Commons batch
     task:
       jobs:
-        - name: Import three controlled Commons batches
+        - name: Import and publish one controlled Commons batch
           commands:
             - checkout
             - python3 -m pip install --disable-pip-version-check --no-warn-script-location --no-cache-dir --target /tmp/snapville-python "Pillow>=10.4,<13" "opencv-python-headless>=4.10,<5"
-            - PYTHONPATH=/tmp/snapville-python:scripts python3 scripts/import_commons_images.py --max-new 100 --scan-pool 400 --max-scan-pages 6
-            - PYTHONPATH=/tmp/snapville-python:scripts python3 scripts/import_commons_images.py --max-new 100 --scan-pool 400 --max-scan-pages 6
-            - PYTHONPATH=/tmp/snapville-python:scripts python3 scripts/import_commons_images.py --max-new 50 --scan-pool 300 --max-scan-pages 4
+            - PYTHONPATH=/tmp/snapville-python:scripts python3 scripts/import_commons_images.py --max-new "$MAX_NEW_IMAGES" --scan-pool 400 --max-scan-pages 6
+            - imported="$(python3 -c 'import json; print(json.load(open("assets/commons-import-report.json"))["importedThisRun"])')"
             - git config user.name "Semaphore SnapVille importer"
             - git config user.email "snapville-importer@users.noreply.github.com"
             - git switch -c "automation/wikimedia-image-batch-$SEMAPHORE_WORKFLOW_ID"
             - git add assets/images assets/list.json assets/commons-import-state.json assets/commons-import-report.json
-            - git commit -m "Add 250 curated Wikimedia Commons images"
+            - git commit -m "Add $imported curated Wikimedia Commons images"
             - git push origin "automation/wikimedia-image-batch-$SEMAPHORE_WORKFLOW_ID"
             - echo "Wikimedia branch pushed. Open a PR and wait for SnapVille CI before merging."
