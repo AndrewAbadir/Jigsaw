@@ -47,7 +47,8 @@
         "showSourceWhenDisplayingApiSearchResults": true
       },
       "attributionRequired": false,
-      "attributionRecommended": true
+      "attributionRecommended": true,
+      "batchTarget": 250
     },
     "pexels": {
       "displayName": "Pexels",
@@ -64,7 +65,8 @@
         "systematicBulkCopyingAllowed": false
       },
       "attributionRequired": false,
-      "attributionRecommended": true
+      "attributionRecommended": true,
+      "batchTarget": 250
     },
     "unsplash": {
       "displayName": "Unsplash",
@@ -82,7 +84,8 @@
         "apiDesignedForNonAutomatedHighQualityExperiences": true
       },
       "attributionRequired": true,
-      "attributionRecommended": true
+      "attributionRecommended": true,
+      "batchTarget": 250
     },
     "wikimedia_commons": {
       "displayName": "Wikimedia Commons",
@@ -123,7 +126,8 @@
         "apiDelaySeconds": 0.4,
         "metadataBatchSize": 10,
         "automaticRetries": true
-      }
+      },
+      "batchTarget": 250
     }
   },
   "projectRules": {
@@ -139,9 +143,18 @@
     "requireSha256": true,
     "requireExactAndPerceptualDeduplication": true,
     "avoidRecognizableTrademarksAndUnreleasedPeople": true,
-    "excludePeopleAndPortraitCategories": true,
+    "excludePeopleAndPortraitCategories": false,
     "excludeLogosAndTrademarks": true,
     "excludeVisibleHumanFaces": true,
-    "faceScanVersion": "opencv-resnet10-ssd-face-v1-confidence-0.60:no-detections"
+    "faceScanVersion": "opencv-resnet10-ssd-face-v1-confidence-0.60:no-detections",
+    "excludePortraitCategories": true,
+    "allowNonFaceHumanScenes": true,
+    "facePolicy": "Reject clearly visible recognizable human faces; body-only, rear-view, cropped, or face-obscured scenes remain eligible after rights and trademark review."
+  },
+  "sourceBatchTargets": {
+    "pixabay": 250,
+    "pexels": 250,
+    "unsplash": 250,
+    "wikimedia_commons": 250
   }
 }

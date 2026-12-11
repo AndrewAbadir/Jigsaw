@@ -41,6 +41,13 @@ class CommonsImporterTests(unittest.TestCase):
         self.assertIsNone(commons.classify_family(["Portraits"], "File:Portrait.jpg"))
         self.assertIsNone(commons.classify_family(["Logos"], "File:Logo.jpg"))
 
+    def test_classifies_face_free_human_scenes_without_treating_people_as_forbidden(self):
+        self.assertEqual(
+            commons.classify_family(["People photographed from behind"], "Person rear view"),
+            "people_lifestyle",
+        )
+        self.assertIsNone(commons.classify_family(["Portraits"], "Portrait of a person"))
+
     def test_webp_encoding_meets_resolution_and_size_contract(self):
         source = Image.new("RGB", (1600, 1200), (80, 130, 180))
         data, quality = commons.encode_webp(source)

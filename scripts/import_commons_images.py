@@ -98,10 +98,10 @@ FAMILY_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("sports", ("sport", "football", "soccer", "basketball", "tennis", "athletics", "stadium")),
     ("buildings", ("architecture", "building", "cityscape", "church", "cathedral", "temple", "tower", "interior")),
     ("travel", ("landmark", "monument", "tourism", "travel", "village", "town", "settlement", "place")),
+    ("people_lifestyle", ("people", "person", "human", "silhouette", "back view", "rear view", "hands", "feet", "body")),
 ]
 EXCLUDED_TERMS = (
-    "portrait", "portraits", "people", "person", "human subjects", "human beings",
-    "celebrity", "singer", "actor", "actress", "politician", "wedding",
+    "portrait", "portraits", "celebrity", "singer", "actor", "actress", "politician", "wedding",
     "logo", "logos", "trademark", "brand", "advertisement", "advertising",
     "poster", "flag", "coat of arms", "emblem", "painting", "paintings",
     "sculpture", "sculptures", "screenshot", "screenshots", "map", "maps",
@@ -172,6 +172,7 @@ def canonical_license_url(name: str, supplied: str) -> str:
 
 
 def classify_family(categories: list[str], title: str) -> str | None:
+    """Classify non-face human scenes too; the neural face gate remains authoritative."""
     text = " ".join([title, *categories]).replace("_", " ").lower()
     if any(term in text for term in EXCLUDED_TERMS):
         return None
