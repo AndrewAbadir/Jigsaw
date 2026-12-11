@@ -28,7 +28,7 @@ Every new image must:
 6. Reject every image with a visible real human face. Candidate metadata must exclude people/portrait categories, and the full-resolution source must pass both frontal- and profile-face detection before import.
 7. Avoid visible watermarks, logos/trademarks, and identifiable people or private property where the necessary releases cannot be confirmed.
 8. Treat automated face detection as a conservative filter, not a guarantee: visually review every proposed batch before merging it.
-7. Be assigned to a useful family. Keep enough depth in each family for the game's existing eight-image themed-level rule; do not inflate the count with near-duplicates or weak filler.
+9. Be assigned to a useful family. Keep enough depth in each family for the game's existing eight-image themed-level rule; do not inflate the count with near-duplicates or weak filler.
 
 ## Provider-specific rights gates
 
@@ -86,8 +86,8 @@ Official references:
 ## Expansion plan
 
 1. Obtain and retain written bulk-use permission from Pixabay and Pexels, and written approval from Unsplash for local bundled assets if that source is to be used at scale.
-2. Build a manually curated candidate list by subject family; do not use a crawler or bulk API export.
-3. Review candidate pages and depicted third-party rights before download. Prefer landscapes, wildlife, plants, food, seascapes, and architecture without visible brands or people lacking releases.
+2. Use Wikimedia Commons' official Action API for Featured Pictures in small, sequential batches; never scrape pages, run parallel bulk downloads, or bypass rate limits.
+3. Review each candidate's source page, author, license, and depicted third-party rights before merge. Prefer landscapes, wildlife, plants, food, seascapes, and architecture without visible brands or people lacking releases.
 4. Import only approved candidates in small, reviewable batches. Store the permission evidence with the source record.
 5. Process to the established WebP size budget; visually inspect thumbnails and reject weak images, duplicates, watermarks, and near-duplicates.
 6. Keep a balanced family distribution, prioritising underfilled existing families before creating new ones.
