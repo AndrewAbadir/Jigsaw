@@ -72,8 +72,16 @@ Official references:
 
 Commons remains a viable additional source where each file's own license allows the intended use. Keep item-level attribution and license details; apply CC BY / CC BY-SA attribution and share-alike obligations where applicable. Do not assume every Commons file is public domain.
 
-Official reference:
+Operational safeguards:
+- Use a descriptive User-Agent and sequential requests.
+- Keep request volume below Wikimedia's published per-minute limit.
+- Respect 429/503 Retry-After values; when the requested wait is long, persist the pending queue and defer to a later scheduled run instead of retrying early.
+- Use the Action API's maxlag parameter and exponential backoff.
+
+Official references:
 - https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia
+- https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits
+- https://www.mediawiki.org/wiki/API:Etiquette
 
 ## Expansion plan
 

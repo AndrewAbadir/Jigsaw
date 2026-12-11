@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/import-commons-images.yml"
       - "assets/commons-import-state.json"
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       max_images:
@@ -56,9 +58,9 @@ jobs:
 
       - name: Import and process a curated batch
         env:
-          MAX_NEW_IMAGES: ${{ inputs.max_images || '80' }}
+          MAX_NEW_IMAGES: ${{ inputs.max_images || '40' }}
         run: |
-          python scripts/import_commons_images.py --max-new "$MAX_NEW_IMAGES" --scan-pool 240 --max-scan-pages 4
+          python scripts/import_commons_images.py --max-new "$MAX_NEW_IMAGES" --scan-pool 180 --max-scan-pages 3
 
       - name: Create a reviewable image batch PR
         env:
@@ -66,8 +68,8 @@ jobs:
         run: |
           imported="$(python -c 'import json; print(json.load(open("assets/commons-import-report.json"))["importedThisRun"])')"
           if [ "$imported" -eq 0 ]; then
-            echo "No eligible images were imported. No empty PR will be created."
-            exit 1
+            echo "No eligible images were imported. The scheduled run will retry later; no empty PR will be created."
+            exit 0
           fi
           git add assets/images assets/list.json assets/commons-import-state.json assets/commons-import-report.json
           branch="automation/commons-image-batch-$GITHUB_RUN_NUMBER"

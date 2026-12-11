@@ -80,6 +80,28 @@ class CommonsImporterTests(unittest.TestCase):
         }):
             self.assertEqual(commons.detect_human_faces(Image.new("RGB", (128, 128))), [])
 
+    def test_retry_after_supports_seconds_and_http_dates(self):
+        self.assertEqual(commons.retry_after_delay({"Retry-After": "90"}), 90.0)
+        self.assertGreaterEqual(commons.retry_after_delay({"Retry-After": "0"}), 5.0)
+
+    def test_long_download_retry_after_defers_instead_of_ignoring_server_wait(self):
+        def rate_limited(request, timeout):
+            raise commons.urllib.error.HTTPError(request.full_url, 429, "Too Many Requests", {"Retry-After": "120"}, None)
+
+        with patch.object(commons.urllib.request, "urlopen", side_effect=rate_limited):
+            with self.assertRaises(commons.RateLimitDeferred) as raised:
+                commons.download_bytes("https://upload.wikimedia.org/test.jpg")
+        self.assertEqual(raised.exception.retry_after_seconds, 120.0)
+
+    def test_long_api_retry_after_defers_without_retrying_early(self):
+        def rate_limited(request, timeout):
+            raise commons.urllib.error.HTTPError(request.full_url, 429, "Too Many Requests", {"Retry-After": "120"}, None)
+
+        with patch.object(commons.urllib.request, "urlopen", side_effect=rate_limited):
+            with self.assertRaises(commons.RateLimitDeferred) as raised:
+                commons.api_get({"action": "query"})
+        self.assertEqual(raised.exception.retry_after_seconds, 120.0)
+
     def test_download_retries_rate_limited_response(self):
         calls = {"count": 0}
         class Response:
