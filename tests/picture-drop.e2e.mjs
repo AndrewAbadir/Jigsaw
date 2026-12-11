@@ -360,7 +360,7 @@ try{
   await player.keyboard.press("Escape");
   if(await player.locator("#guideBtn").evaluate(el=>document.activeElement!==el))throw new Error("Dialog focus not restored");
   await player.locator("#homeBtn").click();
-  await player.locator(".daily-launch").click();
+  await player.locator(".daily-photo-entry").click();
   const dailyTiles=player.locator(".daily-photo-tile");
   if(await dailyTiles.count()!==9)throw new Error("Daily 3x3 photo challenge missing");
   const initial=await dailyTiles.evaluateAll(els=>els.map(e=>Number(e.getAttribute("aria-label").split(" ").at(-1))));
