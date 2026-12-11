@@ -11,7 +11,7 @@ on:
       max_images:
         description: "Maximum number of Commons images to add in this batch"
         required: false
-        default: "80"
+        default: "40"
         type: choice
         options: ["20", "40", "60", "80", "100"]
 
@@ -89,4 +89,7 @@ jobs:
 
           Please allow Semaphore regression checks to complete before merging.
           EOF
-          gh pr create --base main --head "$branch" --title "SnapVille: Commons image batch ($imported images)" --body-file /tmp/commons-pr-body.md --draft
+          if ! gh pr create --base main --head "$branch" --title "SnapVille: Commons image batch ($imported images)" --body-file /tmp/commons-pr-body.md --draft; then
+            echo "::warning::GitHub Actions could not create a PR with its token. The image batch branch was pushed and must be opened as a PR by the repository maintainer."
+            echo "Create PR: https://github.com/$GITHUB_REPOSITORY/pull/new/$branch"
+          fi

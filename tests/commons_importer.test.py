@@ -80,6 +80,26 @@ class CommonsImporterTests(unittest.TestCase):
         }):
             self.assertEqual(commons.detect_human_faces(Image.new("RGB", (128, 128))), [])
 
+    def test_download_retries_rate_limited_response(self):
+        calls = {"count": 0}
+        class Response:
+            def __enter__(self):
+                return self
+            def __exit__(self, exc_type, exc, tb):
+                return False
+            def read(self, limit):
+                return b"image-bytes"
+
+        def fake_urlopen(request, timeout):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                raise commons.urllib.error.HTTPError(request.full_url, 429, "Too Many Requests", {"Retry-After": "0"}, None)
+            return Response()
+
+        with patch.object(commons.urllib.request, "urlopen", side_effect=fake_urlopen), patch.object(commons.time, "sleep"):
+            self.assertEqual(commons.download_bytes("https://upload.wikimedia.org/test.jpg"), b"image-bytes")
+        self.assertEqual(calls["count"], 2)
+
     def test_existing_ids_are_append_only(self):
         images = [{"id": "puzzle-543"}, {"id": "puzzle-100", "qualityStatus": "retired"}, {"id": "other"}]
         self.assertEqual(commons.next_image_number(images), 544)

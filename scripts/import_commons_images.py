@@ -399,16 +399,38 @@ def scan_featured_category(state: dict[str, Any], existing_ids: set[str], pool_t
     return queue, next_state, pages_scanned
 
 
-def download_bytes(url: str) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        data = response.read(MAX_DOWNLOAD_BYTES + 1)
-    if len(data) > MAX_DOWNLOAD_BYTES:
-        raise ValueError("Source thumbnail exceeds 20 MiB.")
-    if not data:
-        raise ValueError("Empty image response.")
-    return data
+RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
+DOWNLOAD_DELAY_SECONDS = 3.0
 
+
+def download_bytes(url: str, attempts: int = 3) -> bytes:
+    """Download with polite pacing and bounded retries for Wikimedia throttling."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                data = response.read(MAX_DOWNLOAD_BYTES + 1)
+            if len(data) > MAX_DOWNLOAD_BYTES:
+                raise ValueError("Source thumbnail exceeds 20 MiB.")
+            if not data:
+                raise ValueError("Empty image response.")
+            time.sleep(DOWNLOAD_DELAY_SECONDS)
+            return data
+        except urllib.error.HTTPError as error:
+            if error.code not in RETRYABLE_HTTP_CODES or attempt == attempts - 1:
+                raise
+            retry_after = error.headers.get("Retry-After") if error.headers else None
+            try:
+                advertised = float(retry_after) if retry_after else 0.0
+            except (TypeError, ValueError):
+                advertised = 0.0
+            delay = max(5.0, advertised) if error.code == 429 else max(2.0, 2 ** attempt)
+            time.sleep(min(60.0, delay))
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == attempts - 1:
+                raise
+            time.sleep(min(60.0, max(3.0, 2 ** attempt)))
+    raise RuntimeError("Wikimedia image download retries exhausted.")
 
 def load_manifest() -> dict[str, Any]:
     data = read_json(MANIFEST_PATH, {"library": "SnapVille", "version": 2, "images": []})
@@ -488,7 +510,7 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     remaining: list[dict[str, Any]] = []
 
-    for candidate in queue:
+    for candidate_index, candidate in enumerate(queue):
         if imported >= max_new:
             remaining.append(candidate)
             continue
@@ -555,7 +577,25 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
             imported += 1
             image_number += 1
             print(f"IMPORTED {image_id}: {candidate['title']} [{candidate['family']}] {len(webp_data)} bytes")
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError, UnidentifiedImageError) as error:
+        except urllib.error.HTTPError as error:
+            if error.code == 429:
+                remaining.append(candidate)
+                remaining.extend(queue[candidate_index + 1:])
+                ignored["rate_limit_stop_and_requeue"] += 1
+                print(f"STOP BATCH after HTTP 429; requeued {len(queue) - candidate_index} candidates.")
+                break
+            if error.code in RETRYABLE_HTTP_CODES:
+                remaining.append(candidate)
+                ignored["transient_download_failures_queued"] += 1
+                print(f"REQUEUE after HTTP {error.code}: {candidate.get('sourceName', candidate.get('sourceId'))}")
+            else:
+                ignored["download_or_processing_failed"] += 1
+                print(f"SKIP {candidate.get('sourceName', candidate.get('sourceId'))}: {error}")
+        except (urllib.error.URLError, TimeoutError) as error:
+            remaining.append(candidate)
+            ignored["transient_download_failures_queued"] += 1
+            print(f"REQUEUE after temporary network error: {candidate.get('sourceName', candidate.get('sourceId'))}: {error}")
+        except (OSError, ValueError, UnidentifiedImageError) as error:
             ignored["download_or_processing_failed"] += 1
             print(f"SKIP {candidate.get('sourceName', candidate.get('sourceId'))}: {error}")
 
