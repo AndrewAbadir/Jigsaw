@@ -369,22 +369,25 @@ def fetch_metadata(titles: list[str]) -> list[dict[str, Any]]:
     return result
 
 
-def balanced_queue(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def balanced_queue(items: list[dict[str, Any]], current_counts: dict[str, int] | None = None) -> list[dict[str, Any]]:
     by_family: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    counts: dict[str, int] = defaultdict(int, current_counts or {})
     for item in items:
         by_family[item["family"]].append(item)
     for family in by_family:
         by_family[family].sort(key=lambda item: (item["title"].lower(), item["sourceId"]))
     ordered: list[dict[str, Any]] = []
-    families = sorted(by_family)
-    while any(by_family.values()):
-        for family in families:
-            if by_family[family]:
-                ordered.append(by_family[family].pop(0))
+    while True:
+        available = [family for family, candidates in by_family.items() if candidates]
+        if not available:
+            break
+        family = min(available, key=lambda name: (counts[name], name))
+        ordered.append(by_family[family].pop(0))
+        counts[family] += 1
     return ordered
 
 
-def scan_featured_category(state: dict[str, Any], existing_ids: set[str], pool_target: int, max_pages: int) -> tuple[list[dict[str, Any]], dict[str, Any], int]:
+def scan_featured_category(state: dict[str, Any], existing_ids: set[str], pool_target: int, max_pages: int, current_counts: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], dict[str, Any], int]:
     pending = list(state.get("pending", []))
     continuation = state.get("continue")
     exhausted = bool(state.get("exhausted", False))
@@ -420,7 +423,7 @@ def scan_featured_category(state: dict[str, Any], existing_ids: set[str], pool_t
         pages_scanned += 1
         print(f"Commons scan page {pages_scanned}: {len(members)} file records, {len(eligible)} eligible candidates.")
 
-    queue = balanced_queue(list(eligible.values()))
+    queue = balanced_queue(list(eligible.values()), current_counts)
     next_state = {
         "category": CATEGORY,
         "continue": continuation,
@@ -583,8 +586,17 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
         return report
 
     deferred_until: str | None = None
+    current_family_counts: dict[str, int] = defaultdict(int)
+    for item in images:
+        if item.get("status") == "ready" and item.get("qualityStatus") != "retired":
+            family = str(item.get("family", ""))
+            if family:
+                current_family_counts[family] += 1
+
     try:
-        queue, next_state, pages_scanned = scan_featured_category(state, existing_ids, scan_pool, max_scan_pages)
+        queue, next_state, pages_scanned = scan_featured_category(
+            state, existing_ids, scan_pool, max_scan_pages, dict(current_family_counts)
+        )
     except RateLimitDeferred as error:
         deferred_until = (datetime.now(timezone.utc) + timedelta(seconds=error.retry_after_seconds)).isoformat()
         state["notBefore"] = deferred_until

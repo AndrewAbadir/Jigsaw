@@ -139,6 +139,21 @@ class CommonsImporterTests(unittest.TestCase):
             self.assertEqual(commons.download_bytes("https://upload.wikimedia.org/test.jpg"), b"image-bytes")
         self.assertEqual(calls["count"], 2)
 
+    def test_balanced_queue_prioritizes_underfilled_image_families(self):
+        candidates = [
+            {"family": "birds", "title": "Bird A", "sourceId": "b1"},
+            {"family": "birds", "title": "Bird B", "sourceId": "b2"},
+            {"family": "desert", "title": "Desert A", "sourceId": "d1"},
+            {"family": "desert", "title": "Desert B", "sourceId": "d2"},
+            {"family": "old_streets", "title": "Street A", "sourceId": "s1"},
+            {"family": "old_streets", "title": "Street B", "sourceId": "s2"},
+        ]
+        ordered = commons.balanced_queue(candidates, {"birds": 40, "desert": 2, "old_streets": 1})
+        self.assertEqual(ordered[0]["family"], "old_streets")
+        self.assertEqual(ordered[1]["family"], "desert")
+        self.assertEqual(ordered[2]["family"], "old_streets")
+        self.assertEqual({item["sourceId"] for item in ordered}, {"b1", "b2", "d1", "d2", "s1", "s2"})
+
     def test_existing_ids_are_append_only(self):
         images = [{"id": "puzzle-543"}, {"id": "puzzle-100", "qualityStatus": "retired"}, {"id": "other"}]
         self.assertEqual(commons.next_image_number(images), 544)
