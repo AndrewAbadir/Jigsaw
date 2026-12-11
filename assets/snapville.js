@@ -614,7 +614,7 @@ function openPanel(kind){
  }else if(kind==="DailyPhoto"){
   $("panelTitle").textContent=bi("Daily photo challenge","تحدي صورة اليوم");
   const date=dateKey(),pool=activePhotos().filter(x=>x.id.startsWith("puzzle-")).slice().sort((a,b)=>a.id.localeCompare(b.id));
-  if(!pool.length){add("p","Photos are currently unavailable.");return;}
+  if(!pool.length){add("p",bi("Photos are currently unavailable.","الصور غير متاحة حالياً."));return;}
   let seed=Number(date.replaceAll("-",""))>>>0;
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   const photo=pool[Math.floor(random()*pool.length)],order=Array.from({length:9},(_,i)=>i);
