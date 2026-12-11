@@ -400,10 +400,10 @@ def scan_featured_category(state: dict[str, Any], existing_ids: set[str], pool_t
 
 
 RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
-DOWNLOAD_DELAY_SECONDS = 1.5
+DOWNLOAD_DELAY_SECONDS = 3.0
 
 
-def download_bytes(url: str, attempts: int = 6) -> bytes:
+def download_bytes(url: str, attempts: int = 3) -> bytes:
     """Download with polite pacing and bounded retries for Wikimedia throttling."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for attempt in range(attempts):
@@ -421,9 +421,10 @@ def download_bytes(url: str, attempts: int = 6) -> bytes:
                 raise
             retry_after = error.headers.get("Retry-After") if error.headers else None
             try:
-                delay = float(retry_after) if retry_after else max(3.0, 2 ** attempt)
+                advertised = float(retry_after) if retry_after else 0.0
             except (TypeError, ValueError):
-                delay = max(3.0, 2 ** attempt)
+                advertised = 0.0
+            delay = max(5.0, advertised) if error.code == 429 else max(2.0, 2 ** attempt)
             time.sleep(min(60.0, delay))
         except (urllib.error.URLError, TimeoutError):
             if attempt == attempts - 1:
@@ -509,7 +510,7 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
     IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     remaining: list[dict[str, Any]] = []
 
-    for candidate in queue:
+    for candidate_index, candidate in enumerate(queue):
         if imported >= max_new:
             remaining.append(candidate)
             continue
@@ -577,6 +578,12 @@ def import_batch(max_new: int, scan_pool: int, max_scan_pages: int, dry_run: boo
             image_number += 1
             print(f"IMPORTED {image_id}: {candidate['title']} [{candidate['family']}] {len(webp_data)} bytes")
         except urllib.error.HTTPError as error:
+            if error.code == 429:
+                remaining.append(candidate)
+                remaining.extend(queue[candidate_index + 1:])
+                ignored["rate_limit_stop_and_requeue"] += 1
+                print(f"STOP BATCH after HTTP 429; requeued {len(queue) - candidate_index} candidates.")
+                break
             if error.code in RETRYABLE_HTTP_CODES:
                 remaining.append(candidate)
                 ignored["transient_download_failures_queued"] += 1
