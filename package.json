@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "SnapVille picture puzzle Android wrapper using Capacitor",
+  "description": "SnapVille picture puzzle Android wrapper using Capacitor, with in-game coin rewards only",
   "scripts": {
     "build:web": "node scripts/build-mobile.mjs",
     "android:init": "npm run build:web && node scripts/init-android.mjs",
@@ -13,11 +13,9 @@
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
-    "@capacitor/core": "^8.0.0",
-    "@capacitor-community/admob": "^8.0.0"
+    "@capacitor/core": "^8.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.0.0",
-    "esbuild": "^0.27.0"
+    "@capacitor/cli": "^8.0.0"
   }
 }

@@ -14,7 +14,6 @@ blocks:
             - sem-version node 22
             - node --check scripts/prepare-android.mjs
             - node --check scripts/build-mobile.mjs
-            - node --check scripts/admob-bridge.js
             - python3 -m py_compile scripts/sync_drive_images.py
             - node tests/stability.test.mjs
             - node tests/assets.test.mjs

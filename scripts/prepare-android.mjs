@@ -18,34 +18,16 @@ if (!activity[0].includes("android:screenOrientation=")) {
   const updated = activity[0].replace(/>$/, ' android:screenOrientation="portrait">');
   manifest = manifest.replace(activity[0], updated);
 }
-const TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713";
-const configuredAppId = (process.env.SNAPVILLE_ADMOB_APP_ID || "").trim();
-const configuredRewardedId = (process.env.SNAPVILLE_REWARDED_AD_UNIT_ID || "").trim();
-if (Boolean(configuredAppId) !== Boolean(configuredRewardedId)) {
-  throw new Error("Set both SNAPVILLE_ADMOB_APP_ID and SNAPVILLE_REWARDED_AD_UNIT_ID, or leave both unset for Google test ads.");
-}
-const admobAppId = configuredAppId || TEST_APP_ID;
-if (!/^ca-app-pub-\d{16}~\d{10}$/.test(admobAppId)) throw new Error("SNAPVILLE_ADMOB_APP_ID has an invalid format.");
-const applicationTag = manifest.match(/<application\b[^>]*>/);
-if (!applicationTag) throw new Error("Could not locate Android application element for AdMob.");
-const appIdMeta = '<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id" />';
 if (manifest.includes("com.google.android.gms.ads.APPLICATION_ID")) {
-  manifest = manifest.replace(/<meta-data\b(?=[^>]*com\.google\.android\.gms\.ads\.APPLICATION_ID)[^>]*\/>/, appIdMeta);
-} else {
-  manifest = manifest.replace(applicationTag[0], applicationTag[0] + '\n        ' + appIdMeta);
+  manifest = manifest.replace(/\s*<meta-data\b(?=[^>]*com\.google\.android\.gms\.ads\.APPLICATION_ID)[^>]*\/>/, "");
 }
 await writeFile(manifestPath, manifest);
-const valuesDir = "android/app/src/main/res/values";
-await mkdir(valuesDir, { recursive: true });
-const stringsPath = valuesDir + "/strings.xml";
-let strings = existsSync(stringsPath) ? await readFile(stringsPath, "utf8") : "<resources>\n</resources>\n";
-const appIdString = '<string name="admob_app_id">' + admobAppId + '</string>';
-if (/<string\s+name="admob_app_id">[\s\S]*?<\/string>/.test(strings)) {
-  strings = strings.replace(/<string\s+name="admob_app_id">[\s\S]*?<\/string>/, appIdString);
-} else {
-  strings = strings.replace(/<\/resources>/, "    " + appIdString + "\n</resources>");
+const stringsPath = "android/app/src/main/res/values/strings.xml";
+if (existsSync(stringsPath)) {
+  let strings = await readFile(stringsPath, "utf8");
+  strings = strings.replace(/\s*<string\s+name="admob_app_id">[\s\S]*?<\/string>/, "");
+  await writeFile(stringsPath, strings);
 }
-await writeFile(stringsPath, strings);
 
 // Apply a Play Console versionCode only when a release workflow supplies one.
 // Local/debug preview builds retain Capacitor's safe starter code (1).

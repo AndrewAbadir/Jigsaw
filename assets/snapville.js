@@ -9,7 +9,7 @@ function readStored(key){try{return JSON.parse(localStorage.getItem(key)||"null"
 function writeStored(key,value){if(testing||(key==="snapville.album.v1"&&saveSuspended))return;try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 const preferences=readStored(SETTINGS_KEY)||{};
 let language=preferences.language==="ar"?"ar":"en",theme=["forest","sunset","winter"].includes(preferences.theme)?preferences.theme:"classic",volume=Number.isFinite(preferences.volume)?Math.max(0,Math.min(1,preferences.volume)):.24,reducedMotion=preferences.reducedMotion===true,zen=preferences.zen===true;
-const ar={"POWER-UPS":"وسائل المساعدة","One free use per level · optional ads for extra uses":"استخدام مجاني لكل وسيلة في كل مرحلة · الإعلانات اختيارية للمزيد","WATCH AD · 1 USE":"شاهد إعلانًا · استخدام واحد","SMART MOVE":"حركة ذكية","PICTURE RESCUE":"إنقاذ صورة","REWIND ×3":"تراجع ×٣","FREE ×1":"مجانية ×١","WATCH AD":"شاهد إعلانًا","ANDROID APP":"تطبيق أندرويد","No useful move is available right now":"لا توجد حركة مفيدة متاحة الآن","Rewarded ads are available in the Android app":"الإعلانات المكافئة متاحة في تطبيق أندرويد","Ad not completed · no booster used":"لم يكتمل الإعلان · لم تُستخدم المساعدة","The move was not available · reward saved":"الحركة غير متاحة · تم حفظ المكافأة","Smart move activated":"تم تنفيذ الحركة الذكية","Picture rescued":"تم إنقاذ الصورة","Rewound recent moves":"تم التراجع عن الحركات الأخيرة","Music style":"نمط الموسيقى","Shuffle mix":"تشغيل عشوائي","Existing soundtrack":"الموسيقى الحالية","Harbor piano":"بيانو الميناء","Forest bells":"أجراس الغابة","Winter night":"ليلة شتوية","Island marimba":"ماريمبا الجزيرة","Starlight dreams":"أحلام النجوم","Festival parade":"موكب المهرجان","Now playing: ":"يُعزف الآن: ","Music off":"الموسيقى متوقفة","WELCOME BACK":"أهلاً بعودتك","Choose your adventure":"اختر مغامرتك","Pick a mode and jump into the fun.":"اختر طريقة اللعب وابدأ المتعة.","YOUR JOURNEY":"رحلتك","Continue journey":"متابعة الرحلة","PLAY NOW ↗":"العب الآن ↗","DAILY":"يومي","Daily photo challenge":"تحدي صورة اليوم","A fresh 3 × 3 puzzle every day":"لغز جديد ٣ × ٣ كل يوم","LIMITED EVENT":"فعالية محدودة","Weekly postcard":"بطاقة الأسبوع","Play for special rewards":"العب واربح مكافآت مميزة","CHRISTMAS EVENT":"فعالية الكريسماس","WEEKLY EVENT":"فعالية الأسبوع","3 × 3 · Best ":"٣ × ٣ · أفضل نتيجة ","No result yet · 3 × 3":"لا توجد نتيجة بعد · ٣ × ٣","Normal level":"مستوى عادي","Hard level":"مستوى صعب","NORMAL LEVEL":"مستوى عادي","HARD LEVEL":"مستوى صعب","LEVEL ":"المرحلة ","NORMAL · 4 × 4":"عادي · ٤ × ٤","HARD · 6 × 6":"صعب · ٦ × ٦","10 pictures":"١٠ صور","21 pictures":"٢١ صورة","DAILY LOGIN GIFT":"هدية الدخول اليومية","Collect":"استلم","COLLECT":"استلم","COLLECTED":"تم الاستلام","PROGRESS":"التقدم","HOME":"الرئيسية","⌂ HOME":"⌂ الرئيسية","ALBUM":"الألبوم","▧ ALBUM":"▧ الألبوم","SETTINGS":"الإعدادات","⚙ SETTINGS":"⚙ الإعدادات","DAILY":"يومي","PLAY ↗":"العب ↗","EXPLORE ↗":"اكتشف ↗","📷 MY PHOTOS":"📷 صوري","PHOTOS IN YOUR LIBRARY":"صورة في مكتبتك","Your progress is saved on this device.":"تقدمك محفوظ على هذا الجهاز.","Winter":"شتوية","Snowfall":"تساقط الثلوج","Your next gift is ready":"هدية اليوم في انتظارك","Collect your daily gift":"استلم هدية دخولك اليومية","Daily gift claimed":"تم استلام هدية اليوم","Weekly postcard contest":"مسابقة البطاقات الأسبوعية","Christmas postcard event":"فعالية بطاقات الكريسماس","Starts December 15":"تبدأ ١٥ ديسمبر","Play this week’s postcard":"العب تحدي هذا الأسبوع","Complete the photo to win coins and a seasonal theme":"أكمل الصورة واربح عملات وخلفية موسمية","Share result":"مشاركة النتيجة","Your best":"أفضل نتيجة","Event reward":"جائزة الفعالية","Score":"النقاط","Pictures":"الصور","Moves":"الحركات","Coins":"العملات","Incoming cards":"البطاقات القادمة","Each column refills from its own stack":"كل عمود يتجدد من مخزونه","✦ HINT":"✦ تلميح","⟳ SHUFFLE":"⟳ خلط","↗ UNWELD":"↗ فصل","↻ RESTART":"↻ إعادة","✦ JOURNEY":"✦ الرحلة","▧ ALBUM":"▧ الألبوم","⚙ SETTINGS":"⚙ الإعدادات","TIME":"الوقت","MOVES":"الحركات","BEST COMBO":"أفضل سلسلة","REWARD":"المكافأة","Completed pictures":"الصور المكتملة","NEXT LEVEL":"المرحلة التالية","Level":"المرحلة","HARD":"صعبة","MIXED":"متنوعة","pictures":"صور","coins":"عملات","4 × 4 NORMAL BOARD":"لوحة عادية ٤ × ٤","6 × 6 HARD BOARD":"لوحة صعبة ٦ × ٦","PICTURE COMPLETE!":"اكتملت الصورة!","EXCELLENT!":"ممتاز!","AMAZING!":"رائع!","UNBELIEVABLE!":"مذهل!","SWAPPED":"تم التبديل","BOARD SHUFFLED":"تم خلط اللوحة","PIECE UNWELDED":"تم فصل القطعة","AUTO UNWELD + SWAP":"فصل وتبديل تلقائي","A PICTURE IS READY!":"الصورة جاهزة!","WELD MATCHING CORNERS TOGETHER":"اجمع الأجزاء المتوافقة","SELECTED WELDED GROUP":"تم اختيار المجموعة","SELECT A WELDED PIECE FIRST":"اختر قطعة ملتحمة أولاً","Turn music off":"إيقاف الموسيقى","Turn music on":"تشغيل الموسيقى","Turn sound effects off":"إيقاف المؤثرات","Turn sound effects on":"تشغيل المؤثرات","Turn vibration off":"إيقاف الاهتزاز","Turn vibration on":"تشغيل الاهتزاز","Picture tile":"قطعة صورة","Empty space":"مكان فارغ","Continue playing":"متابعة اللعب","Settings":"الإعدادات","Journey":"الرحلة","Album":"الألبوم","Music":"الموسيقى","Sound effects":"المؤثرات الصوتية","Vibration":"الاهتزاز","Volume":"مستوى الصوت","Reduced motion":"تقليل الحركة","Language":"اللغة","Theme":"الخلفية","Classic":"كلاسيكية","Forest":"الغابة","Sunset":"الغروب","Your reconstructed photos":"صورك المكتملة","Complete levels to collect photos.":"أكمل المراحل لجمع الصور.","Your next destination":"وجهتك التالية","Explore a new chapter every five levels.":"اكتشف فصلاً جديداً كل خمس مراحل.","Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept.":"إعادة المرحلة الحالية؟ ستُحذف حركاتها وصورها مع الاحتفاظ بالمراحل السابقة والعملات."};
+const ar={"POWER-UPS":"وسائل المساعدة","One free use per level · optional ads for extra uses":"استخدام مجاني لكل وسيلة في كل مرحلة · الإعلانات اختيارية للمزيد","SMART MOVE":"حركة ذكية","PICTURE RESCUE":"إنقاذ صورة","REWIND ×3":"تراجع ×٣","FREE ×1":"مجانية ×١","No useful move is available right now":"لا توجد حركة مفيدة متاحة الآن","Smart move activated":"تم تنفيذ الحركة الذكية","Picture rescued":"تم إنقاذ الصورة","Rewound recent moves":"تم التراجع عن الحركات الأخيرة","Music style":"نمط الموسيقى","Shuffle mix":"تشغيل عشوائي","Existing soundtrack":"الموسيقى الحالية","Harbor piano":"بيانو الميناء","Forest bells":"أجراس الغابة","Winter night":"ليلة شتوية","Island marimba":"ماريمبا الجزيرة","Starlight dreams":"أحلام النجوم","Festival parade":"موكب المهرجان","Now playing: ":"يُعزف الآن: ","Selected: ":"المختار: ","Music off":"الموسيقى متوقفة","One free use per level · extra uses cost coins":"استخدام مجاني واحد لكل وسيلة في المرحلة · الاستخدامات الإضافية بالعملات","Earn more coins to use this power-up.":"اجمع عملات إضافية لاستخدام وسيلة المساعدة.","WELCOME BACK":"أهلاً بعودتك","Choose your adventure":"اختر مغامرتك","Pick a mode and jump into the fun.":"اختر طريقة اللعب وابدأ المتعة.","YOUR JOURNEY":"رحلتك","Continue journey":"متابعة الرحلة","PLAY NOW ↗":"العب الآن ↗","DAILY":"يومي","Daily photo challenge":"تحدي صورة اليوم","A fresh 3 × 3 puzzle every day":"لغز جديد ٣ × ٣ كل يوم","LIMITED EVENT":"فعالية محدودة","Weekly postcard":"بطاقة الأسبوع","Play for special rewards":"العب واربح مكافآت مميزة","CHRISTMAS EVENT":"فعالية الكريسماس","WEEKLY EVENT":"فعالية الأسبوع","3 × 3 · Best ":"٣ × ٣ · أفضل نتيجة ","No result yet · 3 × 3":"لا توجد نتيجة بعد · ٣ × ٣","Normal level":"مستوى عادي","Hard level":"مستوى صعب","NORMAL LEVEL":"مستوى عادي","HARD LEVEL":"مستوى صعب","LEVEL ":"المرحلة ","NORMAL · 4 × 4":"عادي · ٤ × ٤","HARD · 6 × 6":"صعب · ٦ × ٦","10 pictures":"١٠ صور","21 pictures":"٢١ صورة","DAILY LOGIN GIFT":"هدية الدخول اليومية","Collect":"استلم","COLLECT":"استلم","COLLECTED":"تم الاستلام","PROGRESS":"التقدم","HOME":"الرئيسية","⌂ HOME":"⌂ الرئيسية","ALBUM":"الألبوم","▧ ALBUM":"▧ الألبوم","SETTINGS":"الإعدادات","⚙ SETTINGS":"⚙ الإعدادات","DAILY":"يومي","PLAY ↗":"العب ↗","EXPLORE ↗":"اكتشف ↗","📷 MY PHOTOS":"📷 صوري","PHOTOS IN YOUR LIBRARY":"صورة في مكتبتك","Your progress is saved on this device.":"تقدمك محفوظ على هذا الجهاز.","Winter":"شتوية","Snowfall":"تساقط الثلوج","Your next gift is ready":"هدية اليوم في انتظارك","Collect your daily gift":"استلم هدية دخولك اليومية","Daily gift claimed":"تم استلام هدية اليوم","Weekly postcard contest":"مسابقة البطاقات الأسبوعية","Christmas postcard event":"فعالية بطاقات الكريسماس","Starts December 15":"تبدأ ١٥ ديسمبر","Play this week’s postcard":"العب تحدي هذا الأسبوع","Complete the photo to win coins and a seasonal theme":"أكمل الصورة واربح عملات وخلفية موسمية","Share result":"مشاركة النتيجة","Your best":"أفضل نتيجة","Event reward":"جائزة الفعالية","Score":"النقاط","Pictures":"الصور","Moves":"الحركات","Coins":"العملات","Incoming cards":"البطاقات القادمة","Each column refills from its own stack":"كل عمود يتجدد من مخزونه","✦ HINT":"✦ تلميح","⟳ SHUFFLE":"⟳ خلط","↗ UNWELD":"↗ فصل","↻ RESTART":"↻ إعادة","✦ JOURNEY":"✦ الرحلة","▧ ALBUM":"▧ الألبوم","⚙ SETTINGS":"⚙ الإعدادات","TIME":"الوقت","MOVES":"الحركات","BEST COMBO":"أفضل سلسلة","REWARD":"المكافأة","Completed pictures":"الصور المكتملة","NEXT LEVEL":"المرحلة التالية","Level":"المرحلة","HARD":"صعبة","MIXED":"متنوعة","pictures":"صور","coins":"عملات","4 × 4 NORMAL BOARD":"لوحة عادية ٤ × ٤","6 × 6 HARD BOARD":"لوحة صعبة ٦ × ٦","PICTURE COMPLETE!":"اكتملت الصورة!","EXCELLENT!":"ممتاز!","AMAZING!":"رائع!","UNBELIEVABLE!":"مذهل!","SWAPPED":"تم التبديل","BOARD SHUFFLED":"تم خلط اللوحة","PIECE UNWELDED":"تم فصل القطعة","AUTO UNWELD + SWAP":"فصل وتبديل تلقائي","A PICTURE IS READY!":"الصورة جاهزة!","WELD MATCHING CORNERS TOGETHER":"اجمع الأجزاء المتوافقة","SELECTED WELDED GROUP":"تم اختيار المجموعة","SELECT A WELDED PIECE FIRST":"اختر قطعة ملتحمة أولاً","Turn music off":"إيقاف الموسيقى","Turn music on":"تشغيل الموسيقى","Turn sound effects off":"إيقاف المؤثرات","Turn sound effects on":"تشغيل المؤثرات","Turn vibration off":"إيقاف الاهتزاز","Turn vibration on":"تشغيل الاهتزاز","Picture tile":"قطعة صورة","Empty space":"مكان فارغ","Continue playing":"متابعة اللعب","Settings":"الإعدادات","Journey":"الرحلة","Album":"الألبوم","Music":"الموسيقى","Sound effects":"المؤثرات الصوتية","Vibration":"الاهتزاز","Volume":"مستوى الصوت","Reduced motion":"تقليل الحركة","Language":"اللغة","Theme":"الخلفية","Classic":"كلاسيكية","Forest":"الغابة","Sunset":"الغروب","Your reconstructed photos":"صورك المكتملة","Complete levels to collect photos.":"أكمل المراحل لجمع الصور.","Your next destination":"وجهتك التالية","Explore a new chapter every five levels.":"اكتشف فصلاً جديداً كل خمس مراحل.","Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept.":"إعادة المرحلة الحالية؟ ستُحذف حركاتها وصورها مع الاحتفاظ بالمراحل السابقة والعملات."};
 const tr=x=>language==="ar"?(ar[x]||x):x;
 const albumStored=readStored("snapville.album.v1");
 let album=new Set(Array.isArray(albumStored)?albumStored.filter(x=>typeof x==="string"):[]);
@@ -159,9 +159,9 @@ const MILESTONE_REWARDS=Object.freeze([{id:"chapter",metric:"levels",goal:5,rewa
 function milestoneProgress(){const families=new Set(PUZZLE_LIBRARY.filter(x=>album.has(x.id)).map(x=>x.family));return {levels:Math.max(0,level-1),photos:album.size,families:families.size};}
 function claimMilestoneReward(id){const milestone=MILESTONE_REWARDS.find(x=>x.id===id);if(!milestone||claimedMilestones.has(id)||milestoneProgress()[milestone.metric]<milestone.goal)return false;claimedMilestones.add(id);coins+=milestone.reward;saveProgress();updateStats();return true;}
 const BOOSTER_DEFINITIONS=[
- {id:"smartMove",button:"smartMoveBtn",meta:"smartMoveMeta",label:"SMART MOVE"},
- {id:"pictureRescue",button:"pictureRescueBtn",meta:"pictureRescueMeta",label:"PICTURE RESCUE"},
- {id:"rewind",button:"rewindBtn",meta:"rewindMeta",label:"REWIND ×3"}
+ {id:"smartMove",button:"smartMoveBtn",meta:"smartMoveMeta",label:"SMART MOVE",price:15},
+ {id:"pictureRescue",button:"pictureRescueBtn",meta:"pictureRescueMeta",label:"PICTURE RESCUE",price:25},
+ {id:"rewind",button:"rewindBtn",meta:"rewindMeta",label:"REWIND ×3",price:20}
 ];
 function ensureBoosterState(){
  const saved=readStored(BOOSTER_KEY);
@@ -190,38 +190,45 @@ function canUseBooster(id){
  return false;
 }
 function updateBoosterUI(){
- const adsAvailable=Boolean(window.snapvilleAds?.isAvailable?.());
  for(const item of BOOSTER_DEFINITIONS){
   const button=$(item.button),meta=$(item.meta);if(!button||!meta)continue;
-  const free=Boolean(boosterState&&boosterState.charges[item.id]>0);
+  const free=Boolean(boosterState&&boosterState.charges[item.id]>0),affordable=free||coins>=item.price;
   const name=button.querySelector?.(".booster-name");
   if(name)name.textContent=bi(item.label,item.id==="smartMove"?"حركة ذكية":item.id==="pictureRescue"?"إنقاذ صورة":"تراجع ×٣");
-  meta.textContent=free?bi("FREE ×1","مجانية ×١"):(adsAvailable?bi("WATCH AD · 1 USE","شاهد إعلانًا · استخدام واحد"):bi("ANDROID APP","تطبيق أندرويد"));
-  button.disabled=boosterBusy||!canUseBooster(item.id);
-  button.title=bi(item.id==="smartMove"?"Automatically make the best next move":item.id==="pictureRescue"?"Complete a photo when three corners are correct":"Undo up to three recent moves",item.id==="smartMove"?"نفّذ أفضل حركة تالية تلقائيًا":item.id==="pictureRescue"?"أكمل صورة عندما تكون ثلاثة أركان صحيحة":"تراجع عن آخر ثلاث حركات");
-  button.classList.toggle("ad-ready",!free&&adsAvailable);
-  button.setAttribute("aria-label",free?bi(item.label+" · one free use",item.id==="smartMove"?"حركة ذكية · استخدام مجاني":item.id==="pictureRescue"?"إنقاذ صورة · استخدام مجاني":"تراجع ثلاث حركات · استخدام مجاني"):bi("Watch a rewarded ad for "+item.label,item.id==="smartMove"?"شاهد إعلانًا للحصول على حركة ذكية":item.id==="pictureRescue"?"شاهد إعلانًا لإنقاذ صورة":"شاهد إعلانًا للتراجع عن ثلاث حركات"));
+  meta.textContent=free?bi("FREE ×1","مجانية ×١"):item.price+" 🪙";
+  button.disabled=boosterBusy||!canUseBooster(item.id)||!affordable;
+  button.title=free?bi("One free use available","استخدام مجاني متاح"):bi("Use for "+item.price+" coins","استخدم مقابل "+item.price+" عملة");
+  button.classList.toggle("coin-ready",!free&&affordable);
+  button.setAttribute("aria-label",free
+   ?bi(item.label+" · one free use",item.id==="smartMove"?"حركة ذكية · استخدام مجاني":item.id==="pictureRescue"?"إنقاذ صورة · استخدام مجاني":"تراجع ثلاث حركات · استخدام مجاني")
+   :bi(item.label+" · "+item.price+" coins",item.id==="smartMove"?"حركة ذكية · "+item.price+" عملة":item.id==="pictureRescue"?"إنقاذ صورة · "+item.price+" عملة":"تراجع ثلاث حركات · "+item.price+" عملة"));
  }
  const title=$("boostersTitle"),note=$("boostersNote");
  if(title)title.textContent=bi("POWER-UPS","وسائل المساعدة");
- if(note)note.textContent=tr("One free use per level · watch an optional ad to recharge");
+ if(note)note.textContent=tr("One free use per level · extra uses cost coins");
 }
 async function useBooster(id){
  if(boosterBusy||!canUseBooster(id))return false;
  ensureBoosterState();
+ const item=BOOSTER_DEFINITIONS.find(entry=>entry.id===id);
+ if(!item)return false;
  const hasFree=boosterState.charges[id]>0;
- if(!hasFree){
-  const ads=window.snapvilleAds;
-  if(!ads?.isAvailable?.()){toast("Rewarded ads are available in the Android app");return false;}
-  boosterBusy=true;updateBoosterUI();
-  let earned=false;try{earned=await ads.showRewardedAd();}catch{earned=false;}
-  boosterBusy=false;
-  if(!earned){toast("Ad not completed · no booster used");updateBoosterUI();return false;}
- }else{boosterState.charges[id]--;saveBoosterState();updateBoosterUI();}
+ if(!hasFree&&coins<item.price){
+  toast(bi("Earn more coins to use this power-up.","اجمع عملات إضافية لاستخدام وسيلة المساعدة."));
+  updateBoosterUI();return false;
+ }
+ if(hasFree){boosterState.charges[id]--;saveBoosterState();}
+ else{coins-=item.price;saveProgress();updateStats();}
  const applied=performBooster(id);
- if(!applied){boosterState.charges[id]++;saveBoosterState();toast(hasFree?"No useful move is available right now":"The move was not available · reward saved");updateBoosterUI();return false;}
- saveBoosterState();updateBoosterUI();
- toast(id==="smartMove"?"Smart move activated":id==="pictureRescue"?"Picture rescued":"Rewound recent moves",true);
+ if(!applied){
+  if(hasFree)boosterState.charges[id]++;
+  else coins+=item.price;
+  saveBoosterState();saveProgress();updateStats();
+  toast(bi("No useful move is available right now","لا توجد حركة مفيدة متاحة الآن"));
+  return false;
+ }
+ saveBoosterState();saveProgress();updateStats();
+ toast(bi(id==="smartMove"?"Smart move activated":id==="pictureRescue"?"Picture rescued":"Rewound recent moves",id==="smartMove"?"تم تنفيذ الحركة الذكية":id==="pictureRescue"?"تم إنقاذ الصورة":"تم التراجع عن الحركات"),true);
  return true;
 }
 function performBooster(id){
@@ -868,7 +875,7 @@ function openPanel(kind){
    [bi("Rewind ×3","تراجع ×٣"),bi("Undo up to three recent moves since the last picture clear.","تراجع عن آخر ثلاث حركات بحد أقصى منذ آخر صورة مكتملة.")]
   ];
   for(const [title,desc] of boosterHelp){add("h3",title);add("p",desc);}
-  add("p",bi("Each power-up has one free use per level. Extra uses are optional rewarded ads; you can always keep playing without watching.","لكل وسيلة استخدام مجاني واحد في المرحلة. الاستخدامات الإضافية مقابل إعلانات اختيارية، ويمكنك مواصلة اللعب دون مشاهدتها."));
+  add("p",bi("Each power-up has one free use per level. Extra uses cost coins earned by playing; no ads or real-money purchases are needed.","لكل وسيلة استخدام مجاني واحد في المرحلة. الاستخدامات الإضافية بالعملات التي تجمعها من اللعب فقط، دون إعلانات أو مدفوعات حقيقية."));
   add("h3",bi("Try it yourself","جرّب بنفسك"));
   const demo=add("div");demo.className="tutorial-board";demo.setAttribute("aria-label",bi("Practice puzzle","لغز تدريبي"));
   const feedback=add("p",bi("Swap the two misplaced corners.","بدّل الركنين في المكان الخطأ."));feedback.setAttribute("role","status");
@@ -890,8 +897,7 @@ function openPanel(kind){
   select("Language",[["en","English"],["ar","العربية"]],language,v=>language=v);
   select("Music style",[["mix","Shuffle mix"],["classic","Existing soundtrack"],["harbor","Harbor piano"],["forest","Forest bells"],["winter","Winter night"],["island","Island marimba"],["starlight","Starlight dreams"],["festival","Festival parade"]],musicTrack,v=>{musicTrack=v;musicTrackChosen=true;if(musicEnabled)startMusic();});
   select("Theme",[["classic","Classic"],["forest","Forest"],["sunset","Sunset"],["winter","Winter"]].filter(([v])=>unlockedThemes.includes(v)),theme,v=>theme=v);
-   if(window.snapvilleAds?.isAvailable?.()&&window.snapvilleAds?.hasPrivacyOptions?.()){add("h3",bi("Ad privacy","خصوصية الإعلانات"));const privacy=add("button",bi("Privacy choices","خيارات الخصوصية"));privacy.className="wide";privacy.onclick=()=>window.snapvilleAds.showPrivacyOptions().catch(()=>toast(bi("Privacy options are unavailable right now.","خيارات الخصوصية غير متاحة الآن.")));}
-  add("h3",language==="ar"?"متجر الخلفيات":"Theme shop");
+   add("h3",language==="ar"?"متجر الخلفيات":"Theme shop");
   for(const [id,name,cost] of [["forest","Forest",100],["sunset","Sunset",100],["winter","Winter",150]])if(!unlockedThemes.includes(id)){const btn=add("button",tr(name)+" · "+cost+" "+tr("coins"));btn.disabled=coins<cost;btn.onclick=()=>{if(unlockTheme(id)){openPanel("Settings");}};}
   add("p",language==="ar"?"العملات تُكتسب من اللعب فقط. لا توجد مدفوعات حقيقية.":"Coins are earned through play only. No real payments.");
  }else if(kind==="Album"){
@@ -1270,7 +1276,7 @@ async function startMyPhotos(files){
  };
  input.onchange=()=>startMyPhotos(input.files).catch(e=>console.warn(e));
 })();
-bootGame().then(()=>{showLobby();if(window.snapvilleAds?.isAvailable?.())void window.snapvilleAds.prepare();}).catch(error=>{
+bootGame().then(()=>{showLobby();}).catch(error=>{
  console.error("SnapVille could not initialize:",error);
  $("board").innerHTML="<p style='grid-column:1/-1;text-align:center;color:#704f32;padding:24px 12px'>Could not load the puzzle pictures. Please reload the game.</p>";
 });

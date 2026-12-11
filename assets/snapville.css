@@ -133,7 +133,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .booster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .booster-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:66px;padding:7px 4px;border:1px solid #f5d58b66;border-radius:12px;background:linear-gradient(155deg,#fff1c8,#e5b95d);color:#4b3824;box-shadow:0 3px 0 #956c3d;font-weight:900}
 .booster-btn .booster-icon{font-size:17px;line-height:1}.booster-btn .booster-name{font-size:9px;line-height:1.2;text-align:center;overflow-wrap:anywhere}.booster-btn small{font-size:8px;font-weight:900;color:#785321;line-height:1.1}
-.booster-btn.ad-ready{background:linear-gradient(155deg,#f9e4a5,#e7a94b);border-color:#fff0bd}
+.booster-btn.coin-ready{background:linear-gradient(155deg,#f9e4a5,#e7a94b);border-color:#fff0bd}
 .booster-btn:disabled{opacity:.42;filter:grayscale(.55);box-shadow:none;cursor:not-allowed}
 @media(max-width:360px){.boosters{padding:8px}.boosters-heading small{max-width:54%;font-size:8px}.booster-grid{gap:5px}.booster-btn{min-height:62px;padding:6px 2px}.booster-btn .booster-name{font-size:8px}.booster-btn small{font-size:7px}}
 

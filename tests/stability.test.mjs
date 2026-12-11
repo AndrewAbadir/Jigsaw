@@ -9,7 +9,7 @@ function harness(storage=new Map()){
  function element(){return {play:()=>Promise.resolve(),pause(){},style:{setProperty(){}},classList:{toggle(){},add(){},remove(){}},setAttribute(){},addEventListener(){},appendChild(){},dataset:{},clientWidth:400,clientHeight:400,innerHTML:'',textContent:''};}
  const document={getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id)},createElement:element,addEventListener(){},querySelectorAll(){return[]}};
  const ctx=vm.createContext({document,window:{addEventListener(){},confirm:()=>true},location:{hostname:'test.example',search:''},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},URLSearchParams,console,Date,Math,Set,Map,Array,setTimeout(fn){timers.set(++timer,fn);return timer},clearTimeout(id){timers.delete(id)},requestAnimationFrame(){},navigator:{}});
- const instrumented=source.replace('bootGame().then(()=>{showLobby();if(window.snapvilleAds?.isAvailable?.())void window.snapvilleAds.prepare();}).catch(error=>{','globalThis.audit={start(pool){PUZZLE_LIBRARY=pool;legacyMode=false;booted=true;return restoreProgress()|| (resetGame(),false)},setupLevel,resetGame,restoreProgress,saveProgress,finishLevel,resolveMatches,settleAndRefill,getAllComponents,gravityFixture(size){rows=cols=size;board=Array(size*size).fill(null);stacks=Array.from({length:size},()=>[]);releasedWelds.clear();const p=makeSet(PUZZLE_LIBRARY[0]),q=makeSet(PUZZLE_LIBRARY[1]);stacks[0].push(p[0]);board[1]=q[0];board[2]=q[1];return {queued:p[0].uid,pair:[q[0].uid,q[1].uid]}},claimDaily,unlockTheme,claimMilestoneReward,get daily(){return daily},get unlockedThemes(){return unlockedThemes},get claimedMilestones(){return [...claimedMilestones]},get album(){return [...album]},pickLevelImages,findMatches,translateGroup,setLevel(n){level=n;setupLevel()},get state(){return {level,score,totalClears,coins,moves,board,stacks,levelClears,levelCompleted,locked}},complete(){board=Array(rows*cols).fill(null);stacks=Array.from({length:cols},()=>[]);gallery=levelScenes.map(x=>x.id);levelClears=targetPictures;finishLevel()},canUseBooster,performBooster,useBooster,rewindRecentMoves,get boosterState(){return boosterState},get undoHistory(){return undoHistory},get initialScrambleQuality(){return initialScrambleQuality},showLobby,startJourney,get currentScreen(){return currentScreen},seedPictureRescueCase:()=>{rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);releasedWelds.clear();undoHistory=[];undoState=null;const set=makeSet(PUZZLE_LIBRARY[0]);board[0]=set[0];board[1]=set[1];board[4]=set[2];board[15]=set[3];render();return {id:set[0].id,group:getComponent(0)}},setBoosterCharges(charges){boosterState={level,charges:{...boosterState.charges,...charges}};saveBoosterState();updateBoosterUI()}};Promise.resolve().catch(error=>{');
+ const instrumented=source.replace('bootGame().then(()=>{showLobby();}).catch(error=>{','globalThis.audit={start(pool){PUZZLE_LIBRARY=pool;legacyMode=false;booted=true;return restoreProgress()|| (resetGame(),false)},setupLevel,resetGame,restoreProgress,saveProgress,finishLevel,resolveMatches,settleAndRefill,getAllComponents,gravityFixture(size){rows=cols=size;board=Array(size*size).fill(null);stacks=Array.from({length:size},()=>[]);releasedWelds.clear();const p=makeSet(PUZZLE_LIBRARY[0]),q=makeSet(PUZZLE_LIBRARY[1]);stacks[0].push(p[0]);board[1]=q[0];board[2]=q[1];return {queued:p[0].uid,pair:[q[0].uid,q[1].uid]}},claimDaily,unlockTheme,claimMilestoneReward,get daily(){return daily},get unlockedThemes(){return unlockedThemes},get claimedMilestones(){return [...claimedMilestones]},get album(){return [...album]},pickLevelImages,findMatches,translateGroup,setLevel(n){level=n;setupLevel()},get state(){return {level,score,totalClears,coins,moves,board,stacks,levelClears,levelCompleted,locked}},complete(){board=Array(rows*cols).fill(null);stacks=Array.from({length:cols},()=>[]);gallery=levelScenes.map(x=>x.id);levelClears=targetPictures;finishLevel()},canUseBooster,performBooster,useBooster,rewindRecentMoves,get boosterState(){return boosterState},get undoHistory(){return undoHistory},get initialScrambleQuality(){return initialScrambleQuality},showLobby,startJourney,get currentScreen(){return currentScreen},seedPictureRescueCase:()=>{rows=cols=4;board=Array(16).fill(null);stacks=Array.from({length:4},()=>[]);releasedWelds.clear();undoHistory=[];undoState=null;const set=makeSet(PUZZLE_LIBRARY[0]);board[0]=set[0];board[1]=set[1];board[4]=set[2];board[15]=set[3];render();return {id:set[0].id,group:getComponent(0)}},setBoosterCharges(charges){boosterState={level,charges:{...boosterState.charges,...charges}};saveBoosterState();updateBoosterUI()},setCoins(value){coins=value;saveProgress();updateStats()}};Promise.resolve().catch(error=>{');
  vm.runInContext(instrumented,ctx);
  return {a:ctx.audit,storage,timers,elements,window:ctx.window};
 }
@@ -112,19 +112,19 @@ assert.notEqual(JSON.stringify(boosterRun.a.state.board),initialBoard);
 const boosterReload=harness(boosterRun.storage);assert.equal(boosterReload.a.start(manifest.images),true);
 assert.equal(boosterReload.a.boosterState.charges.smartMove,0,"Free booster usage must persist across reloads");
 
-const webNoAd=harness();webNoAd.a.start(manifest.images);webNoAd.a.setBoosterCharges({smartMove:0});
-assert.equal(await webNoAd.a.useBooster("smartMove"),false,"Web builds must not simulate rewarded ads");
+const unaffordable=harness();unaffordable.a.start(manifest.images);unaffordable.a.setBoosterCharges({smartMove:0});unaffordable.a.setCoins(0);
+const unaffordableMoves=unaffordable.a.state.moves;
+assert.equal(await unaffordable.a.useBooster("smartMove"),false,"An exhausted booster must not be granted without enough earned coins");
+assert.equal(unaffordable.a.state.coins,0);
+assert.equal(unaffordable.a.state.moves,unaffordableMoves);
 
-const rewarded=harness();rewarded.a.start(manifest.images);rewarded.a.setBoosterCharges({smartMove:0});
-let rewardedCalls=0;rewarded.window.snapvilleAds={isAvailable:()=>true,showRewardedAd:async()=>{rewardedCalls++;return true;}};
-assert.equal(await rewarded.a.useBooster("smartMove"),true);
-assert.equal(rewardedCalls,1,"An exhausted booster must request an explicit rewarded ad");
-
-const cancelled=harness();cancelled.a.start(manifest.images);cancelled.a.setBoosterCharges({smartMove:0});
-cancelled.window.snapvilleAds={isAvailable:()=>true,showRewardedAd:async()=>false};
-const cancelledMoves=cancelled.a.state.moves;
-assert.equal(await cancelled.a.useBooster("smartMove"),false);
-assert.equal(cancelled.a.state.moves,cancelledMoves,"A dismissed ad must not grant or consume a booster");
+const coinPurchase=harness();coinPurchase.a.start(manifest.images);coinPurchase.a.setBoosterCharges({smartMove:0});coinPurchase.a.setCoins(100);
+assert.equal(await coinPurchase.a.useBooster("smartMove"),true,"Players can buy an extra booster with earned in-game coins");
+assert.equal(coinPurchase.a.state.coins,85,"Smart Move must cost 15 coins");
+assert.equal(coinPurchase.a.boosterState.charges.smartMove,0);
+const coinPurchaseReload=harness(coinPurchase.storage);assert.equal(coinPurchaseReload.a.start(manifest.images),true);
+assert.equal(coinPurchaseReload.a.state.coins,85,"Booster purchases must survive reloads");
+assert.equal(coinPurchaseReload.a.boosterState.charges.smartMove,0);
 
 const rescueRun=harness();rescueRun.a.start(manifest.images);rescueRun.a.seedPictureRescueCase();
 assert.equal(rescueRun.a.canUseBooster("pictureRescue"),true);

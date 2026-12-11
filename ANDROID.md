@@ -33,7 +33,7 @@ Then build/run from Android Studio.
 
 ## Cloud builds
 
-Automatic GitHub Actions runs are disabled to conserve credits. The Android build is manual-only; the signed candidate workflow requires production AdMob IDs and the registered Play upload key.
+Automatic GitHub Actions runs are disabled to conserve credits. The Android build is manual-only; the signed candidate workflow requires only the registered Play upload key.
 
 Manually dispatch **SnapVille Android Build** with a `version_code` to create a signed AAB candidate. The build does not upload anything to Play Console. Before dispatching, add these GitHub Actions repository secrets:
 
