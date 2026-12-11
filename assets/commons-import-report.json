@@ -1,0 +1,16 @@
+{
+  "source": "Wikimedia Commons Featured pictures",
+  "category": "Category:Featured pictures on Wikimedia Commons",
+  "targetActiveImages": 1500,
+  "activeBefore": 500,
+  "importedThisRun": 40,
+  "activeAfter": 540,
+  "remainingToTarget": 960,
+  "queuedForNextRun": 103,
+  "pagesScanned": 3,
+  "ignored": {
+    "download_or_processing_failed": 5,
+    "visible_human_faces": 3
+  },
+  "updatedAt": "2026-12-11T20:08:04.072177+00:00"
+}
