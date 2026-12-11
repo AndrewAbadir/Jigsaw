@@ -48,3 +48,6 @@ promotions:
             - "50"
             - "100"
             - "250"
+
+  - name: Import Wikimedia Commons batch
+    pipeline_file: import-wikimedia-batch.yml
