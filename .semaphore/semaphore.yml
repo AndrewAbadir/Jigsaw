@@ -16,7 +16,7 @@ blocks:
             - node --check scripts/prepare-android.mjs
             - node --check scripts/build-mobile.mjs
             - node --check scripts/audit_image_rights.mjs
-            - PYTHONPATH=/tmp/snapville-python python3 -m py_compile scripts/sync_drive_images.py scripts/import_commons_images.py
+            - PYTHONPATH=/tmp/snapville-python python3 -m py_compile scripts/sync_drive_images.py scripts/import_commons_images.py scripts/import_open_source_images.py
             - PYTHONPATH=/tmp/snapville-python python3 tests/commons_importer.test.py
             - node tests/stability.test.mjs
             - node tests/assets.test.mjs
