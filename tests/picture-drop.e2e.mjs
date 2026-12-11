@@ -239,11 +239,11 @@ try{
   // Verify numbered folders are separate topics but one family in mixed levels.
   // 20 small families plus dogs1/dogs2 produce 21 mixed families.
   const syntheticSpec=[
-    {family:"Dogs1",count:8},{family:"Dogs2",count:8},
+    {family:"Dogs1",count:10},{family:"Dogs2",count:10},
     ...Array.from({length:20},(_,i)=>({family:"SmallFamily"+String.fromCharCode(65+i),count:1}))
   ];
   const syntheticCount=await desktop.evaluate(spec=>window.__pictureDropTest.configureTestLibrary(spec),syntheticSpec);
-  if(syntheticCount!==36)throw new Error("Synthetic image library setup failed");
+  if(syntheticCount!==40)throw new Error("Synthetic image library setup failed");
   const selectionChecks=await desktop.evaluate(()=>{
     const originalRandom=Math.random;
     Math.random=()=>0.999;
@@ -265,7 +265,7 @@ try{
     }finally{Math.random=originalRandom;}
   });
   const {one,two,three,four,five,six}=selectionChecks;
-  if(one.levelMode!=="themed"||one.levelFamilies.length!==10||new Set(one.levelFamilies).size!==1||!["Dogs1","Dogs2"].includes(one.levelTopic))throw new Error("Themed level must use 8 images from one exact numbered folder");
+  if(one.levelMode!=="themed"||one.levelFamilies.length!==10||new Set(one.levelFamilies).size!==1||!["Dogs1","Dogs2"].includes(one.levelTopic))throw new Error("Themed level must use 10 images from one exact numbered folder");
   if(selectionChecks.titleOne!=="Level 1 · "+one.levelTopic.replace(/([a-z])([0-9]+)$/i,"$1 $2"))throw new Error("The numbered topic name is not shown in the level title");
   if(two.levelMode!=="themed"||two.levelTopic===one.levelTopic||new Set(two.levelFamilies).size!==1)throw new Error("dogs1 and dogs2 must be eligible as separate consecutive topics");
   if(three.levelMode!=="mixed"||three.levelFamilies.length!==10||new Set(three.levelFamilies.map(f=>f.replace(/\d+$/,"").toLowerCase())).size!==10||!(three.levelFamilies.includes("Dogs1")||three.levelFamilies.includes("Dogs2")))throw new Error("Mixed level must select 10 base families and include the dogs family once");
