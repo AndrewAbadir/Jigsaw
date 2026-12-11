@@ -205,7 +205,7 @@ def encode_webp(image: Image.Image) -> tuple[bytes, int]:
 
 
 FACE_MODEL_DIR = Path("/tmp/snapville-face-models")
-FACE_PROTO_URL = "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/dnn/face_detector/deploy.prototxt"
+FACE_PROTO_URL = "https://raw.githubusercontent.com/opencv/opencv/3.4.0/samples/dnn/face_detector/deploy.prototxt"
 FACE_MODEL_URL = "https://raw.githubusercontent.com/opencv/opencv_3rdparty/dnn_samples_face_detector_20170830/res10_300x300_ssd_iter_140000.caffemodel"
 FACE_PROTO_SHA1 = "006baf926232df6f6332defb9c24f94bb9f3764e"
 FACE_MODEL_SHA1 = "15aa726b4d46d9f023526d85537db81cbc8dd566"
@@ -247,7 +247,7 @@ def detect_human_faces(image: Image.Image) -> list[tuple[float, int, int, int, i
     height, width = rgb.shape[:2]
     blob = cv2.dnn.blobFromImage(
         rgb, scalefactor=1.0, size=(300, 300),
-        mean=(104.0, 177.0, 123.0), swapRB=False, crop=False,
+        mean=(104.0, 177.0, 123.0), swapRB=True, crop=False,
     )
     network = face_net()
     network.setInput(blob)
