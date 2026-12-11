@@ -48,11 +48,7 @@ promotions:
             - "50"
             - "100"
             - "250"
-
-# One-time kickoff marker: changing this file is intentionally required to start the four source imports.
-
-promotions:
-  - name: Start Pixabay batch
+  - name: Start Pixabay batch once
     pipeline_file: import-open-source-batch.yml
     auto_promote:
       when: branch = 'main' AND result = 'passed' AND change_in('.semaphore/run-import-now')
@@ -64,7 +60,7 @@ promotions:
         - name: MAX_NEW_IMAGES
           required: true
           default_value: "250"
-  - name: Start Pexels batch
+  - name: Start Pexels batch once
     pipeline_file: import-open-source-batch.yml
     auto_promote:
       when: branch = 'main' AND result = 'passed' AND change_in('.semaphore/run-import-now')
@@ -76,7 +72,7 @@ promotions:
         - name: MAX_NEW_IMAGES
           required: true
           default_value: "250"
-  - name: Start Unsplash batch
+  - name: Start Unsplash batch once
     pipeline_file: import-open-source-batch.yml
     auto_promote:
       when: branch = 'main' AND result = 'passed' AND change_in('.semaphore/run-import-now')
@@ -88,7 +84,7 @@ promotions:
         - name: MAX_NEW_IMAGES
           required: true
           default_value: "250"
-  - name: Start Wikimedia batch
+  - name: Start Wikimedia batch once
     pipeline_file: import-wikimedia-batch.yml
     auto_promote:
       when: branch = 'main' AND result = 'passed' AND change_in('.semaphore/run-import-now')
