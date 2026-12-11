@@ -27,3 +27,24 @@ blocks:
             - node tests/mobile-build.test.mjs
             - npx playwright install --with-deps chromium
             - node tests/picture-drop.e2e.mjs
+
+promotions:
+  - name: Import one open-source provider batch
+    pipeline_file: import-open-source-batch.yml
+    parameters:
+      env_vars:
+        - name: SOURCE_PROVIDER
+          description: Provider to import in this controlled batch
+          required: true
+          options:
+            - pixabay
+            - pexels
+            - unsplash
+        - name: MAX_NEW_IMAGES
+          description: Maximum accepted images from this provider
+          required: true
+          default_value: "250"
+          options:
+            - "50"
+            - "100"
+            - "250"
