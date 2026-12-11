@@ -44,6 +44,11 @@ try{
   watch(desktop,"desktop");
   const startupProbes=[];desktop.on("request",request=>{if(request.url().includes("/assets/images/")&&request.method()==="HEAD")startupProbes.push(request.url());});
   await desktop.goto("http://127.0.0.1:4173/?e2e=1");
+  await desktop.waitForSelector("#lobby:not([hidden])");
+  if(await desktop.locator(".mode-card").count()!==3)throw new Error("Lobby must show Journey, Daily Challenge, and Event choices");
+  if(!/NORMAL LEVEL/.test(await desktop.locator("#lobbyJourneyType").textContent()))throw new Error("Lobby must identify the current normal level");
+  if(await desktop.locator("#gameShell").isVisible())throw new Error("Game board must stay hidden until a mode is chosen");
+  await desktop.locator("#lobbyJourneyBtn").click();
   await desktop.waitForSelector("#board .tile");
   if(startupProbes.length)throw new Error("Photo library made "+startupProbes.length+" redundant startup HEAD requests");
   const branding=await desktop.evaluate(()=>({
@@ -193,6 +198,9 @@ try{
   const phone=await browser.newPage({...devices["iPhone 13"]});
   watch(phone,"mobile");
   await phone.goto("http://127.0.0.1:4173/?e2e=1");
+  await phone.waitForSelector("#lobby:not([hidden])");
+  if(await phone.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw new Error("Lobby overflows mobile viewport");
+  await phone.locator("#lobbyJourneyBtn").click();
   await phone.waitForSelector("#board .tile");
   const normalMobile=await phone.evaluate(()=>({
     width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
@@ -319,6 +327,8 @@ try{
   const player=await browser.newPage({viewport:{width:390,height:844}});
   watch(player,"player");
   await player.goto("http://127.0.0.1:4173/");
+  await player.waitForSelector("#lobby:not([hidden])");
+  await player.locator("#lobbyJourneyBtn").click();
   await player.waitForSelector("#board .tile");
   await player.locator("#soundToggle").click();
   await player.locator("#shuffleBtn").click();
@@ -326,33 +336,37 @@ try{
   const playerState=await player.evaluate(()=>localStorage.getItem("snapville.progress.v1"));
   if(!playerState)throw new Error("Player save missing");
   const saved=JSON.parse(playerState);
-  await player.reload();await player.waitForSelector("#board .tile");
+  await player.reload();await player.waitForSelector("#lobby:not([hidden])");await player.locator("#lobbyJourneyBtn").click();await player.waitForSelector("#board .tile");
   if(await player.locator("#moves").textContent()!==String(saved.moves))throw new Error("Moves were not restored");
   if(await player.locator("#soundToggle").getAttribute("aria-pressed")!=="false")throw new Error("Sound preference was not restored");
   await player.locator("#settingsBtn").click();
   await player.locator("#productPanel select").first().selectOption("ar");
   if(await player.locator("html").getAttribute("dir")!=="rtl")throw new Error("Arabic RTL missing");
   if(await player.locator("#panelTitle").textContent()!=="الإعدادات")throw new Error("Arabic settings missing");
-  await player.locator("#productPanel select").nth(1).selectOption("harbor");
-  if(JSON.parse(await player.evaluate(()=>localStorage.getItem("snapville.settings.v1"))).musicTrack!=="harbor")throw new Error("Original music style preference was not saved");
+  if(await player.locator("#productPanel select").nth(1).locator("option").count()!==8)throw new Error("Six original soundtracks plus shuffle and classic must be available");
+  await player.locator("#productPanel select").nth(1).selectOption("island");
+  if(JSON.parse(await player.evaluate(()=>localStorage.getItem("snapville.settings.v1"))).musicTrack!=="island")throw new Error("New music style preference was not saved");
   if(await player.locator("#board").evaluate(el=>getComputedStyle(el).direction)!=="ltr")throw new Error("Puzzle geometry reversed in RTL");
   const zen=player.locator("label").filter({hasText:"وضع الاسترخاء"}).locator("input");
   await zen.check();
   if(!await player.locator("body").evaluate(el=>el.classList.contains("zen-mode")))throw new Error("Zen mode was not enabled");
   await player.locator("#panelClose").click();
-  await player.reload();await player.waitForSelector("#board .tile");
+  await player.reload();await player.waitForSelector("#lobby:not([hidden])");await player.locator("#lobbyJourneyBtn").click();await player.waitForSelector("#board .tile");
   if(!await player.locator("body").evaluate(el=>el.classList.contains("zen-mode")))throw new Error("Zen mode was not restored");
   if(await player.locator("html").getAttribute("lang")!=="ar")throw new Error("Language preference was not restored");
   await player.locator("#albumBtn").click();
   if(await player.locator("#panelTitle").textContent()!=="الألبوم")throw new Error("Album panel missing");
   await player.locator("#panelClose").click();
   await player.locator("#homeBtn").click();
-  if(await player.locator("#panelTitle").textContent()!=="الرحلة")throw new Error("Journey panel missing");
+  if(!await player.locator("#lobby").isVisible())throw new Error("Home button must return to the mode-selection lobby");
+  await player.locator("#lobbyJourneyInfoBtn").click();
+  if(await player.locator("#panelTitle").textContent()!=="الرحلة")throw new Error("Journey progress panel missing");
   if(await player.locator(".milestone").count()!==4)throw new Error("Milestones missing");
    if(await player.locator(".milestone-claim").count()!==4)throw new Error("Milestone reward claim controls missing");
    if(await player.locator(".milestone-claim:not([disabled])").count()!==0)throw new Error("Milestone rewards must stay locked until their goals are reached");
   if(await player.locator(".world-card").count()!==1)throw new Error("World chapter missing");
   await player.keyboard.press("Escape");
+  await player.locator("#lobbyJourneyBtn").click();
   await player.locator("#lensBtn").click();
   if(await player.locator("#panelTitle").textContent()!=="عدسة الصور")throw new Error("Lens translation missing");
   await player.locator(".lens-photo").waitFor();
@@ -368,7 +382,7 @@ try{
   await player.keyboard.press("Escape");
   if(await player.locator("#guideBtn").evaluate(el=>document.activeElement!==el))throw new Error("Dialog focus not restored");
   await player.locator("#homeBtn").click();
-  await player.locator(".daily-photo-entry").click();
+  await player.locator("#lobbyDailyBtn").click();
   const dailyTiles=player.locator(".daily-photo-tile");
   if(await dailyTiles.count()!==9)throw new Error("Daily 3x3 photo challenge missing");
   const initial=await dailyTiles.evaluateAll(els=>els.map(e=>Number(e.getAttribute("aria-label").split(" ").at(-1))));
@@ -376,6 +390,9 @@ try{
   const dailyResult=await player.evaluate(()=>JSON.parse(localStorage.getItem("snapville.dailyPhoto.v1")));
   if(!dailyResult||dailyResult.moves<1)throw new Error("Daily challenge result not saved");
   if(await player.evaluate(()=>localStorage.getItem("snapville.progress.v1"))!==beforePractice)throw new Error("Daily challenge changed main progress");
+  await player.keyboard.press("Escape");
+  await player.locator("#lobbyEventBtn").click();
+  if(await player.locator(".daily-photo-tile").count()!==9)throw new Error("Weekly or seasonal event must launch its own 3x3 puzzle");
   await player.keyboard.press("Escape");
   await player.setViewportSize({width:320,height:640});
   if(await player.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw new Error("320px mobile horizontal overflow");

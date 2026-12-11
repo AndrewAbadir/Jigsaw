@@ -14,7 +14,32 @@
 <main class="app">
  <header class="top"><div class="brand"><div class="logo"><img src="assets/icon/snapville-icon.png" width="43" height="43" alt=""></div><div><h1>SnapVille</h1><small>PICTURE PUZZLE</small></div></div><div class="audio-controls" aria-label="Audio and vibration settings"><button class="audio-btn active" id="musicToggle" type="button" aria-label="Turn music off" title="Music">♫</button><button class="audio-btn active" id="soundToggle" type="button" aria-label="Turn sound effects off" title="Sound effects">♪</button><button class="audio-btn active" id="vibrationToggle" type="button" aria-label="Turn vibration off" title="Vibration">〰</button></div></header>
 <audio id="bgMusic" preload="none" loop src="https://d8j0ntlcm91z4.cloudfront.net/user_3Mhwv8o495yywE2idpqeuptvwNr/hf_20261202_145959_7f9f523b-8a94-4f5d-8d02-57fa8afc32f8.mp3"></audio>
- <nav class="nav" aria-label="Game navigation"><button id="homeBtn">✦ JOURNEY</button><button id="albumBtn">▧ ALBUM</button><button id="settingsBtn">⚙ SETTINGS</button></nav>
+ <section class="lobby" id="lobby" aria-label="Choose a game mode">
+  <div class="lobby-intro"><p class="lobby-kicker" id="lobbyKicker">WELCOME BACK</p><h2 id="lobbyTitle">Choose your adventure</h2><p id="lobbySubtitle">Pick a mode and jump into the fun.</p></div>
+  <div class="mode-grid">
+   <button class="mode-card journey-mode" id="lobbyJourneyBtn" type="button">
+    <img class="mode-cover" id="lobbyJourneyImage" alt="" loading="eager">
+    <span class="mode-content"><small class="mode-kicker" id="lobbyJourneyType">YOUR JOURNEY</small><strong class="mode-title" id="lobbyJourneyName">Continue journey</strong><span class="mode-meta" id="lobbyJourneyMeta">Level 1 · Normal · 4 × 4</span><b class="mode-action" id="lobbyJourneyAction">PLAY NOW ↗</b></span>
+   </button>
+   <button class="mode-card daily-mode" id="lobbyDailyBtn" type="button">
+    <img class="mode-cover" id="lobbyDailyImage" alt="" loading="lazy">
+    <span class="mode-content"><small class="mode-kicker" id="lobbyDailyKicker">DAILY</small><strong class="mode-title" id="lobbyDailyTitle">Daily photo challenge</strong><span class="mode-meta" id="lobbyDailyMeta">A fresh 3 × 3 puzzle every day</span><b class="mode-action" id="lobbyDailyAction">PLAY ↗</b></span>
+   </button>
+   <button class="mode-card event-mode" id="lobbyEventBtn" type="button">
+    <img class="mode-cover" id="lobbyEventImage" alt="" loading="lazy">
+    <span class="mode-content"><small class="mode-kicker" id="lobbyEventKicker">LIMITED EVENT</small><strong class="mode-title" id="lobbyEventTitle">Weekly postcard</strong><span class="mode-meta" id="lobbyEventMeta">Play for special rewards</span><b class="mode-action" id="lobbyEventAction">EXPLORE ↗</b></span>
+   </button>
+  </div>
+  <div class="lobby-bottom">
+   <div class="lobby-gift"><span class="gift-icon">🎁</span><span class="gift-copy"><b id="lobbyGiftTitle">Daily login gift</b><small id="lobbyGiftMeta">Your next gift is ready</small></span><button id="lobbyGiftBtn" type="button">COLLECT</button></div>
+   <div class="lobby-links"><button id="lobbyJourneyInfoBtn" type="button">PROGRESS</button><button id="lobbyAlbumBtn" type="button">ALBUM</button><button id="lobbySettingsBtn" type="button">SETTINGS</button></div>
+   <button id="lobbyMyPhotosBtn" class="lobby-photos-link" type="button">📷 MY PHOTOS</button>
+  </div>
+  <p class="lobby-footnote" id="lobbyLibraryInfo">543 photos · Your progress is saved on this device.</p>
+  <p class="lobby-music" id="lobbyMusicNow">♫ SHUFFLE MIX</p>
+ </section>
+ <div id="gameShell" hidden>
+ <nav class="nav" aria-label="Game navigation"><button id="homeBtn">⌂ HOME</button><button id="albumBtn">▧ ALBUM</button><button id="settingsBtn">⚙ SETTINGS</button></nav>
  <p id="saveWarning" role="status" hidden></p><section class="stats"><div class="stat"><span>Score</span><strong id="score">0</strong></div><div class="stat"><span>Pictures</span><strong id="clears">0</strong></div><div class="stat"><span>Moves</span><strong id="moves">0</strong></div><div class="stat"><span>Coins</span><strong id="coins">0</strong></div></section>
  <section class="level-card"><div><h2 id="levelTitle">Level 1 · First Look</h2><p id="levelSub">Complete 8 pictures, then clear the board</p></div><div><div class="progress"><i id="progress"></i></div><p style="text-align:right;margin:5px 0 0;font-size:10px;color:#607181" id="progressText">0 / 8</p></div></section>
  <section class="decks-wrap"><div class="decks-title"><b>Incoming cards</b><span>Each column refills from its own stack</span></div><div class="decks" id="decks"></div></section>
@@ -22,6 +47,7 @@
  <div class="controls"><button id="hintBtn">✦ HINT</button><button id="shuffleBtn">⟳ SHUFFLE</button><button id="unweldBtn" disabled>↗ UNWELD</button><button class="primary" id="restartBtn">↻ RESTART</button></div>
  <section class="boosters" aria-label="Power-ups"><div class="boosters-heading"><b id="boostersTitle">POWER-UPS</b><small id="boostersNote">One free use per level · optional ads for extra uses</small></div><div class="booster-grid"><button class="booster-btn" id="smartMoveBtn" type="button"><span class="booster-icon">✦</span><span class="booster-name">SMART MOVE</span><small id="smartMoveMeta">1 FREE</small></button><button class="booster-btn" id="pictureRescueBtn" type="button"><span class="booster-icon">✧</span><span class="booster-name">PICTURE RESCUE</span><small id="pictureRescueMeta">1 FREE</small></button><button class="booster-btn" id="rewindBtn" type="button"><span class="booster-icon">↶</span><span class="booster-name">REWIND ×3</span><small id="rewindMeta">1 FREE</small></button></div></section>
  <div class="extras"><button id="lensBtn">◉ LENS</button><button id="undoBtn" disabled>↶ UNDO</button><button id="guideBtn">? HOW TO PLAY</button><button id="myPhotosBtn">📷 MY PHOTOS</button><input type="file" id="myPhotosInput" accept="image/*" multiple hidden></div><p class="tip"><b>GOAL:</b> Correct neighboring corners weld together and move as one piece.<br>Complete all pictures for this level, then clear the board. Empty spaces refill from the stack above the same column.<br><b>Drag & drop</b> a tile or welded group, or tap two positions to swap. Tap a welded group, then UNWELD to separate its pieces.</p>
+</div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="overlay" id="productOverlay"><section class="panel" id="productPanel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"><h2 id="panelTitle"></h2><div id="panelContent"></div><button class="wide" id="panelClose">Continue playing</button></section></div>

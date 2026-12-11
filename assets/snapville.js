@@ -9,42 +9,67 @@ function readStored(key){try{return JSON.parse(localStorage.getItem(key)||"null"
 function writeStored(key,value){if(testing||(key==="snapville.album.v1"&&saveSuspended))return;try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 const preferences=readStored(SETTINGS_KEY)||{};
 let language=preferences.language==="ar"?"ar":"en",theme=["forest","sunset","winter"].includes(preferences.theme)?preferences.theme:"classic",volume=Number.isFinite(preferences.volume)?Math.max(0,Math.min(1,preferences.volume)):.24,reducedMotion=preferences.reducedMotion===true,zen=preferences.zen===true;
-const ar={"POWER-UPS":"وسائل المساعدة","One free use per level · optional ads for extra uses":"استخدام مجاني لكل وسيلة في كل مرحلة · الإعلانات اختيارية للمزيد","WATCH AD · 1 USE":"شاهد إعلانًا · استخدام واحد","SMART MOVE":"حركة ذكية","PICTURE RESCUE":"إنقاذ صورة","REWIND ×3":"تراجع ×٣","FREE ×1":"مجانية ×١","WATCH AD":"شاهد إعلانًا","ANDROID APP":"تطبيق أندرويد","No useful move is available right now":"لا توجد حركة مفيدة متاحة الآن","Rewarded ads are available in the Android app":"الإعلانات المكافئة متاحة في تطبيق أندرويد","Ad not completed · no booster used":"لم يكتمل الإعلان · لم تُستخدم المساعدة","The move was not available · reward saved":"الحركة غير متاحة · تم حفظ المكافأة","Smart move activated":"تم تنفيذ الحركة الذكية","Picture rescued":"تم إنقاذ الصورة","Rewound recent moves":"تم التراجع عن الحركات الأخيرة","Music style":"نمط الموسيقى","Existing soundtrack":"الموسيقى الحالية","Harbor piano":"بيانو الميناء","Forest bells":"أجراس الغابة","Winter night":"ليلة شتوية","Winter":"شتوية","Snowfall":"تساقط الثلوج","Your next gift is ready":"هدية اليوم في انتظارك","Collect your daily gift":"استلم هدية دخولك اليومية","Daily gift claimed":"تم استلام هدية اليوم","Weekly postcard contest":"مسابقة البطاقات الأسبوعية","Christmas postcard event":"فعالية بطاقات الكريسماس","Starts December 15":"تبدأ ١٥ ديسمبر","Play this week’s postcard":"العب تحدي هذا الأسبوع","Complete the photo to win coins and a seasonal theme":"أكمل الصورة واربح عملات وخلفية موسمية","Share result":"مشاركة النتيجة","Your best":"أفضل نتيجة","Event reward":"جائزة الفعالية","Score":"النقاط","Pictures":"الصور","Moves":"الحركات","Coins":"العملات","Incoming cards":"البطاقات القادمة","Each column refills from its own stack":"كل عمود يتجدد من مخزونه","✦ HINT":"✦ تلميح","⟳ SHUFFLE":"⟳ خلط","↗ UNWELD":"↗ فصل","↻ RESTART":"↻ إعادة","✦ JOURNEY":"✦ الرحلة","▧ ALBUM":"▧ الألبوم","⚙ SETTINGS":"⚙ الإعدادات","TIME":"الوقت","MOVES":"الحركات","BEST COMBO":"أفضل سلسلة","REWARD":"المكافأة","Completed pictures":"الصور المكتملة","NEXT LEVEL":"المرحلة التالية","Level":"المرحلة","HARD":"صعبة","MIXED":"متنوعة","pictures":"صور","coins":"عملات","4 × 4 NORMAL BOARD":"لوحة عادية ٤ × ٤","6 × 6 HARD BOARD":"لوحة صعبة ٦ × ٦","PICTURE COMPLETE!":"اكتملت الصورة!","EXCELLENT!":"ممتاز!","AMAZING!":"رائع!","UNBELIEVABLE!":"مذهل!","SWAPPED":"تم التبديل","BOARD SHUFFLED":"تم خلط اللوحة","PIECE UNWELDED":"تم فصل القطعة","AUTO UNWELD + SWAP":"فصل وتبديل تلقائي","A PICTURE IS READY!":"الصورة جاهزة!","WELD MATCHING CORNERS TOGETHER":"اجمع الأجزاء المتوافقة","SELECTED WELDED GROUP":"تم اختيار المجموعة","SELECT A WELDED PIECE FIRST":"اختر قطعة ملتحمة أولاً","Turn music off":"إيقاف الموسيقى","Turn music on":"تشغيل الموسيقى","Turn sound effects off":"إيقاف المؤثرات","Turn sound effects on":"تشغيل المؤثرات","Turn vibration off":"إيقاف الاهتزاز","Turn vibration on":"تشغيل الاهتزاز","Picture tile":"قطعة صورة","Empty space":"مكان فارغ","Continue playing":"متابعة اللعب","Settings":"الإعدادات","Journey":"الرحلة","Album":"الألبوم","Music":"الموسيقى","Sound effects":"المؤثرات الصوتية","Vibration":"الاهتزاز","Volume":"مستوى الصوت","Reduced motion":"تقليل الحركة","Language":"اللغة","Theme":"الخلفية","Classic":"كلاسيكية","Forest":"الغابة","Sunset":"الغروب","Your reconstructed photos":"صورك المكتملة","Complete levels to collect photos.":"أكمل المراحل لجمع الصور.","Your next destination":"وجهتك التالية","Explore a new chapter every five levels.":"اكتشف فصلاً جديداً كل خمس مراحل.","Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept.":"إعادة المرحلة الحالية؟ ستُحذف حركاتها وصورها مع الاحتفاظ بالمراحل السابقة والعملات."};
+const ar={"POWER-UPS":"وسائل المساعدة","One free use per level · optional ads for extra uses":"استخدام مجاني لكل وسيلة في كل مرحلة · الإعلانات اختيارية للمزيد","WATCH AD · 1 USE":"شاهد إعلانًا · استخدام واحد","SMART MOVE":"حركة ذكية","PICTURE RESCUE":"إنقاذ صورة","REWIND ×3":"تراجع ×٣","FREE ×1":"مجانية ×١","WATCH AD":"شاهد إعلانًا","ANDROID APP":"تطبيق أندرويد","No useful move is available right now":"لا توجد حركة مفيدة متاحة الآن","Rewarded ads are available in the Android app":"الإعلانات المكافئة متاحة في تطبيق أندرويد","Ad not completed · no booster used":"لم يكتمل الإعلان · لم تُستخدم المساعدة","The move was not available · reward saved":"الحركة غير متاحة · تم حفظ المكافأة","Smart move activated":"تم تنفيذ الحركة الذكية","Picture rescued":"تم إنقاذ الصورة","Rewound recent moves":"تم التراجع عن الحركات الأخيرة","Music style":"نمط الموسيقى","Shuffle mix":"تشغيل عشوائي","Existing soundtrack":"الموسيقى الحالية","Harbor piano":"بيانو الميناء","Forest bells":"أجراس الغابة","Winter night":"ليلة شتوية","Island marimba":"ماريمبا الجزيرة","Starlight dreams":"أحلام النجوم","Festival parade":"موكب المهرجان","Now playing: ":"يُعزف الآن: ","Music off":"الموسيقى متوقفة","WELCOME BACK":"أهلاً بعودتك","Choose your adventure":"اختر مغامرتك","Pick a mode and jump into the fun.":"اختر طريقة اللعب وابدأ المتعة.","YOUR JOURNEY":"رحلتك","Continue journey":"متابعة الرحلة","PLAY NOW ↗":"العب الآن ↗","DAILY":"يومي","Daily photo challenge":"تحدي صورة اليوم","A fresh 3 × 3 puzzle every day":"لغز جديد ٣ × ٣ كل يوم","LIMITED EVENT":"فعالية محدودة","Weekly postcard":"بطاقة الأسبوع","Play for special rewards":"العب واربح مكافآت مميزة","CHRISTMAS EVENT":"فعالية الكريسماس","WEEKLY EVENT":"فعالية الأسبوع","3 × 3 · Best ":"٣ × ٣ · أفضل نتيجة ","No result yet · 3 × 3":"لا توجد نتيجة بعد · ٣ × ٣","Normal level":"مستوى عادي","Hard level":"مستوى صعب","NORMAL LEVEL":"مستوى عادي","HARD LEVEL":"مستوى صعب","LEVEL ":"المرحلة ","NORMAL · 4 × 4":"عادي · ٤ × ٤","HARD · 6 × 6":"صعب · ٦ × ٦","10 pictures":"١٠ صور","21 pictures":"٢١ صورة","DAILY LOGIN GIFT":"هدية الدخول اليومية","Collect":"استلم","COLLECT":"استلم","COLLECTED":"تم الاستلام","PROGRESS":"التقدم","HOME":"الرئيسية","⌂ HOME":"⌂ الرئيسية","ALBUM":"الألبوم","▧ ALBUM":"▧ الألبوم","SETTINGS":"الإعدادات","⚙ SETTINGS":"⚙ الإعدادات","DAILY":"يومي","PLAY ↗":"العب ↗","EXPLORE ↗":"اكتشف ↗","📷 MY PHOTOS":"📷 صوري","PHOTOS IN YOUR LIBRARY":"صورة في مكتبتك","Your progress is saved on this device.":"تقدمك محفوظ على هذا الجهاز.","Winter":"شتوية","Snowfall":"تساقط الثلوج","Your next gift is ready":"هدية اليوم في انتظارك","Collect your daily gift":"استلم هدية دخولك اليومية","Daily gift claimed":"تم استلام هدية اليوم","Weekly postcard contest":"مسابقة البطاقات الأسبوعية","Christmas postcard event":"فعالية بطاقات الكريسماس","Starts December 15":"تبدأ ١٥ ديسمبر","Play this week’s postcard":"العب تحدي هذا الأسبوع","Complete the photo to win coins and a seasonal theme":"أكمل الصورة واربح عملات وخلفية موسمية","Share result":"مشاركة النتيجة","Your best":"أفضل نتيجة","Event reward":"جائزة الفعالية","Score":"النقاط","Pictures":"الصور","Moves":"الحركات","Coins":"العملات","Incoming cards":"البطاقات القادمة","Each column refills from its own stack":"كل عمود يتجدد من مخزونه","✦ HINT":"✦ تلميح","⟳ SHUFFLE":"⟳ خلط","↗ UNWELD":"↗ فصل","↻ RESTART":"↻ إعادة","✦ JOURNEY":"✦ الرحلة","▧ ALBUM":"▧ الألبوم","⚙ SETTINGS":"⚙ الإعدادات","TIME":"الوقت","MOVES":"الحركات","BEST COMBO":"أفضل سلسلة","REWARD":"المكافأة","Completed pictures":"الصور المكتملة","NEXT LEVEL":"المرحلة التالية","Level":"المرحلة","HARD":"صعبة","MIXED":"متنوعة","pictures":"صور","coins":"عملات","4 × 4 NORMAL BOARD":"لوحة عادية ٤ × ٤","6 × 6 HARD BOARD":"لوحة صعبة ٦ × ٦","PICTURE COMPLETE!":"اكتملت الصورة!","EXCELLENT!":"ممتاز!","AMAZING!":"رائع!","UNBELIEVABLE!":"مذهل!","SWAPPED":"تم التبديل","BOARD SHUFFLED":"تم خلط اللوحة","PIECE UNWELDED":"تم فصل القطعة","AUTO UNWELD + SWAP":"فصل وتبديل تلقائي","A PICTURE IS READY!":"الصورة جاهزة!","WELD MATCHING CORNERS TOGETHER":"اجمع الأجزاء المتوافقة","SELECTED WELDED GROUP":"تم اختيار المجموعة","SELECT A WELDED PIECE FIRST":"اختر قطعة ملتحمة أولاً","Turn music off":"إيقاف الموسيقى","Turn music on":"تشغيل الموسيقى","Turn sound effects off":"إيقاف المؤثرات","Turn sound effects on":"تشغيل المؤثرات","Turn vibration off":"إيقاف الاهتزاز","Turn vibration on":"تشغيل الاهتزاز","Picture tile":"قطعة صورة","Empty space":"مكان فارغ","Continue playing":"متابعة اللعب","Settings":"الإعدادات","Journey":"الرحلة","Album":"الألبوم","Music":"الموسيقى","Sound effects":"المؤثرات الصوتية","Vibration":"الاهتزاز","Volume":"مستوى الصوت","Reduced motion":"تقليل الحركة","Language":"اللغة","Theme":"الخلفية","Classic":"كلاسيكية","Forest":"الغابة","Sunset":"الغروب","Your reconstructed photos":"صورك المكتملة","Complete levels to collect photos.":"أكمل المراحل لجمع الصور.","Your next destination":"وجهتك التالية","Explore a new chapter every five levels.":"اكتشف فصلاً جديداً كل خمس مراحل.","Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept.":"إعادة المرحلة الحالية؟ ستُحذف حركاتها وصورها مع الاحتفاظ بالمراحل السابقة والعملات."};
 const tr=x=>language==="ar"?(ar[x]||x):x;
 const albumStored=readStored("snapville.album.v1");
 let album=new Set(Array.isArray(albumStored)?albumStored.filter(x=>typeof x==="string"):[]);
 function updateLook(){if(!document.documentElement)return;document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.classList.toggle("theme-forest",theme==="forest");document.body.classList.toggle("theme-sunset",theme==="sunset");document.body.classList.toggle("theme-winter",theme==="winter");document.body.classList.toggle("reduce-motion",reducedMotion);document.body.classList.toggle("zen-mode",zen);$("lensBtn").textContent=language==="ar"?"◉ عدسة":"◉ LENS";$( "guideBtn").textContent=language==="ar"?"؟ طريقة اللعب":"? HOW TO PLAY";$("undoBtn").textContent=language==="ar"?"↶ تراجع":"↶ UNDO";for(const el of document.querySelectorAll(".stat span,.decks-title b,.decks-title span,.nav button,.result-stats small,.gallery-title,#hintBtn,#shuffleBtn,#restartBtn")){el.dataset.original||=el.textContent;el.textContent=tr(el.dataset.original);}const tip=document.querySelector(".tip");if(tip){tip.dataset.original||=tip.textContent;tip.textContent=language==="ar"?"اجمع أرباع الصور المتوافقة. اسحب قطعة أو مجموعة ملتحمة، أو انقر على موضعين للتبديل. أكمل الصور لتجديد الأعمدة وإنهاء المرحلة.":tip.dataset.original;}}
 
 let musicEnabled=preferences.music!==false,soundEnabled=preferences.sound!==false,vibrationEnabled=preferences.vibration!==false,audioReady=false,audioCtx=null;
-let musicTrack=["harbor","forest","winter"].includes(preferences.musicTrack)?preferences.musicTrack:"classic",musicTimer=null,musicStep=0;
-function saveSettings(){writeStored(SETTINGS_KEY,{music:musicEnabled,sound:soundEnabled,vibration:vibrationEnabled,language,theme,volume,reducedMotion,zen,musicTrack});}
+let musicTrack=["classic","harbor","forest","winter","island","starlight","festival","mix"].includes(preferences.musicTrack)?preferences.musicTrack:"mix";
+let musicTrackChosen=preferences.musicTrackChosen===true;
+if(musicTrack==="classic"&&!musicTrackChosen)musicTrack="mix";
+let currentMusicTrack="",musicTimer=null,musicStep=0;
+function saveSettings(){writeStored(SETTINGS_KEY,{music:musicEnabled,sound:soundEnabled,vibration:vibrationEnabled,language,theme,volume,reducedMotion,zen,musicTrack,musicTrackChosen});}
 if(bgMusic){bgMusic.volume=volume;bgMusic.loop=true;}
+const MUSIC_TRACKS=Object.freeze({
+ harbor:{root:196,scale:[0,2,4,7,9,12,14],pattern:[0,2,4,5,4,2,1,3,0,2,5,4,6,5,3,2,0,3,5,4,2,4,6,5,1,3,4,2,5,4,2,0],chords:[[0,4,7],[5,9,12],[3,7,10],[4,7,11]],beat:420,wave:"triangle",padWave:"sine",duration:.62,peak:.024,attack:.045},
+ forest:{root:220,scale:[0,2,4,7,9,12,14],pattern:[0,3,4,6,4,2,1,3,0,2,4,5,6,4,3,1,0,3,5,4,2,4,6,5,1,2,4,6,5,3,2,0],chords:[[0,4,7],[2,5,9],[5,9,12],[0,4,7]],beat:520,wave:"sine",padWave:"sine",duration:1.02,peak:.017,attack:.12,sparkle:true},
+ winter:{root:196,scale:[0,2,3,5,7,8,10,12],pattern:[0,2,5,4,3,1,2,4,0,2,6,5,4,2,1,3,0,3,5,7,5,3,2,4,0,2,5,4,6,5,3,1],chords:[[0,3,7],[5,8,12],[3,7,10],[0,3,7]],beat:610,wave:"sine",padWave:"triangle",duration:1.35,peak:.014,attack:.18},
+ island:{root:261.63,scale:[0,2,4,7,9,12,14],pattern:[0,4,2,5,4,2,6,4,0,2,4,6,5,4,2,1,0,4,5,2,6,4,2,5,1,3,5,4,2,4,6,0],chords:[[0,4,7],[5,9,12],[3,7,10],[4,7,11]],beat:330,wave:"triangle",padWave:"sine",duration:.34,peak:.025,attack:.012,pulse:true},
+ starlight:{root:174.61,scale:[0,3,5,7,10,12,15],pattern:[0,2,4,5,3,2,1,4,0,3,5,6,4,2,3,1,0,2,5,4,6,5,3,2,1,4,6,5,3,2,4,0],chords:[[0,3,7],[5,8,12],[3,7,10],[0,3,7]],beat:560,wave:"sine",padWave:"sine",duration:1.42,peak:.013,attack:.2,sparkle:true},
+ festival:{root:246.94,scale:[0,2,4,7,9,12,14],pattern:[0,2,4,2,5,4,6,4,0,3,5,3,6,5,4,2,1,3,5,4,6,4,2,5,0,2,4,6,5,3,2,0],chords:[[0,4,7],[5,9,12],[3,7,10],[4,7,11]],beat:290,wave:"triangle",padWave:"triangle",duration:.25,peak:.022,attack:.009,pulse:true}
+});
 function stopMusic(){if(musicTimer!==null){clearInterval(musicTimer);musicTimer=null;}if(bgMusic)bgMusic.pause();}
-function playMusicNote(freq,at,duration,peak,type){
+function playMusicNote(freq,at,duration,peak,type="sine",attack=.04,detune=0){
  if(!audioCtx)return;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
- osc.type=type;osc.frequency.setValueAtTime(freq,at);gain.gain.setValueAtTime(.0001,at);
- gain.gain.exponentialRampToValueAtTime(Math.max(.0001,peak*volume/.24),at+.08);
+ osc.type=type;osc.frequency.setValueAtTime(freq,at);osc.detune.setValueAtTime(detune,at);gain.gain.setValueAtTime(.0001,at);
+ gain.gain.exponentialRampToValueAtTime(Math.max(.0001,peak*volume/.24),at+Math.min(attack,duration*.45));
  gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
- osc.connect(gain);gain.connect(audioCtx.destination);osc.start(at);osc.stop(at+duration+.02);
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start(at);osc.stop(at+duration+.025);
+}
+function musicTrackName(id){
+ const names={classic:"Existing soundtrack",harbor:"Harbor piano",forest:"Forest bells",winter:"Winter night",island:"Island marimba",starlight:"Starlight dreams",festival:"Festival parade"};
+ return id==="mix"?tr("Shuffle mix"):tr(names[id]||"Shuffle mix");
+}
+function updateMusicNow(){
+ const el=$("lobbyMusicNow");if(el)el.textContent=musicEnabled?bi("♫ Now playing: ","♫ يُعزف الآن: ")+musicTrackName(currentMusicTrack||musicTrack):tr("Music off");
 }
 function startMusic(){
  if(!audioReady||!musicEnabled||!audioCtx)return;
  stopMusic();
- if(musicTrack==="classic"){if(bgMusic){bgMusic.volume=volume;bgMusic.play().catch(()=>{});}return;}
- const tracks={
-  harbor:{root:196,scale:[0,2,4,7,9,12,14,16],pattern:[0,2,4,5,3,2,1,3,0,2,5,6,4,2,1,2],wave:"triangle"},
-  forest:{root:220,scale:[0,2,4,7,9,12,14,16],pattern:[0,3,4,2,5,4,3,1,0,2,4,6,5,3,2,1],wave:"sine"},
-  winter:{root:196,scale:[0,2,3,5,7,10,12,14],pattern:[0,2,5,4,3,1,2,4,0,2,6,5,4,2,1,3],wave:"sine"}
- };
- const track=tracks[musicTrack]||tracks.harbor,frequency=semitone=>track.root*Math.pow(2,semitone/12);
+ if(musicTrack==="classic"){currentMusicTrack="classic";updateMusicNow();if(bgMusic){bgMusic.volume=volume;bgMusic.play().catch(()=>{});}return;}
+ const choices=Object.keys(MUSIC_TRACKS);
+ if(musicTrack==="mix"){
+  const alternatives=choices.filter(id=>id!==currentMusicTrack);
+  currentMusicTrack=alternatives[Math.floor(Math.random()*alternatives.length)]||choices[0];
+ }else currentMusicTrack=MUSIC_TRACKS[musicTrack]?musicTrack:"harbor";
+ const track=MUSIC_TRACKS[currentMusicTrack],frequency=semitone=>track.root*Math.pow(2,semitone/12);
  const tick=()=>{
-  if(!audioCtx||!musicEnabled)return;const step=musicStep++%track.pattern.length,at=audioCtx.currentTime+.04;
-  const note=track.scale[track.pattern[step]],bright=musicTrack==="forest";
-  playMusicNote(frequency(note+(step%8<4?12:0)),at,bright?1.25:1.55,bright?.026:.032,track.wave);
-  if(step%4===0)playMusicNote(frequency([0,5,7,3][Math.floor(step/4)]-12),at,2.8,.018,"sine");
-  if(step%8===4)playMusicNote(frequency(track.scale[(track.pattern[step]+2)%track.scale.length]+12),at+.08,2.1,.012,"sine");
+  if(!audioCtx||!musicEnabled)return;
+  const step=musicStep++%track.pattern.length,at=audioCtx.currentTime+.035;
+  const note=track.scale[track.pattern[step]%track.scale.length],octave=step%8===0?12:(step%8===4?12:0);
+  playMusicNote(frequency(note+octave),at,track.duration,track.peak,track.wave,track.attack);
+  if(step%8===0){
+   const chord=track.chords[Math.floor(step/8)%track.chords.length];
+   chord.forEach((semitone,index)=>playMusicNote(frequency(semitone-12),at+index*.022,track.beat/1000*7.4,track.peak*.23,track.padWave,.14));
+   playMusicNote(frequency(chord[0]-24),at,track.beat/1000*6.5,track.peak*.58,"sine",.05);
+  }
+  if(step%4===2)playMusicNote(frequency(track.scale[(track.pattern[(step+3)%track.pattern.length]+2)%track.scale.length]+12),at+.035,track.duration*.7,track.peak*.48,"sine",.025);
+  if(track.sparkle&&step%8===4)playMusicNote(frequency(note+24),at+.12,track.duration*.9,track.peak*.3,"sine",.025);
+  if(track.pulse&&step%4===0)playMusicNote(track.root*.5,at,.12,track.peak*.34,"sine",.008);
  };
- musicStep=0;tick();musicTimer=setInterval(tick,620);
+ musicStep=0;tick();musicTimer=setInterval(tick,track.beat);updateMusicNow();
 }
 function ensureAudio(){
  if(!audioCtx){const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx)audioCtx=new Ctx();}
@@ -70,7 +95,7 @@ function celebrateMerge(){
 }
 function initAudioControls(){
  const music=$("musicToggle"),sound=$("soundToggle"),vibe=$("vibrationToggle");
- if(music)music.onclick=()=>{musicEnabled=!musicEnabled;if(musicEnabled){ensureAudio();startMusic();}else stopMusic();setToggle("musicToggle",musicEnabled,"Turn music off","Turn music on");};
+ if(music)music.onclick=()=>{musicEnabled=!musicEnabled;if(musicEnabled){ensureAudio();startMusic();}else stopMusic();setToggle("musicToggle",musicEnabled,"Turn music off","Turn music on");updateMusicNow();};
  if(sound)sound.onclick=()=>{soundEnabled=!soundEnabled;setToggle("soundToggle",soundEnabled,"Turn sound effects off","Turn sound effects on");if(soundEnabled)ensureAudio();};
  if(vibe)vibe.onclick=()=>{vibrationEnabled=!vibrationEnabled;setToggle("vibrationToggle",vibrationEnabled,"Turn vibration off","Turn vibration on");if(vibrationEnabled&&navigator.vibrate)try{navigator.vibrate(18);}catch{}};
  for(const [id,value,off,on] of [["musicToggle",musicEnabled,"Turn music off","Turn music on"],["soundToggle",soundEnabled,"Turn sound effects off","Turn sound effects on"],["vibrationToggle",vibrationEnabled,"Turn vibration off","Turn vibration on"]])setToggle(id,value,off,on);
@@ -105,7 +130,7 @@ let saveSuspended=false,undoState=null,undoHistory=[];
 let boosterState=null,boosterBusy=false,initialScrambleQuality={weldEdges:0,nearWindows:0,matches:0};
 const BOOSTER_KEY="snapville.boosters.v1";
 let daily={date:"",clears:0,claimed:false},unlockedThemes=theme==="classic"?["classic"]:["classic",theme],claimedMilestones=new Set();
-let dailyPhotoTimer=null;
+let dailyPhotoTimer=null,currentScreen="lobby";
 function stopDailyPhotoTimer(){if(dailyPhotoTimer!==null){clearInterval(dailyPhotoTimer);dailyPhotoTimer=null;}}
 function formatDailyPhotoTime(seconds){const value=Math.max(0,Math.floor(Number(seconds)||0));return String(Math.floor(value/60)).padStart(2,"0")+":"+String(value%60).padStart(2,"0");}
 function dateKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -771,7 +796,7 @@ $("undoBtn").onclick=()=>{
 $("lensBtn").onclick=showLens;$("guideBtn").onclick=showGuide;
 
 function openPanel(kind){
- if(!booted||levelCompleted)return;
+ if(!booted)return;
  stopDailyPhotoTimer();
  const host=$("panelContent");host.innerHTML="";$("productPanel").dir=language==="ar"?"rtl":"ltr";$("panelTitle").textContent=tr(kind);$("panelClose").textContent=tr("Continue playing");
  const add=(tag,text,parent=host)=>{const el=document.createElement(tag);if(text)el.textContent=text;parent.appendChild(el);return el;};
@@ -863,7 +888,7 @@ function openPanel(kind){
   const label=add("label",tr("Volume")),range=add("input","",label);range.type="range";range.min="0";range.max="1";range.step=".05";range.value=volume;range.oninput=()=>{volume=Number(range.value);bgMusic.volume=volume;saveSettings();};
   const select=(name,options,value,change)=>{const label=add("label",tr(name)),el=add("select","",label);for(const [v,title] of options){const option=add("option",tr(title),el);option.value=v;}el.value=value;el.onchange=()=>{change(el.value);saveSettings();updateLook();render();openPanel("Settings");};};
   select("Language",[["en","English"],["ar","العربية"]],language,v=>language=v);
-  select("Music style",[["classic","Existing soundtrack"],["harbor","Harbor piano"],["forest","Forest bells"],["winter","Winter night"]],musicTrack,v=>{musicTrack=v;if(musicEnabled)startMusic();});
+  select("Music style",[["mix","Shuffle mix"],["classic","Existing soundtrack"],["harbor","Harbor piano"],["forest","Forest bells"],["winter","Winter night"],["island","Island marimba"],["starlight","Starlight dreams"],["festival","Festival parade"]],musicTrack,v=>{musicTrack=v;musicTrackChosen=true;if(musicEnabled)startMusic();});
   select("Theme",[["classic","Classic"],["forest","Forest"],["sunset","Sunset"],["winter","Winter"]].filter(([v])=>unlockedThemes.includes(v)),theme,v=>theme=v);
    if(window.snapvilleAds?.isAvailable?.()&&window.snapvilleAds?.hasPrivacyOptions?.()){add("h3",bi("Ad privacy","خصوصية الإعلانات"));const privacy=add("button",bi("Privacy choices","خيارات الخصوصية"));privacy.className="wide";privacy.onclick=()=>window.snapvilleAds.showPrivacyOptions().catch(()=>toast(bi("Privacy options are unavailable right now.","خيارات الخصوصية غير متاحة الآن.")));}
   add("h3",language==="ar"?"متجر الخلفيات":"Theme shop");
@@ -921,8 +946,55 @@ function openPanel(kind){
  }
  $("productOverlay").classList.add("show");if($("panelClose").focus)$("panelClose").focus();
 }
-for(const [id,kind] of [["homeBtn","Journey"],["albumBtn","Album"],["settingsBtn","Settings"]])$(id).onclick=()=>{panelOpener=$(id);openPanel(kind);};
-function closePanel(){stopDailyPhotoTimer();$("productOverlay").classList.remove("show");if(panelOpener?.focus)panelOpener.focus();}
+function setLobbyImage(id,scene){const image=$(id);if(!image)return;image.src=scene?.file||"";image.alt=scene?.title||"";}
+function updateLobby(){
+ if(!booted)return;
+ const photos=activePhotos(),journey=levelScenes[0]||photos[0],dailyPhoto=photos.length?photos[(level*13+3)%photos.length]:journey,eventPhoto=photos.length?photos[(level*19+7)%photos.length]:journey;
+ const hard=isHardLevel(level),event=eventInfo(),gift=loginGiftState(),dailyRecord=readStored("snapville.dailyPhoto.v1"),dailyDone=dailyRecord?.date===dateKey();
+ $("lobbyKicker").textContent=tr("WELCOME BACK");$("lobbyTitle").textContent=tr("Choose your adventure");$("lobbySubtitle").textContent=tr("Pick a mode and jump into the fun.");
+ $("lobbyJourneyType").textContent=tr(hard?"HARD LEVEL":"NORMAL LEVEL");
+ $("lobbyJourneyName").textContent=tr("Continue journey");
+ $("lobbyJourneyMeta").textContent=tr("LEVEL ")+level+" · "+tr(hard?"HARD · 6 × 6":"NORMAL · 4 × 4")+" · "+tr(hard?"21 pictures":"10 pictures");
+ $("lobbyJourneyAction").textContent=tr("PLAY NOW ↗");
+ $("lobbyDailyKicker").textContent=tr("DAILY");$("lobbyDailyAction").textContent=tr("PLAY ↗");
+ $("lobbyDailyTitle").textContent=tr("Daily photo challenge");
+ $("lobbyDailyMeta").textContent=dailyDone?tr("3 × 3 · Best ")+formatDailyPhotoTime(dailyRecord.seconds):tr("No result yet · 3 × 3");
+ $("lobbyEventKicker").textContent=tr(event.seasonal?"CHRISTMAS EVENT":"WEEKLY EVENT");$("lobbyEventAction").textContent=tr("EXPLORE ↗");
+ $("lobbyEventTitle").textContent=event.title;
+ $("lobbyEventMeta").textContent=event.seasonal?bi("75 coins + Winter theme","٧٥ عملة + الخلفية الشتوية"):bi("40 coins · New postcard every week","٤٠ عملة · بطاقة جديدة كل أسبوع");
+ $("lobbyJourneyInfoBtn").textContent=tr("PROGRESS");$("lobbyAlbumBtn").textContent=tr("ALBUM");$("lobbySettingsBtn").textContent=tr("SETTINGS");$("lobbyMyPhotosBtn").textContent=tr("📷 MY PHOTOS");
+ $("lobbyGiftTitle").textContent=tr("DAILY LOGIN GIFT");
+ $("lobbyGiftMeta").textContent=gift.claimed?tr("Daily gift claimed"):tr("Your next gift is ready")+" · "+bi("Day ","اليوم ")+(gift.streak%7+1);
+ $("lobbyGiftBtn").textContent=gift.claimed?tr("COLLECTED"):tr("COLLECT");
+ $("lobbyGiftBtn").disabled=gift.claimed;
+ $("lobbyLibraryInfo").textContent=photos.length+" "+tr("PHOTOS IN YOUR LIBRARY")+" · "+tr("Your progress is saved on this device.");
+ $("lobbyMusicNow").textContent=musicEnabled?bi("♫ Selected: ","♫ المختار: ")+musicTrackName(currentMusicTrack||musicTrack):tr("Music off");
+ setLobbyImage("lobbyJourneyImage",journey);setLobbyImage("lobbyDailyImage",dailyPhoto);setLobbyImage("lobbyEventImage",eventPhoto);
+}
+function showLobby(){
+ if(!booted)return;
+ currentScreen="lobby";stopDailyPhotoTimer();
+ if(levelCompleted)$("overlay").classList.remove("show");
+ $("lobby").hidden=false;$("gameShell").hidden=true;updateLobby();
+}
+function startJourney(){
+ if(!booted)return;
+ currentScreen="journey";$("lobby").hidden=true;$("gameShell").hidden=false;
+ if(levelCompleted){$("overlay").classList.add("show");return;}
+ render();
+}
+function launchLobbyPanel(kind,id){panelOpener=$(id);openPanel(kind);}
+$("homeBtn").onclick=showLobby;
+$("lobbyJourneyBtn").onclick=startJourney;
+$("lobbyDailyBtn").onclick=()=>launchLobbyPanel("DailyPhoto","lobbyDailyBtn");
+$("lobbyEventBtn").onclick=()=>launchLobbyPanel("WeeklyEvent","lobbyEventBtn");
+$("lobbyJourneyInfoBtn").onclick=()=>launchLobbyPanel("Journey","lobbyJourneyInfoBtn");
+$("lobbyAlbumBtn").onclick=()=>launchLobbyPanel("Album","lobbyAlbumBtn");
+$("lobbySettingsBtn").onclick=()=>launchLobbyPanel("Settings","lobbySettingsBtn");
+$("lobbyGiftBtn").onclick=()=>{const reward=claimLoginGift();if(reward){toast(bi("Day ","اليوم ")+reward.streak+" · +"+reward.coins+" "+bi("coins","عملات"),true);updateLobby();}else updateLobby();};
+$("lobbyMyPhotosBtn")?.addEventListener("click",()=>{startJourney();$("myPhotosBtn").click();});
+for(const [id,kind] of [["albumBtn","Album"],["settingsBtn","Settings"]])$(id).onclick=()=>{panelOpener=$(id);openPanel(kind);};
+function closePanel(){stopDailyPhotoTimer();$("productOverlay").classList.remove("show");if(currentScreen==="lobby")updateLobby();if(panelOpener?.focus)panelOpener.focus();}
 $("panelClose").onclick=closePanel;
 document.addEventListener("keydown",e=>{
  const overlay=$("productOverlay");if(!overlay.classList.contains("show"))return;
@@ -1142,7 +1214,7 @@ pickLevelImages=function(count,levelNumber){
  return {images:shuffleArray([...mine,...extra]),mode:"themed",topic:"my_photos",family:lastThemedFamily};
 };
 const baseSetupLevel=setupLevel;
-setupLevel=function(){lastWeldEdges=-1;const r=baseSetupLevel.apply(this,arguments);lastWeldEdges=countWeldEdges();dealAnimation();return r;};
+setupLevel=function(){lastWeldEdges=-1;const r=baseSetupLevel.apply(this,arguments);lastWeldEdges=countWeldEdges();dealAnimation();if(audioReady&&musicEnabled&&musicTrack==="mix")startMusic();if(currentScreen==="lobby")updateLobby();return r;};
 function exitCustomMode(){
  customMode=false;
  PUZZLE_LIBRARY=PUZZLE_LIBRARY.filter(x=>!String(x.id).startsWith("mine-"));
@@ -1198,7 +1270,7 @@ async function startMyPhotos(files){
  };
  input.onchange=()=>startMyPhotos(input.files).catch(e=>console.warn(e));
 })();
-bootGame().then(()=>{if(window.snapvilleAds?.isAvailable?.())void window.snapvilleAds.prepare();}).catch(error=>{
+bootGame().then(()=>{showLobby();if(window.snapvilleAds?.isAvailable?.())void window.snapvilleAds.prepare();}).catch(error=>{
  console.error("SnapVille could not initialize:",error);
  $("board").innerHTML="<p style='grid-column:1/-1;text-align:center;color:#704f32;padding:24px 12px'>Could not load the puzzle pictures. Please reload the game.</p>";
 });
