@@ -12,10 +12,12 @@ blocks:
           commands:
             - checkout
             - sem-version node 22
+            - python3 -m pip install --disable-pip-version-check --no-warn-script-location --target /tmp/snapville-python "Pillow>=10.4,<13"
             - node --check scripts/prepare-android.mjs
             - node --check scripts/build-mobile.mjs
             - node --check scripts/audit_image_rights.mjs
-            - python3 -m py_compile scripts/sync_drive_images.py
+            - PYTHONPATH=/tmp/snapville-python python3 -m py_compile scripts/sync_drive_images.py scripts/import_commons_images.py
+            - PYTHONPATH=/tmp/snapville-python python3 tests/commons_importer.test.py
             - node tests/stability.test.mjs
             - node tests/assets.test.mjs
             - node tests/cache.test.mjs

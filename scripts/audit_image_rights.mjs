@@ -45,6 +45,21 @@ for (const image of newImages) {
     continue;
   }
 
+  if (image.sourceProvider === "wikimedia_commons") {
+    const allowed = provider.allowedLicenseFamilies || [];
+    const licenseName = String(image.license || "");
+    const restrictive = /non.?commercial|no.?derivatives|\bNC\b|\bND\b/i.test(licenseName);
+    if (!allowed.some((family) => licenseName.startsWith(family)) || restrictive) {
+      errors.push(id + ": Wikimedia Commons license is not on the commercial/derivative-friendly allowlist.");
+    }
+    if (!/^commons-\d+$/.test(String(image.sourceId || ""))) {
+      errors.push(id + ": Wikimedia Commons sourceId must contain its page ID.");
+    }
+    if (!String(image.sourceUrl || "").startsWith("https://commons.wikimedia.org/wiki/File:")) {
+      errors.push(id + ": Wikimedia Commons sourceUrl must link to the original file-description page.");
+    }
+  }
+
   for (const field of ["sourceUrl", "licenseUrl"]) {
     try {
       const parsed = new URL(image[field]);
