@@ -8,12 +8,12 @@ const SAVE_KEY="snapville.progress.v1", SETTINGS_KEY="snapville.settings.v1";
 function readStored(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch{return null;}}
 function writeStored(key,value){if(testing||(key==="snapville.album.v1"&&saveSuspended))return;try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 const preferences=readStored(SETTINGS_KEY)||{};
-let language=preferences.language==="ar"?"ar":"en",theme=["forest","sunset"].includes(preferences.theme)?preferences.theme:"classic",volume=Number.isFinite(preferences.volume)?Math.max(0,Math.min(1,preferences.volume)):.24,reducedMotion=preferences.reducedMotion===true,zen=preferences.zen===true;
-const ar={"Score":"النقاط","Pictures":"الصور","Moves":"الحركات","Coins":"العملات","Incoming cards":"البطاقات القادمة","Each column refills from its own stack":"كل عمود يتجدد من مخزونه","✦ HINT":"✦ تلميح","⟳ SHUFFLE":"⟳ خلط","↗ UNWELD":"↗ فصل","↻ RESTART":"↻ إعادة","✦ JOURNEY":"✦ الرحلة","▧ ALBUM":"▧ الألبوم","⚙ SETTINGS":"⚙ الإعدادات","TIME":"الوقت","MOVES":"الحركات","BEST COMBO":"أفضل سلسلة","REWARD":"المكافأة","Completed pictures":"الصور المكتملة","NEXT LEVEL":"المرحلة التالية","Level":"المرحلة","HARD":"صعبة","MIXED":"متنوعة","pictures":"صور","coins":"عملات","4 × 4 NORMAL BOARD":"لوحة عادية ٤ × ٤","6 × 6 HARD BOARD":"لوحة صعبة ٦ × ٦","PICTURE COMPLETE!":"اكتملت الصورة!","EXCELLENT!":"ممتاز!","AMAZING!":"رائع!","UNBELIEVABLE!":"مذهل!","SWAPPED":"تم التبديل","BOARD SHUFFLED":"تم خلط اللوحة","PIECE UNWELDED":"تم فصل القطعة","AUTO UNWELD + SWAP":"فصل وتبديل تلقائي","A PICTURE IS READY!":"الصورة جاهزة!","WELD MATCHING CORNERS TOGETHER":"اجمع الأجزاء المتوافقة","SELECTED WELDED GROUP":"تم اختيار المجموعة","SELECT A WELDED PIECE FIRST":"اختر قطعة ملتحمة أولاً","Turn music off":"إيقاف الموسيقى","Turn music on":"تشغيل الموسيقى","Turn sound effects off":"إيقاف المؤثرات","Turn sound effects on":"تشغيل المؤثرات","Turn vibration off":"إيقاف الاهتزاز","Turn vibration on":"تشغيل الاهتزاز","Picture tile":"قطعة صورة","Empty space":"مكان فارغ","Continue playing":"متابعة اللعب","Settings":"الإعدادات","Journey":"الرحلة","Album":"الألبوم","Music":"الموسيقى","Sound effects":"المؤثرات الصوتية","Vibration":"الاهتزاز","Volume":"مستوى الصوت","Reduced motion":"تقليل الحركة","Language":"اللغة","Theme":"الخلفية","Classic":"كلاسيكية","Forest":"الغابة","Sunset":"الغروب","Your reconstructed photos":"صورك المكتملة","Complete levels to collect photos.":"أكمل المراحل لجمع الصور.","Your next destination":"وجهتك التالية","Explore a new chapter every five levels.":"اكتشف فصلاً جديداً كل خمس مراحل.","Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept.":"إعادة المرحلة الحالية؟ ستُحذف حركاتها وصورها مع الاحتفاظ بالمراحل السابقة والعملات."};
+let language=preferences.language==="ar"?"ar":"en",theme=["forest","sunset","winter"].includes(preferences.theme)?preferences.theme:"classic",volume=Number.isFinite(preferences.volume)?Math.max(0,Math.min(1,preferences.volume)):.24,reducedMotion=preferences.reducedMotion===true,zen=preferences.zen===true;
+const ar={"Winter":"شتوية","Snowfall":"تساقط الثلوج","Your next gift is ready":"هدية اليوم في انتظارك","Collect your daily gift":"استلم هدية دخولك اليومية","Daily gift claimed":"تم استلام هدية اليوم","Weekly postcard contest":"مسابقة البطاقات الأسبوعية","Christmas postcard event":"فعالية بطاقات الكريسماس","Starts December 15":"تبدأ ١٥ ديسمبر","Play this week’s postcard":"العب تحدي هذا الأسبوع","Complete the photo to win coins and a seasonal theme":"أكمل الصورة واربح عملات وخلفية موسمية","Share result":"مشاركة النتيجة","Your best":"أفضل نتيجة","Event reward":"جائزة الفعالية","Score":"النقاط","Pictures":"الصور","Moves":"الحركات","Coins":"العملات","Incoming cards":"البطاقات القادمة","Each column refills from its own stack":"كل عمود يتجدد من مخزونه","✦ HINT":"✦ تلميح","⟳ SHUFFLE":"⟳ خلط","↗ UNWELD":"↗ فصل","↻ RESTART":"↻ إعادة","✦ JOURNEY":"✦ الرحلة","▧ ALBUM":"▧ الألبوم","⚙ SETTINGS":"⚙ الإعدادات","TIME":"الوقت","MOVES":"الحركات","BEST COMBO":"أفضل سلسلة","REWARD":"المكافأة","Completed pictures":"الصور المكتملة","NEXT LEVEL":"المرحلة التالية","Level":"المرحلة","HARD":"صعبة","MIXED":"متنوعة","pictures":"صور","coins":"عملات","4 × 4 NORMAL BOARD":"لوحة عادية ٤ × ٤","6 × 6 HARD BOARD":"لوحة صعبة ٦ × ٦","PICTURE COMPLETE!":"اكتملت الصورة!","EXCELLENT!":"ممتاز!","AMAZING!":"رائع!","UNBELIEVABLE!":"مذهل!","SWAPPED":"تم التبديل","BOARD SHUFFLED":"تم خلط اللوحة","PIECE UNWELDED":"تم فصل القطعة","AUTO UNWELD + SWAP":"فصل وتبديل تلقائي","A PICTURE IS READY!":"الصورة جاهزة!","WELD MATCHING CORNERS TOGETHER":"اجمع الأجزاء المتوافقة","SELECTED WELDED GROUP":"تم اختيار المجموعة","SELECT A WELDED PIECE FIRST":"اختر قطعة ملتحمة أولاً","Turn music off":"إيقاف الموسيقى","Turn music on":"تشغيل الموسيقى","Turn sound effects off":"إيقاف المؤثرات","Turn sound effects on":"تشغيل المؤثرات","Turn vibration off":"إيقاف الاهتزاز","Turn vibration on":"تشغيل الاهتزاز","Picture tile":"قطعة صورة","Empty space":"مكان فارغ","Continue playing":"متابعة اللعب","Settings":"الإعدادات","Journey":"الرحلة","Album":"الألبوم","Music":"الموسيقى","Sound effects":"المؤثرات الصوتية","Vibration":"الاهتزاز","Volume":"مستوى الصوت","Reduced motion":"تقليل الحركة","Language":"اللغة","Theme":"الخلفية","Classic":"كلاسيكية","Forest":"الغابة","Sunset":"الغروب","Your reconstructed photos":"صورك المكتملة","Complete levels to collect photos.":"أكمل المراحل لجمع الصور.","Your next destination":"وجهتك التالية","Explore a new chapter every five levels.":"اكتشف فصلاً جديداً كل خمس مراحل.","Restart this level? Current level moves and pictures will be lost, but your completed levels and coins will be kept.":"إعادة المرحلة الحالية؟ ستُحذف حركاتها وصورها مع الاحتفاظ بالمراحل السابقة والعملات."};
 const tr=x=>language==="ar"?(ar[x]||x):x;
 const albumStored=readStored("snapville.album.v1");
 let album=new Set(Array.isArray(albumStored)?albumStored.filter(x=>typeof x==="string"):[]);
-function updateLook(){if(!document.documentElement)return;document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.classList.toggle("theme-forest",theme==="forest");document.body.classList.toggle("theme-sunset",theme==="sunset");document.body.classList.toggle("reduce-motion",reducedMotion);document.body.classList.toggle("zen-mode",zen);$("lensBtn").textContent=language==="ar"?"◉ عدسة":"◉ LENS";$( "guideBtn").textContent=language==="ar"?"؟ طريقة اللعب":"? HOW TO PLAY";$("undoBtn").textContent=language==="ar"?"↶ تراجع":"↶ UNDO";for(const el of document.querySelectorAll(".stat span,.decks-title b,.decks-title span,.nav button,.result-stats small,.gallery-title,#hintBtn,#shuffleBtn,#restartBtn")){el.dataset.original||=el.textContent;el.textContent=tr(el.dataset.original);}const tip=document.querySelector(".tip");if(tip){tip.dataset.original||=tip.textContent;tip.textContent=language==="ar"?"اجمع أرباع الصور المتوافقة. اسحب قطعة أو مجموعة ملتحمة، أو انقر على موضعين للتبديل. أكمل الصور لتجديد الأعمدة وإنهاء المرحلة.":tip.dataset.original;}}
+function updateLook(){if(!document.documentElement)return;document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";document.body.classList.toggle("theme-forest",theme==="forest");document.body.classList.toggle("theme-sunset",theme==="sunset");document.body.classList.toggle("theme-winter",theme==="winter");document.body.classList.toggle("reduce-motion",reducedMotion);document.body.classList.toggle("zen-mode",zen);$("lensBtn").textContent=language==="ar"?"◉ عدسة":"◉ LENS";$( "guideBtn").textContent=language==="ar"?"؟ طريقة اللعب":"? HOW TO PLAY";$("undoBtn").textContent=language==="ar"?"↶ تراجع":"↶ UNDO";for(const el of document.querySelectorAll(".stat span,.decks-title b,.decks-title span,.nav button,.result-stats small,.gallery-title,#hintBtn,#shuffleBtn,#restartBtn")){el.dataset.original||=el.textContent;el.textContent=tr(el.dataset.original);}const tip=document.querySelector(".tip");if(tip){tip.dataset.original||=tip.textContent;tip.textContent=language==="ar"?"اجمع أرباع الصور المتوافقة. اسحب قطعة أو مجموعة ملتحمة، أو انقر على موضعين للتبديل. أكمل الصور لتجديد الأعمدة وإنهاء المرحلة.":tip.dataset.original;}}
 
 let musicEnabled=preferences.music!==false,soundEnabled=preferences.sound!==false,vibrationEnabled=preferences.vibration!==false,audioReady=false,audioCtx=null;
 function saveSettings(){writeStored(SETTINGS_KEY,{music:musicEnabled,sound:soundEnabled,vibration:vibrationEnabled,language,theme,volume,reducedMotion,zen});}
@@ -54,11 +54,11 @@ initAudioControls();updateLook();
 const names=["First Look","Sunny Shores","Little Wonders","Island Life","Picture Perfect"];
 // Future Android applicationId: com.andrewabadir.snapville
 // EASY-TO-EDIT LEVEL SETTINGS
-// Normal: 4x4 board + 4 cards per column = 8 pictures total.
-// Hard:   6x6 board + 6 cards per column = 18 pictures total.
+// Normal: 4x4 board + 6 cards per column = 10 pictures total.
+// Hard:   6x6 board + 8 cards per column = 21 pictures total.
 const LEVEL_CONFIG = Object.freeze({
- normal: { boardSize: 4, pictures: 8, cardsPerColumn: 4, reward: 50 },
- hard:   { boardSize: 6, pictures: 18, cardsPerColumn: 6, reward: 100 }
+ normal: { boardSize: 4, pictures: 10, cardsPerColumn: 6, reward: 50 },
+ hard:   { boardSize: 6, pictures: 21, cardsPerColumn: 8, reward: 100 }
 });
 const AVAILABLE_PUZZLES = 100;
 let PUZZLE_ATLAS = "";
@@ -79,9 +79,27 @@ let dailyPhotoTimer=null;
 function stopDailyPhotoTimer(){if(dailyPhotoTimer!==null){clearInterval(dailyPhotoTimer);dailyPhotoTimer=null;}}
 function formatDailyPhotoTime(seconds){const value=Math.max(0,Math.floor(Number(seconds)||0));return String(Math.floor(value/60)).padStart(2,"0")+":"+String(value%60).padStart(2,"0");}
 function dateKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+const LOGIN_GIFT_KEY="snapville.loginGift.v1",WEEKLY_EVENT_KEY="snapville.weeklyEvent.v1";
+function dateBefore(key){const [y,m,d]=key.split("-").map(Number),x=new Date(y,m-1,d-1);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");}
+function loginGiftState(){const saved=readStored(LOGIN_GIFT_KEY)||{},today=dateKey();return {lastClaim:typeof saved.lastClaim==="string"?saved.lastClaim:"",streak:Number.isSafeInteger(saved.streak)&&saved.streak>0?saved.streak:0,claimed:saved.lastClaim===today};}
+function claimLoginGift(){
+ const state=loginGiftState();if(state.claimed)return false;
+ const today=dateKey(),streak=state.lastClaim===dateBefore(today)?state.streak%7+1:1,rewards=[10,10,15,15,20,25,40];
+ writeStored(LOGIN_GIFT_KEY,{lastClaim:today,streak});
+ coins+=rewards[streak-1];saveProgress();updateStats();return {streak,coins:rewards[streak-1]};
+}
+function eventInfo(){
+ const now=new Date(),month=now.getMonth(),day=now.getDate(),year=now.getFullYear();
+ if((month===11&&day>=15)||(month===0&&day<=5)){const seasonYear=month===11?year:year-1;return {id:"christmas-"+seasonYear,title:bi("Christmas postcard event","فعالية بطاقات الكريسماس"),seasonal:true,reward:75};}
+ const monday=new Date(year,month,day-((now.getDay()+6)%7));
+ const mondayKey=monday.getFullYear()+"-"+String(monday.getMonth()+1).padStart(2,"0")+"-"+String(monday.getDate()).padStart(2,"0");
+ return {id:"week-"+mondayKey,title:bi("Weekly postcard contest","مسابقة البطاقات الأسبوعية"),seasonal:false,reward:40};
+}
+function weeklyEventRecord(id){const root=readStored(WEEKLY_EVENT_KEY)||{},records=root.records&&typeof root.records==="object"?root.records:{};return records[id]&&typeof records[id]==="object"?records[id]:{};}
+function saveWeeklyEventRecord(id,record){const root=readStored(WEEKLY_EVENT_KEY)||{},records=root.records&&typeof root.records==="object"?root.records:{};records[id]=record;writeStored(WEEKLY_EVENT_KEY,{records});}
 function refreshDaily(){if(daily.date!==dateKey())daily={date:dateKey(),clears:0,claimed:false};}
 function claimDaily(){refreshDaily();if(daily.clears<8||daily.claimed)return false;daily.claimed=true;coins+=25;saveProgress();updateStats();return true;}
-function unlockTheme(id){if(!["forest","sunset"].includes(id)||unlockedThemes.includes(id)||coins<100)return false;coins-=100;unlockedThemes.push(id);saveProgress();updateStats();return true;}
+function unlockTheme(id){if(!["forest","sunset","winter"].includes(id)||unlockedThemes.includes(id)||coins<(id==="winter"?150:100))return false;coins-=id==="winter"?150:100;unlockedThemes.push(id);saveProgress();updateStats();return true;}
 
 function cancelCascade(){clearTimeout(cascadeTimer);cascadeTimer=null;levelGeneration++;}
 function saveProgress(){
@@ -96,19 +114,20 @@ function restoreProgress(){
   const keys=["level","score","totalClears","coins","moves","combo","bestCombo","levelClears","levelStartScore","levelStartClears","elapsed","pictureUid","pieceUid"];
   if(!keys.every(k=>num(d[k]))||d.level<1)return false;
   const cfg=isHardLevel(d.level)?LEVEL_CONFIG.hard:LEVEL_CONFIG.normal;
-  if(d.rows!==cfg.boardSize||d.cols!==cfg.boardSize||d.targetPictures!==cfg.pictures||d.levelClears>cfg.pictures||d.currentReward!==cfg.reward||d.score<d.levelStartScore||d.totalClears<d.levelStartClears)return false;
+  const oldPictures=isHardLevel(d.level)?18:8,oldCards=isHardLevel(d.level)?6:4;
+  if(d.rows!==cfg.boardSize||d.cols!==cfg.boardSize||![cfg.pictures,oldPictures].includes(d.targetPictures)||d.levelClears>d.targetPictures||d.currentReward!==cfg.reward||d.score<d.levelStartScore||d.totalClears<d.levelStartClears)return false;
   const library=new Map(PUZZLE_LIBRARY.map(x=>[x.id,x]));
-  if(!Array.isArray(d.scenes)||d.scenes.length!==cfg.pictures)return false;
+  if(!Array.isArray(d.scenes)||d.scenes.length!==d.targetPictures)return false;
   if(!d.scenes.every(id=>library.has(id))){saveSuspended=true;return false;}
-  if(!Array.isArray(d.board)||d.board.length!==d.rows*d.cols||!Array.isArray(d.stacks)||d.stacks.length!==d.cols||!d.stacks.every(a=>Array.isArray(a)&&a.length<=cfg.cardsPerColumn))return false;
+  if(!Array.isArray(d.board)||d.board.length!==d.rows*d.cols||!Array.isArray(d.stacks)||d.stacks.length!==d.cols||!d.stacks.every(a=>Array.isArray(a)&&a.length<= (d.targetPictures===oldPictures?oldCards:cfg.cardsPerColumn)))return false;
   if(!Array.isArray(d.gallery)||d.gallery.length!==d.levelClears||!d.gallery.every(id=>library.has(id)))return false;
   const seen=new Set(),corners=new Set(),ids=new Map();
   const decode=p=>{if(p===null)return null;if(!p||!num(p.uid)||p.uid<1||p.uid>d.pieceUid||!num(p.id)||p.id<1||p.id>d.pictureUid||!num(p.q)||p.q>3||!library.has(p.scene)||!d.scenes.includes(p.scene)||seen.has(p.uid)||corners.has(p.id+":"+p.q)|| (ids.has(p.id)&&ids.get(p.id)!==p.scene))throw Error("Invalid saved piece");seen.add(p.uid);corners.add(p.id+":"+p.q);ids.set(p.id,p.scene);const image=library.get(p.scene);return {...p,image,family:image.family,art:"url("+image.file+")"};};
   const nextBoard=d.board.map(decode),nextStacks=d.stacks.map(a=>a.map(decode));
-  if(nextStacks.some(a=>a.some(p=>!p))||seen.size!==(cfg.pictures-d.levelClears)*4||[...ids.keys()].some(id=>[0,1,2,3].some(q=>!corners.has(id+":"+q)))||(d.completed&&!(d.levelClears===cfg.pictures&&seen.size===0))||(!d.completed&&!d.pending&&seen.size===0))return false;
+  if(nextStacks.some(a=>a.some(p=>!p))||seen.size!==(d.targetPictures-d.levelClears)*4||[...ids.keys()].some(id=>[0,1,2,3].some(q=>!corners.has(id+":"+q)))||(d.completed&&!(d.levelClears===cfg.pictures&&seen.size===0))||(!d.completed&&!d.pending&&seen.size===0))return false;
   ({level,score,totalClears,coins,moves,combo,bestCombo,levelClears,rows,cols,targetPictures,currentReward,levelMode,levelTopic,lastThemedFamily,levelStartScore,levelStartClears,pictureUid,pieceUid}=d);
   board=nextBoard;stacks=nextStacks;levelScenes=d.scenes.map(id=>library.get(id));gallery=d.gallery.slice();levelStartedAt=Date.now()-d.elapsed;finishedElapsed=d.elapsed;
-  if(d.daily&&typeof d.daily.date==="string"&&num(d.daily.clears))daily={date:d.daily.date,clears:d.daily.clears,claimed:d.daily.claimed===true};if(Array.isArray(d.unlockedThemes))unlockedThemes=["classic",...d.unlockedThemes.filter(x=>["forest","sunset"].includes(x))];
+  if(d.daily&&typeof d.daily.date==="string"&&num(d.daily.clears))daily={date:d.daily.date,clears:d.daily.clears,claimed:d.daily.claimed===true};if(Array.isArray(d.unlockedThemes))unlockedThemes=["classic",...d.unlockedThemes.filter(x=>["forest","sunset","winter"].includes(x))];
   levelCompleted=Boolean(d.completed);locked=levelCompleted;releasedWelds.clear();if(Array.isArray(d.released))d.released.filter(k=>typeof k==="string"&&/^\d+:\d+$/.test(k)).forEach(k=>releasedWelds.add(k));pruneReleasedWelds();
   if(levelCompleted){for(const id of gallery)album.add(id);writeStored("snapville.album.v1",[...album]);finishLevel();return true;}
   if(!levelCompleted){const prior=board.slice();settleAndRefill();const m=(d.pending||board.some((p,i)=>p!==prior[i]))?findMatches():[];if(m.length)resolveMatches(m);else if(levelClears===targetPictures&&board.every(p=>!p)&&stacks.every(a=>!a.length))finishLevel();}
@@ -641,6 +660,29 @@ function openPanel(kind){
    order.forEach((q,i)=>{const el=add("button","",grid);el.type="button";el.className="daily-photo-tile"+(selected===i?" picked":"");el.style.backgroundImage="url("+photo.file+")";el.style.backgroundPosition=(q%3*50)+"% "+(Math.floor(q/3)*50)+"%";el.setAttribute("aria-label",bi("Photo piece ","قطعة صورة ")+(q+1));el.setAttribute("aria-pressed",String(selected===i));el.disabled=done;
    el.onclick=()=>{if(done)return;if(selected<0)selected=i;else{if(selected!==i){if(!startedAt){startedAt=Date.now();dailyPhotoTimer=setInterval(drawClock,1000);} [order[selected],order[i]]=[order[i],order[selected]];attempts++;}selected=-1;done=order.every((v,k)=>v===k);if(done){completedAt=Date.now();stopDailyPhotoTimer();const seconds=elapsedSeconds();bestMoves=bestMoves===null?attempts:Math.min(bestMoves,attempts);bestSeconds=bestSeconds===null?seconds:Math.min(bestSeconds,seconds);writeStored("snapville.dailyPhoto.v1",{date,moves:bestMoves,seconds:bestSeconds});}}draw();if(!done)grid.children[i].focus();};});
   };draw();
+ }else if(kind==="WeeklyEvent"){
+  const event=eventInfo();$("panelTitle").textContent=event.title;
+  const pool=activePhotos().filter(x=>x.id.startsWith("puzzle-")).slice().sort((a,b)=>a.id.localeCompare(b.id));
+  if(!pool.length){add("p",bi("Photos are currently unavailable.","الصور غير متاحة حالياً."));return;}
+  const record=weeklyEventRecord(event.id),seedText=event.id;let seed=0;for(const ch of seedText)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const photo=pool[Math.floor(random()*pool.length)],order=Array.from({length:9},(_,i)=>i);
+  for(let i=8;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  if(order.every((q,i)=>q===i))[order[0],order[1]]=[order[1],order[0]];
+  let selected=-1,attempts=0,done=false,startedAt=0,completedAt=0;
+  const counter=add("p");counter.setAttribute("role","status");
+  const clock=add("p");clock.className="daily-photo-clock";clock.setAttribute("role","timer");
+  const badge=add("div",event.seasonal?"🎄 ✨":"✉️ 🌟");badge.className="event-badge"+(event.seasonal?" christmas":"");
+  add("p",event.seasonal?bi("Complete the Christmas postcard to earn 75 coins and unlock the Winter theme.","أكمل بطاقة الكريسماس واربح ٧٥ عملة وافتح الخلفية الشتوية."):bi("Swap tiles to complete this week's postcard. Your best moves and time are saved on this device.","بدّل القطع لإكمال بطاقة الأسبوع. تُحفظ أفضل الحركات والوقت على هذا الجهاز."));
+  const preview=add("img");preview.className="daily-reference";preview.src=photo.file;preview.alt=bi("Event reference photo","الصورة المرجعية للفعالية");
+  const grid=add("div");grid.className="daily-photo-board";
+  const elapsed=()=>startedAt?Math.ceil(Math.max(0,((done?completedAt:Date.now())-startedAt))/1000):0;
+  const draw=()=>{grid.innerHTML="";counter.textContent=bi("Moves: ","الحركات: ")+attempts+(Number.isSafeInteger(record.moves)? " · "+bi("Your best: ","أفضل نتيجة: ")+record.moves:"");clock.textContent=bi("Time: ","الوقت: ")+formatDailyPhotoTime(elapsed())+(Number.isSafeInteger(record.seconds)?" · "+bi("Best: ","الأفضل: ")+formatDailyPhotoTime(record.seconds):"");if(done)counter.textContent+=" · "+bi("Completed!","تم الإكمال!");
+   order.forEach((q,i)=>{const tile=add("button","",grid);tile.type="button";tile.className="daily-photo-tile";tile.style.backgroundImage="url("+photo.file+")";tile.style.backgroundPosition=(q%3*50)+"% "+(Math.floor(q/3)*50)+"%";tile.setAttribute("aria-label",bi("Photo piece ","قطعة صورة ")+(q+1));tile.disabled=done;tile.onclick=()=>{if(done)return;if(selected<0)selected=i;else{if(selected!==i){if(!startedAt){startedAt=Date.now();dailyPhotoTimer=setInterval(draw,1000);}[order[selected],order[i]]=[order[i],order[selected]];attempts++;}selected=-1;done=order.every((v,k)=>v===k);if(done){completedAt=Date.now();stopDailyPhotoTimer();const seconds=elapsed();record.moves=Number.isSafeInteger(record.moves)?Math.min(record.moves,attempts):attempts;record.seconds=Number.isSafeInteger(record.seconds)?Math.min(record.seconds,seconds):seconds;if(!record.claimed){record.claimed=true;coins+=event.reward;if(event.seasonal&&!unlockedThemes.includes("winter"))unlockedThemes.push("winter");saveWeeklyEventRecord(event.id,record);saveProgress();updateStats();}else saveWeeklyEventRecord(event.id,record);}}draw();if(!done)grid.children[i].focus();};});
+  };
+  const reward=add("p",bi("Event reward: ","جائزة الفعالية: ")+event.reward+" "+bi("coins","عملات")+(event.seasonal?" · "+bi("Winter theme","الخلفية الشتوية"):""));reward.className="event-reward";
+  const share=add("button",bi("Share result","مشاركة النتيجة"));share.className="wide";share.onclick=()=>{const text=event.title+" — "+attempts+" moves, "+formatDailyPhotoTime(elapsed());if(navigator.share)navigator.share({title:event.title,text}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast(bi("Result copied","تم نسخ النتيجة"))).catch(()=>{});};
+  draw();
  }else if(kind==="Guide"){
   $("panelTitle").textContent=bi("How to play","طريقة اللعب");
   const steps=[[bi("1. Find four corners","١. ابحث عن أربعة أركان"),bi("Match pieces from the same photo in a 2 × 2 square.","اجمع أجزاء الصورة نفسها في مربع ٢ × ٢.")],[bi("2. Snap and move","٢. اجمع وحرك"),bi("Tap two locations or drag. Correct neighboring pieces weld and move together.","انقر موضعين أو اسحب. الأجزاء المتوافقة تلتحم وتتحرك معاً.")],[bi("3. Clear and refill","٣. أكمل وجدد"),bi("Complete photos to reveal new cards from each column. Clear the entire board to finish.","أكمل الصور لتظهر بطاقات جديدة في الأعمدة. أفرغ اللوحة لإنهاء المرحلة.")]];
@@ -664,9 +706,9 @@ function openPanel(kind){
   const label=add("label",tr("Volume")),range=add("input","",label);range.type="range";range.min="0";range.max="1";range.step=".05";range.value=volume;range.oninput=()=>{volume=Number(range.value);bgMusic.volume=volume;saveSettings();};
   const select=(name,options,value,change)=>{const label=add("label",tr(name)),el=add("select","",label);for(const [v,title] of options){const option=add("option",tr(title),el);option.value=v;}el.value=value;el.onchange=()=>{change(el.value);saveSettings();updateLook();render();openPanel("Settings");};};
   select("Language",[["en","English"],["ar","العربية"]],language,v=>language=v);
-  select("Theme",[["classic","Classic"],["forest","Forest"],["sunset","Sunset"]].filter(([v])=>unlockedThemes.includes(v)),theme,v=>theme=v);
+  select("Theme",[["classic","Classic"],["forest","Forest"],["sunset","Sunset"],["winter","Winter"]].filter(([v])=>unlockedThemes.includes(v)),theme,v=>theme=v);
   add("h3",language==="ar"?"متجر الخلفيات":"Theme shop");
-  for(const [id,name] of [["forest","Forest"],["sunset","Sunset"]])if(!unlockedThemes.includes(id)){const btn=add("button",tr(name)+" · 100 "+tr("coins"));btn.disabled=coins<100;btn.onclick=()=>{if(unlockTheme(id)){openPanel("Settings");}};}
+  for(const [id,name,cost] of [["forest","Forest",100],["sunset","Sunset",100],["winter","Winter",150]])if(!unlockedThemes.includes(id)){const btn=add("button",tr(name)+" · "+cost+" "+tr("coins"));btn.disabled=coins<cost;btn.onclick=()=>{if(unlockTheme(id)){openPanel("Settings");}};}
   add("p",language==="ar"?"العملات تُكتسب من اللعب فقط. لا توجد مدفوعات حقيقية.":"Coins are earned through play only. No real payments.");
  }else if(kind==="Album"){
   add("p",tr("Your reconstructed photos")+" · "+album.size+" / "+PUZZLE_LIBRARY.length);
@@ -692,6 +734,9 @@ function openPanel(kind){
   for(let i=start;i<start+5;i++){const node=add("span",i<level?"✓ "+i:String(i),route);node.className=i<level?"done":i===level?"current":"";}
   add("p",tr("Level")+" "+level+" · "+coins+" "+tr("coins")+" · "+album.size+" "+tr("pictures"));
   const photoChallenge=add("button",bi("Play today's photo challenge","العب تحدي صورة اليوم"));photoChallenge.className="daily-launch";photoChallenge.disabled=!activePhotos().some(x=>x.id.startsWith("puzzle-"));photoChallenge.onclick=()=>openPanel("DailyPhoto");
+  const gift=loginGiftState(),giftBtn=add("button",gift.claimed?bi("Daily gift claimed","تم استلام هدية اليوم"):bi("Collect your daily gift","استلم هدية دخولك اليومية"));giftBtn.className="daily-launch gift-launch";giftBtn.disabled=gift.claimed;giftBtn.onclick=()=>{const reward=claimLoginGift();if(reward){toast(bi("Day ","اليوم ")+reward.streak+" · +"+reward.coins+" "+bi("coins","عملات"));openPanel("Journey");}};
+  add("p",gift.claimed?bi("Come back tomorrow for the next gift.","ارجع غداً لاستلام الهدية التالية."):bi("Your next gift is ready","هدية اليوم في انتظارك")+" · "+bi("Day ","اليوم ")+(gift.streak%7+1));
+  const event=eventInfo(),eventCard=add("div","");eventCard.className="weekly-event-card"+(event.seasonal?" christmas":"");add("h3",event.title,eventCard);add("p",event.seasonal?bi("Complete the Christmas postcard to unlock the Winter theme.","أكمل بطاقة الكريسماس لفتح الخلفية الشتوية."):bi("Complete this week's postcard and share your best result.","أكمل بطاقة الأسبوع وشارك أفضل نتيجة."),eventCard);const eventBtn=add("button",event.seasonal?bi("Play Christmas postcard","العب بطاقة الكريسماس"):bi("Play this week’s postcard","العب بطاقة هذا الأسبوع"),eventCard);eventBtn.className="daily-launch";eventBtn.onclick=()=>openPanel("WeeklyEvent");
   refreshDaily();add("h3",language==="ar"?"تحدي اليوم":"Daily challenge");add("p",(language==="ar"?"أكمل ٨ صور اليوم":"Complete 8 pictures today")+" · "+Math.min(daily.clears,8)+"/8");
   const claim=add("button",daily.claimed?(language==="ar"?"تم الاستلام":"Claimed"):(language==="ar"?"استلم ٢٥ عملة":"Claim 25 coins"));claim.disabled=daily.claimed||daily.clears<8;claim.onclick=()=>{if(claimDaily())openPanel("Journey");};
   add("h3",language==="ar"?"جواز الصور":"SnapPassport");

@@ -116,3 +116,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .board.dealing .tile:nth-child(36){animation-delay:980ms}
 
 .daily-photo-clock{margin:4px 0 12px;text-align:center;color:#82631f;font-weight:800;font-variant-numeric:tabular-nums;}
+
+.theme-winter{background:radial-gradient(ellipse at top,#557f9b,#172c43)}
+.weekly-event-card{margin:16px 0;padding:16px;border:1px solid #83b6c5;border-radius:16px;background:linear-gradient(135deg,#18394b,#315f6d);color:#f5fbff;box-shadow:0 10px 28px #07162255}
+.weekly-event-card.christmas{border-color:#e5c778;background:radial-gradient(circle at 85% 15%,#bd5350 0 5%,transparent 25%),linear-gradient(135deg,#17483e,#7d2632 58%,#253a52)}
+.weekly-event-card h3{margin:0 0 8px;color:#ffe4a0}.weekly-event-card p{line-height:1.5}
+.gift-launch{width:100%;margin:12px 0;background:linear-gradient(110deg,#e6b64f,#fff0b5 52%,#cf9341);color:#2b2630;border:1px solid #fff2bd}
+.event-badge{font-size:38px;text-align:center;padding:10px}.event-badge.christmas{filter:drop-shadow(0 0 14px #f6d77c)}
+.event-reward{text-align:center;font-weight:800;color:#80621d}
