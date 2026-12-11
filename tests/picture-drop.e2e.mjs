@@ -50,6 +50,8 @@ try{
   if(await desktop.locator("#gameShell").isVisible())throw new Error("Game board must stay hidden until a mode is chosen");
   await desktop.locator("#lobbyJourneyBtn").click();
   await desktop.waitForSelector("#board .tile");
+  await desktop.waitForTimeout(80);
+  if(!/Now playing/.test(await desktop.locator("#lobbyMusicNow").textContent()))throw new Error("Music must start automatically when the journey opens");
   if(startupProbes.length)throw new Error("Photo library made "+startupProbes.length+" redundant startup HEAD requests");
   const branding=await desktop.evaluate(()=>({
     title:document.title,
@@ -75,7 +77,7 @@ try{
     if(!branding.imageStyle.includes("assets/images/"))throw new Error("Separate WebP files are not used for tile art");
     if(readyImages.length===0)throw new Error("Real image library must contain at least one ready picture");
   }
-  if(normalState.rows!==4||normalState.cols!==4||normalState.targetPictures!==10||normalState.board.length!==16||normalState.levelScenes.length!==10||new Set(normalState.levelScenes).size!==10||normalState.stacks.length!==4||normalState.stacks.some(n=>n!==6))throw new Error("Normal level configuration or unique image selection is incorrect");
+  if(normalState.rows!==4||normalState.cols!==4||normalState.targetPictures!==12||normalState.board.length!==16||normalState.levelScenes.length!==12||new Set(normalState.levelScenes).size!==12||normalState.stacks.length!==4||normalState.stacks.some(n=>n!==8))throw new Error("Normal level configuration or unique image selection is incorrect");
   if(!normalState.legacyMode){
     const availableBaseFamilies=new Set(readyImages.filter(image=>image.qualityStatus!=="retired").map(image=>image.family.replace(/\d+$/,"").toLowerCase())).size;
     const expectedNormalFamilies=Math.min(10,availableBaseFamilies);
