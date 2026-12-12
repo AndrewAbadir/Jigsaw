@@ -14,18 +14,16 @@ steps:
         python -m pip install --no-cache-dir "Pillow>=10.4,<13" "opencv-python-headless>=4.10,<5"
         git config user.name "Google Cloud Build importer"
         git config user.email "snapville-importer@users.noreply.github.com"
-        git remote set-url origin "https://x-access-token:$GITHUB_TOKEN@github.com/AndrewAbadir/Jigsaw.git"
+        python -c 'import os, subprocess; subprocess.run(["git", "remote", "set-url", "origin", "https://x-access-token:" + os.environ["GITHUB_TOKEN"] + "@github.com/AndrewAbadir/Jigsaw.git"], check=True)'
         PYTHONPATH=/workspace/scripts python scripts/import_commons_images.py \
           --max-new "${_MAX_NEW_IMAGES}" \
           --scan-pool 400 \
           --max-scan-pages 6
-        imported="$(python -c 'import json; print(json.load(open("assets/commons-import-report.json"))["importedThisRun"])')"
-        branch="automation/wikimedia-image-batch-${BUILD_ID}"
-        git switch -c "$branch"
+        git switch -c "automation/wikimedia-image-batch-${BUILD_ID}"
         git add assets/images assets/list.json assets/commons-import-state.json assets/commons-import-report.json
-        git commit -m "Add curated Wikimedia Commons image batch ($imported images)"
-        git push origin "$branch"
-        echo "Pushed $branch with $imported Wikimedia images."
+        git commit -m "Add curated Wikimedia Commons image batch"
+        git push origin HEAD
+        echo "Wikimedia branch pushed."
 
 availableSecrets:
   secretManager:
