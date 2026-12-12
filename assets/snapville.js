@@ -994,13 +994,14 @@ function updateLobby(){
 function showLobby(){
  if(!booted)return;
  currentScreen="lobby";stopDailyPhotoTimer();
+ document.body?.classList.remove("playing");
  if(levelCompleted)$("overlay").classList.remove("show");
  $("lobby").hidden=false;$("gameShell").hidden=true;updateLobby();
 }
 function startJourney(){
  ensureAudio();
  if(!booted)return;
- currentScreen="journey";$("lobby").hidden=true;$("gameShell").hidden=false;
+ currentScreen="journey";document.body?.classList.add("playing");$("lobby").hidden=true;$("gameShell").hidden=false;
  if(levelCompleted){$("overlay").classList.add("show");return;}
  render();
 }
