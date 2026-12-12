@@ -209,6 +209,6 @@ body.playing .booster-btn{min-height:46px;padding:4px 3px}
 body.playing .booster-btn .booster-icon{font-size:14px}
 body.playing .booster-btn .booster-name{font-size:8px}
 body.playing .booster-btn small{font-size:7px}
-body.playing .extras,body.playing .tip{display:none}
+body.playing .tip{display:none}
 body.playing .toast{top:22%}
 }
