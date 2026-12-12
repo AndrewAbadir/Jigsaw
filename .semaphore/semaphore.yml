@@ -1,5 +1,6 @@
 # Semaphore trigger: use the controlled Wikimedia batch after the timeout fix
 # Retry webhook after regeneration
+# Trigger after Semaphore project recreation
 version: v1.0
 name: SnapVille CI
 agent:
@@ -23,6 +24,7 @@ blocks:
             - node tests/stability.test.mjs
             - node tests/assets.test.mjs
             - node tests/cache.test.mjs
+            - node scripts/audit_image_rights.mjs --strict-new
             - node scripts/audit_image_rights.mjs --strict-new
             - npm install --no-audit --no-fund --no-save playwright
             - 'npm run build:web'
