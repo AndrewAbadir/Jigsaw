@@ -25,7 +25,6 @@ blocks:
             - node tests/assets.test.mjs
             - node tests/cache.test.mjs
             - node scripts/audit_image_rights.mjs --strict-new
-            - node scripts/audit_image_rights.mjs --strict-new
             - npm install --no-audit --no-fund --no-save playwright
             - 'npm run build:web'
             - node tests/mobile-build.test.mjs
