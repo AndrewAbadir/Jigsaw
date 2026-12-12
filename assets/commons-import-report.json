@@ -2,15 +2,15 @@
   "source": "Wikimedia Commons Featured pictures",
   "category": "Category:Featured pictures on Wikimedia Commons",
   "targetActiveImages": 1500,
-  "activeBefore": 500,
-  "importedThisRun": 100,
-  "activeAfter": 600,
-  "remainingToTarget": 900,
-  "queuedForNextRun": 231,
-  "pagesScanned": 6,
+  "activeBefore": 600,
+  "importedThisRun": 40,
+  "activeAfter": 640,
+  "remainingToTarget": 860,
+  "queuedForNextRun": 167,
+  "pagesScanned": 0,
   "ignored": {
-    "visible_human_faces": 19,
-    "download_or_processing_failed": 14
+    "visible_human_faces": 5,
+    "download_or_processing_failed": 8
   },
-  "updatedAt": "2026-12-12T17:24:30.291457+00:00"
+  "updatedAt": "2026-12-12T17:55:02.092571+00:00"
 }

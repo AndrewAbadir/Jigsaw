@@ -7,220 +7,12 @@
   "exhausted": false,
   "pending": [
     {
-      "sourceId": "commons-174622405",
-      "sourceName": "File:St Mary's Church in Battersea.jpg"
-    },
-    {
-      "sourceId": "commons-178745882",
-      "sourceName": "File:Palpimanus male on Coacalco, Mexico 202511 p1.jpg"
-    },
-    {
-      "sourceId": "commons-173721716",
-      "sourceName": "File:Horned lark (eremophila alpestris) 01.jpg"
-    },
-    {
-      "sourceId": "commons-162191049",
-      "sourceName": "File:Black drongo in a pink carpet.jpg"
-    },
-    {
-      "sourceId": "commons-177414434",
-      "sourceName": "File:Nashville warbler immature with a caterpillar (53683).jpg"
-    },
-    {
-      "sourceId": "commons-112240833",
-      "sourceName": "File:Zwerminktzwam (Coprinellus disseminatus), Paddenstoelenreservaat. 11-10-2021. (actm.) 02.jpg"
-    },
-    {
-      "sourceId": "commons-191485848",
-      "sourceName": "File:Red fox kits playing Bombay Hook (36455).jpg"
-    },
-    {
-      "sourceId": "commons-199506146",
-      "sourceName": "File:Peking Sommerpalast Drachenboot-Ausflugsschiff-20071020-RM-120803.jpg"
-    },
-    {
-      "sourceId": "commons-202910721",
-      "sourceName": "File:2016-07-01 Mannheim Rheinkai (D300-10914M) by Achim Lammerts.jpg"
-    },
-    {
-      "sourceId": "commons-193467825",
-      "sourceName": "File:Calendrier royal indiquant le cours du soleil LCCN2004676865-restored.jpg"
-    },
-    {
-      "sourceId": "commons-182722357",
-      "sourceName": "File:Obersaxen Mundaun, 28-09-2025. (actm.) 15.jpg"
-    },
-    {
-      "sourceId": "commons-177827796",
-      "sourceName": "File:Ruby-crowned kinglet (14077).jpg"
-    },
-    {
-      "sourceId": "commons-181046696",
-      "sourceName": "File:Silvesterfeuerwerk Hamburg Willkommen 2026 Blick von Elbbrücken (cropped).jpg"
-    },
-    {
-      "sourceId": "commons-198967608",
-      "sourceName": "File:AC BD Oktagonkuppel Aachener Dom.jpg"
-    },
-    {
-      "sourceId": "commons-90950841",
-      "sourceName": "File:Carnival of venice 2020 onderkokturk 10.jpg"
-    },
-    {
-      "sourceId": "commons-171153501",
-      "sourceName": "File:Peacock (Aglais io) caterpillar Ruggeller Riet.jpg"
-    },
-    {
-      "sourceId": "commons-173496366",
-      "sourceName": "File:Semipalmated plover (32795).jpg"
-    },
-    {
-      "sourceId": "commons-36058136",
-      "sourceName": "File:St Petersbourg.- Petrogradskaïa, le croiseur \"Aurora\".jpg"
-    },
-    {
-      "sourceId": "commons-134784861",
-      "sourceName": "File:Aerial view of Portuguese calçada, Instituto Superior Técnico, Lisbon, Portugal julesvernex2.jpg"
-    },
-    {
-      "sourceId": "commons-153947889",
-      "sourceName": "File:Cary Grant, 1932.jpg"
-    },
-    {
-      "sourceId": "commons-62153453",
-      "sourceName": "File:Photograph of Members of the Mochida Family Awaiting Evacuation - NARA - 537505 - Restoration.jpg"
-    },
-    {
-      "sourceId": "commons-8260665",
-      "sourceName": "File:Spondylus.jpg"
-    },
-    {
-      "sourceId": "commons-177698281",
-      "sourceName": "File:The Gaumont Co. L'T'D. London presents the motion picture records of the undying story of Capt. Scott and animal life in the Antarctic - The Morgan Lith. Co., Cleveland, O. LCCN2002713102-restored.jpg"
-    },
-    {
-      "sourceId": "commons-148403882",
-      "sourceName": "File:At Tallinn 2024 196 - Church of Holy Spirit Timepiece.jpg"
-    },
-    {
-      "sourceId": "commons-178160881",
-      "sourceName": "File:Chimango caracara (Daptrius chimango temucoensis) female Puerto Varas.jpg"
-    },
-    {
-      "sourceId": "commons-187362870",
-      "sourceName": "File:Portale della Cattedrale di Messina.jpg"
-    },
-    {
-      "sourceId": "commons-200927926",
-      "sourceName": "File:Spotted spreadwings (80718).jpg"
-    },
-    {
-      "sourceId": "commons-141002218",
-      "sourceName": "File:Bank of America Building Baltimore MD1.jpg"
-    },
-    {
-      "sourceId": "commons-193379105",
-      "sourceName": "File:Geco de cola plana de Henkel (Uroplatus henkeli), Parque Nacional de Lokobe, Nosy Be, Madagascar, 2025-09-21, DD 50.jpg"
-    },
-    {
-      "sourceId": "commons-188577369",
-      "sourceName": "File:Reliquar-Geißelstrick-Christi-Aachener-Domschatz-2026.jpg"
-    },
-    {
-      "sourceId": "commons-189137420",
-      "sourceName": "File:Tachyglossus aculeatus – Short-beaked echidna – Kolczatka australijska.jpg"
-    },
-    {
-      "sourceId": "commons-180972403",
-      "sourceName": "File:Biskupská kupa tower, Zlaté Hory Highlands (2025) 02.jpg"
-    },
-    {
-      "sourceId": "commons-167741352",
-      "sourceName": "File:Great cormorant landing.jpg"
-    },
-    {
-      "sourceId": "commons-75870153",
-      "sourceName": "File:Ring-tailed lemur (Lemur catta) in tree.jpg"
-    },
-    {
-      "sourceId": "commons-170601370",
-      "sourceName": "File:Twice stabbed stink bug (21281).jpg"
-    },
-    {
-      "sourceId": "commons-110288622",
-      "sourceName": "File:Blick durch die Gewölbe an der Götzschtalbrücke.jpg"
-    },
-    {
-      "sourceId": "commons-194187371",
-      "sourceName": "File:Gusano de fuego (Hermodice carunculata), Catania, Sicilia, Italia, 2025-04-04, DD 21.jpg"
-    },
-    {
-      "sourceId": "commons-131097129",
-      "sourceName": "File:Sunset over Guaiba river reflected in the Claro Building windows (25725759852).jpg"
-    },
-    {
-      "sourceId": "commons-194010222",
-      "sourceName": "File:Casa Batló Barcelona May 2026-7.jpg"
-    },
-    {
-      "sourceId": "commons-8533327",
-      "sourceName": "File:Gypse Caresse.jpg"
-    },
-    {
-      "sourceId": "commons-172192842",
-      "sourceName": "File:Union Square, Timișoara, Banat 02.jpg"
-    },
-    {
-      "sourceId": "commons-54878410",
-      "sourceName": "File:De Bazel facade texture Vijzelstraat Amsterdam 2016-09-13-6630.jpg"
-    },
-    {
-      "sourceId": "commons-158056345",
-      "sourceName": "File:Jeseník train station 2025.01.jpg"
-    },
-    {
-      "sourceId": "commons-170524541",
-      "sourceName": "File:Zaden van een Viburnum plicatum. 20-07-2025. (d.j.b).jpg"
-    },
-    {
-      "sourceId": "commons-200909089",
-      "sourceName": "File:Eleanor, Edmonton, Alberta, 2026-09-27 02.jpg"
-    },
-    {
-      "sourceId": "commons-180057408",
-      "sourceName": "File:Marie Brose Tepe carte de visite LCCN 2021630920.jpg"
-    },
-    {
-      "sourceId": "commons-174146034",
-      "sourceName": "File:Essex Gospel Community Church, Essex, Ontario, 2025-08-30 05.jpg"
-    },
-    {
-      "sourceId": "commons-172692205",
-      "sourceName": "File:Obir-Tropfsteinhöhle Haifischmaul Sintersee 01.jpg"
-    },
-    {
-      "sourceId": "commons-178231105",
-      "sourceName": "File:001 Humpback whale breaching in Ballena Marine National Park Photo by Giles Laurent.jpg"
-    },
-    {
-      "sourceId": "commons-153151863",
-      "sourceName": "File:Hamburger Planetarium bei Nacht.jpg"
-    },
-    {
-      "sourceId": "commons-193313720",
-      "sourceName": "File:Pez dragón de aleta negra (Ptereleotris evides), Nosy Kalakajoro, Madagascar, 2025-09-14, DD 109.jpg"
-    },
-    {
       "sourceId": "commons-178480430",
       "sourceName": "File:009 Pod of Spinner dolphins swimming in the Indian ocean Photo by Giles Laurent.jpg"
     },
     {
       "sourceId": "commons-176606639",
       "sourceName": "File:Historic Pagoda Style Architecture in Kathmandu Durbar Square-IMG 4069.jpg"
-    },
-    {
-      "sourceId": "commons-178215925",
-      "sourceName": "File:Vliegenzwam (Amanita muscaria). 08-11-2025. (d.j.b.).jpg"
     },
     {
       "sourceId": "commons-169907087",
@@ -233,10 +25,6 @@
     {
       "sourceId": "commons-203391953",
       "sourceName": "File:Interior of the Capitol Theatre, Windsor, Ontario, 2026-11-16 01.jpg"
-    },
-    {
-      "sourceId": "commons-175893913",
-      "sourceName": "File:Мавзолей эмира Бурундука, Самарканд (Amir Burunduk Mausoleum, Shah-i-Zinda, Samarkand).jpg"
     },
     {
       "sourceId": "commons-132980994",
@@ -559,8 +347,8 @@
       "sourceName": "File:Ротонда Мариинского дворца 05.jpg"
     },
     {
-      "sourceId": "commons-193217922",
-      "sourceName": "File:Ornithogale d'Arabie ou Étoile de Bethléem.jpg"
+      "sourceId": "commons-191819021",
+      "sourceName": "File:Rosaschneidiger Helmling (Mycena rosella) Bruderwald-20241025-RM-171219.jpg"
     },
     {
       "sourceId": "commons-165762130",
@@ -571,8 +359,8 @@
       "sourceName": "File:Самарканд.Мавзолей Аксарай,интеръер.jpg"
     },
     {
-      "sourceId": "commons-191819021",
-      "sourceName": "File:Rosaschneidiger Helmling (Mycena rosella) Bruderwald-20241025-RM-171219.jpg"
+      "sourceId": "commons-171265438",
+      "sourceName": "File:Staande geranium Pelargonium zonale wit. 20-06-2025. (actm.) 02.jpg"
     },
     {
       "sourceId": "commons-159077822",
@@ -583,8 +371,8 @@
       "sourceName": "File:Узбекистан, Коканд, дворец Худояр-хана, детали (3).jpg"
     },
     {
-      "sourceId": "commons-171265438",
-      "sourceName": "File:Staande geranium Pelargonium zonale wit. 20-06-2025. (actm.) 02.jpg"
+      "sourceId": "commons-185706789",
+      "sourceName": "File:Zaadbundel van een Helenium 'El Dorado'. 03-03-2026. (d.j.b).jpg"
     },
     {
       "sourceId": "commons-163144321",
@@ -595,44 +383,32 @@
       "sourceName": "File:Црква „Св. Наум Охридски“ - Стар Караорман 8.jpg"
     },
     {
-      "sourceId": "commons-189164902",
-      "sourceName": "File:Uitlopende knoppen van een esdoorn (Acer platanoides). 12-04-2026 (d.j.b.).jpg"
+      "sourceId": "commons-170193952",
+      "sourceName": "File:Zaden van een Allium (sierui) die rijpen. 10-07-2025. (d.j.b).jpg"
     },
     {
       "sourceId": "commons-179118810",
       "sourceName": "File:Black-winged Kite in Baruipur November 2025 by Tisha Mukherjee 01.jpg"
     },
     {
-      "sourceId": "commons-185706789",
-      "sourceName": "File:Zaadbundel van een Helenium 'El Dorado'. 03-03-2026. (d.j.b).jpg"
+      "sourceId": "commons-116126508",
+      "sourceName": "File:Zwellende bladknop van een witte paardenkastanje (Aesculus hippocastanum) 16-03-2022. (d.j.b).jpg"
     },
     {
       "sourceId": "commons-179118811",
       "sourceName": "File:Black-winged Kite in Baruipur November 2025 by Tisha Mukherjee 02.jpg"
     },
     {
-      "sourceId": "commons-170193952",
-      "sourceName": "File:Zaden van een Allium (sierui) die rijpen. 10-07-2025. (d.j.b).jpg"
+      "sourceId": "commons-167958627",
+      "sourceName": "File:Црква „Рождество на Пресвета Богородица“ - Бориево 4.jpg"
     },
     {
       "sourceId": "commons-179118812",
       "sourceName": "File:Black-winged Kite in Baruipur November 2025 by Tisha Mukherjee 03.jpg"
     },
     {
-      "sourceId": "commons-116126508",
-      "sourceName": "File:Zwellende bladknop van een witte paardenkastanje (Aesculus hippocastanum) 16-03-2022. (d.j.b).jpg"
-    },
-    {
       "sourceId": "commons-181291621",
       "sourceName": "File:Black-winged Kite in Tal Chhapar Sanctuary November 2025 by Tisha Mukherjee 03.jpg"
-    },
-    {
-      "sourceId": "commons-167958627",
-      "sourceName": "File:Црква „Рождество на Пресвета Богородица“ - Бориево 4.jpg"
-    },
-    {
-      "sourceId": "commons-181525482",
-      "sourceName": "File:Blue Rock-Thrush in Baruipur January 2026 by Tisha Mukherjee 10.jpg"
     },
     {
       "sourceId": "commons-171169420",
@@ -653,10 +429,6 @@
     {
       "sourceId": "commons-158297285",
       "sourceName": "File:Blyth's Reed Warbler in Baruipur December 2024 by Tisha Mukherjee 02.jpg"
-    },
-    {
-      "sourceId": "commons-181525901",
-      "sourceName": "File:Booted Warbler in Baruipur January 2026 by Tisha Mukherjee 08.jpg"
     },
     {
       "sourceId": "commons-147436965",
@@ -701,10 +473,6 @@
     {
       "sourceId": "commons-173074337",
       "sourceName": "File:Chestnut-bellied Sandgrouse in Bhigwan August 2025 by Tisha Mukherjee 05.jpg"
-    },
-    {
-      "sourceId": "commons-195949106",
-      "sourceName": "File:Cinereous vulture - Al- Al-Liyah reserve 3.jpg"
     },
     {
       "sourceId": "commons-180243142",
@@ -767,10 +535,6 @@
       "sourceName": "File:Grey Bushchat in Sillery Gaon March 2025 by Tisha Mukherjee 01.jpg"
     },
     {
-      "sourceId": "commons-187454101",
-      "sourceName": "File:Half geopende bladknop van een paardenkastanje (Aesculus) 29-03-2026. (d.j.b).jpg"
-    },
-    {
       "sourceId": "commons-173317735",
       "sourceName": "File:Indian Bushlark in Bhigwan August 2025 by Tisha Mukherjee 05.jpg"
     },
@@ -799,24 +563,12 @@
       "sourceName": "File:Lesser yellowlegs (32690).jpg"
     },
     {
-      "sourceId": "commons-175405422",
-      "sourceName": "File:Lincoln's sparrow (14367).jpg"
-    },
-    {
       "sourceId": "commons-130227370",
       "sourceName": "File:Ocellated turkey (Meleagris ocellata) male head Peten.jpg"
     },
     {
-      "sourceId": "commons-191684925",
-      "sourceName": "File:Ohrenlerche (Eremophila alpestris flava) am Belchengipfel 02.jpg"
-    },
-    {
       "sourceId": "commons-173464941",
       "sourceName": "File:Pied Bushchat in Bhigwan August 2025 by Tisha Mukherjee 01.jpg"
-    },
-    {
-      "sourceId": "commons-175830993",
-      "sourceName": "File:Pine warbler (81059).jpg"
     },
     {
       "sourceId": "commons-173465535",
@@ -829,10 +581,6 @@
     {
       "sourceId": "commons-68066624",
       "sourceName": "File:Reclining man looming over New York City subway station LCCN2017645506.jpg"
-    },
-    {
-      "sourceId": "commons-175093298",
-      "sourceName": "File:Red Avadavat in Baruipur September 2025 by Tisha Mukherjee 06.jpg"
     },
     {
       "sourceId": "commons-173362838",
@@ -865,10 +613,6 @@
     {
       "sourceId": "commons-174133261",
       "sourceName": "File:Small Minivet in Saswad August 2025 by Tisha Mukherjee 01.jpg"
-    },
-    {
-      "sourceId": "commons-179366483",
-      "sourceName": "File:Sparrowhawk - Accipiter nisus 2.jpg"
     },
     {
       "sourceId": "commons-174742318",
@@ -931,5 +675,5 @@
       "sourceName": "File:Кудрявый пеликан. Озеро Караколь, Мангистау.jpg"
     }
   ],
-  "updatedAt": "2026-12-12T17:14:38.597522+00:00"
+  "updatedAt": "2026-12-12T17:51:18.849271+00:00"
 }
