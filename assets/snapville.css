@@ -212,3 +212,16 @@ body.playing .booster-btn small{font-size:7px}
 body.playing .tip{display:none}
 body.playing .toast{top:22%}
 }
+
+@media(max-width:600px){
+/* Card treatment: clear seams between unrelated cards, no seam across a welded edge. */
+body.playing .tile{border:2px solid #d8fbff;border-radius:6px;background:#176dcc;box-shadow:0 2px 0 #064d91;transition:filter .14s,transform .22s cubic-bezier(.2,.85,.25,1)}
+body.playing .tile::before{display:none}
+body.playing .tile.weld-left{border-left-color:transparent}
+body.playing .tile.weld-right{border-right-color:transparent}
+body.playing .tile.weld-top{border-top-color:transparent}
+body.playing .tile.weld-bottom{border-bottom-color:transparent}
+body.playing .tile.dragging{transform:scale(1.04);filter:brightness(1.12) drop-shadow(0 9px 8px #031b3d99)!important}
+body.playing .tile .art{filter:saturate(1.05) contrast(1.03)}
+body.playing .weld-frame{border:2px solid #fff8;border-radius:7px;box-shadow:0 0 0 1px #0a579866}
+}
