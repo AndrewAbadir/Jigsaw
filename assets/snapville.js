@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const bgMusic=$("bgMusic");
 const qaMode=location.hostname==="127.0.0.1"||location.hostname==="localhost";
 const testing=qaMode&&new URLSearchParams(location.search).has("e2e");
-const SAVE_KEY="snapville.progress.v1", SETTINGS_KEY="snapville.settings.v1";
+const SAVE_KEY="snapville.progress.v1", JOURNEY_KEY="snapville.journey.v1", SETTINGS_KEY="snapville.settings.v1";
 function readStored(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch{return null;}}
 function writeStored(key,value){if(testing||(key==="snapville.album.v1"&&saveSuspended))return;try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 const preferences=readStored(SETTINGS_KEY)||{};
@@ -254,7 +254,18 @@ function rewindRecentMoves(limit=3){
 }
 
 function cancelCascade(){clearTimeout(cascadeTimer);cascadeTimer=null;levelGeneration++;}
+function saveJourneyProgress(){
+ if(testing)return;
+ writeStored(JOURNEY_KEY,{version:1,level,score,totalClears,coins});
+}
+function restoreJourneyProgress(){
+ const d=testing?null:readStored(JOURNEY_KEY);
+ if(!d||d.version!==1||!["level","score","totalClears","coins"].every(k=>Number.isSafeInteger(d[k])&&d[k]>=0)||d.level<1)return false;
+ level=d.level;score=d.score;totalClears=d.totalClears;coins=d.coins;
+ return true;
+}
 function saveProgress(){
+ saveJourneyProgress();
  if(saveSuspended||!booted||testing||legacyMode||!levelScenes.length||levelScenes.some(x=>x.id.startsWith("fallback-")))return;
  const encode=p=>p?{uid:p.uid,id:p.id,q:p.q,scene:p.scene}:null;
  writeStored(SAVE_KEY,{version:1,level,score,totalClears,coins,moves,combo,bestCombo,levelClears,rows,cols,targetPictures,currentReward,levelMode,levelTopic,lastThemedFamily,levelStartScore,levelStartClears,elapsed:levelCompleted?finishedElapsed:Date.now()-levelStartedAt,daily,unlockedThemes,claimedMilestones:[...claimedMilestones],completed:levelCompleted,pending:locked&&!levelCompleted,scenes:levelScenes.map(x=>x.id),board:board.map(encode),stacks:stacks.map(a=>a.map(encode)),gallery,released:[...releasedWelds],pictureUid,pieceUid});
@@ -1180,7 +1191,7 @@ async function bootGame(){
    legacyMode=true;
   }
  }
- booted=true;if(!restoreProgress())resetGame();
+ booted=true;if(!restoreProgress()){if(!restoreJourneyProgress())resetGame();else setupLevel();}
  if("serviceWorker" in navigator && !testing && (location.protocol==="https:"||location.hostname==="127.0.0.1"||location.hostname==="localhost") && !window.Capacitor?.isNativePlatform?.())navigator.serviceWorker.register("./sw.js").catch(()=>{});
  performance.measure("snapville-ready",{start:bootStarted,end:performance.now()});
  if(saveSuspended){$("saveWarning").hidden=false;$("saveWarning").textContent=language==="ar"?"بعض الصور المحفوظة غير متاحة. تقدمك السابق محمي؛ أعد التحميل لاستعادته.":"Some saved photos are unavailable. Your previous progress is protected; reload to recover it.";}
