@@ -5,6 +5,7 @@ const bgMusic=$("bgMusic");
 const qaMode=location.hostname==="127.0.0.1"||location.hostname==="localhost";
 const testing=qaMode&&new URLSearchParams(location.search).has("e2e");
 const SAVE_KEY="snapville.progress.v1", JOURNEY_KEY="snapville.journey.v1", SETTINGS_KEY="snapville.settings.v1";
+const TUTORIAL_KEY="snapville.tutorial.v1";
 function readStored(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch{return null;}}
 function writeStored(key,value){if(testing||(key==="snapville.album.v1"&&saveSuspended))return;try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 const preferences=readStored(SETTINGS_KEY)||{};
@@ -1004,6 +1005,9 @@ function startJourney(){
  currentScreen="journey";document.body?.classList.add("playing");$("lobby").hidden=true;$("gameShell").hidden=false;
  if(levelCompleted){$("overlay").classList.add("show");return;}
  render();
+ if(level===1&&!readStored(TUTORIAL_KEY)&&typeof document!=="undefined"&&document.getElementById("productOverlay")){
+  setTimeout(()=>{showGuide();writeStored(TUTORIAL_KEY,true);},180);
+ }
 }
 function launchLobbyPanel(kind,id){ensureAudio();panelOpener=$(id);openPanel(kind);}
 $("homeBtn").onclick=showLobby;
