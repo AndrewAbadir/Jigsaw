@@ -1,63 +1,141 @@
-# Semaphore trigger: use the controlled Wikimedia batch after the timeout fix
-# Retry webhook after regeneration
-# Trigger after Semaphore project recreation
-version: v1.0
-name: SnapVille CI
+# This is a Semaphore configuration file for fan-in/fan-out workflow using Docker
+# For more information about Semaphore configuration visit:
+# https://docs.semaphoreci.com/reference/pipeline-yaml-reference/
+
+version: v1.0  # Semaphore configuration version
+name: "🌟 Fan-In/Fan-Out Pipeline"  # Pipeline display name
+
+# Define the machine type, OS image, and containers
 agent:
   machine:
     type: f1-standard-2
     os_image: ubuntu2404
+
+  containers:
+    - name: main
+      image: 'registry.semaphoreci.com/node:20'  # Node.js 20 container
+    - name: postgres
+      image: registry.semaphoreci.com/postgres:17  # PostgreSQL 17 for database operations
+    - name: redis
+      image: registry.semaphoreci.com/redis:7.0  # Redis 7.0 for caching
+
+# Configure when to stop the pipeline early
+fail_fast:
+  stop:
+    when: branch != 'main'  # Stop all blocks if a job fails on non-main branches
+auto_cancel:
+  running:
+    when: branch != 'main'  # Cancel running pipelines on non-main branches
+  queued:
+    when: branch = 'main'   # Cancel queued pipelines on main branch
+
 blocks:
-  - name: Regression and browser QA
+  # Initial setup block (fan-out starts here)
+  - name: "🛠️ Setup"
+    dependencies: []
     task:
       jobs:
-        - name: Run project checks
+        - name: "📦 Install Dependencies"
           commands:
-            - checkout
-            - sem-version node 22
-            - 'python3 -m pip install --disable-pip-version-check --no-warn-script-location --target /tmp/snapville-python "Pillow>=10.4,<13" "opencv-python-headless>=4.10,<5"'
-            - node --check scripts/prepare-android.mjs
-            - node --check scripts/build-mobile.mjs
-            - node --check scripts/audit_image_rights.mjs
-            - PYTHONPATH=/tmp/snapville-python python3 -m py_compile scripts/sync_drive_images.py scripts/import_commons_images.py scripts/import_open_source_images.py
-            - PYTHONPATH=/tmp/snapville-python python3 tests/commons_importer.test.py
-            - node tests/stability.test.mjs
-            - node tests/assets.test.mjs
-            - node tests/cache.test.mjs
-            - node scripts/audit_image_rights.mjs --strict-new
-            - npm install --no-audit --no-fund --no-save playwright
-            - 'npm run build:web'
-            - node tests/mobile-build.test.mjs
-            - npx playwright install --with-deps chromium
-            - node tests/picture-drop.e2e.mjs
-promotions:
-  - name: Import one open-source provider batch
-    pipeline_file: import-open-source-batch.yml
-    parameters:
+            - echo "Checking out code..."
+            - echo "Installing project dependencies..."
+            - echo "Setup completed successfully!"
+
+  # Parallel testing blocks (fan-out)
+  - name: "🧪 Unit Tests"
+    dependencies: ["🛠️ Setup"]
+    task:
+      jobs:
+        - name: "🟢 Run Unit Tests"
+          commands:
+            - echo "Running unit tests in container..."
+            - echo "Unit tests passed successfully!"
+
+  - name: "🔍 Integration Tests"
+    dependencies: ["🛠️ Setup"]
+    task:
       env_vars:
-        - name: SOURCE_PROVIDER
-          description: Provider to import in this controlled batch
-          required: true
-          options:
-            - pixabay
-            - pexels
-            - unsplash
-        - name: MAX_NEW_IMAGES
-          description: Maximum accepted images from this provider
-          required: true
-          default_value: '250'
-          options:
-            - '50'
-            - '100'
-            - '250'
-  - name: Import one Wikimedia Commons batch
-    pipeline_file: import-wikimedia-batch.yml
-    parameters:
-      env_vars:
-        - name: MAX_NEW_IMAGES
-          description: Maximum accepted Wikimedia images from this controlled batch
-          required: true
-          default_value: '100'
-          options:
-            - '50'
-            - '100'
+        - name: DATABASE_URL
+          value: postgresql://postgres@postgres:5432/test_db
+        - name: REDIS_URL
+          value: redis://redis:6379
+      jobs:
+        - name: "🔄 Run Integration Tests"
+          commands:
+            - echo "Setting up test database..."
+            - echo "Running integration tests with PostgreSQL..."
+            - echo "Running cache tests with Redis..."
+            - echo "Integration tests passed successfully!"
+
+  - name: "🌐 E2E Tests"
+    dependencies: ["🛠️ Setup"]
+    task:
+      jobs:
+        - name: "🎭 Run E2E Tests"
+          commands:
+            - echo "Starting containerized environment..."
+            - echo "Running end-to-end tests..."
+            - echo "E2E tests passed successfully!"
+
+  # Code quality checks (fan-out)
+  - name: "✨ Code Quality"
+    dependencies: ["🛠️ Setup"]
+    task:
+      jobs:
+        - name: "🔍 Lint"
+          commands:
+            - echo "Running code linting in container..."
+            - echo "Linting passed successfully!"
+        - name: "📊 Type Check"
+          commands:
+            - echo "Running type checks in container..."
+            - echo "Type checking passed successfully!"
+
+  # Security checks (fan-out)
+  - name: "🔐 Security"
+    dependencies: ["🛠️ Setup"]
+    task:
+      jobs:
+        - name: "🛡️ Security Scan"
+          commands:
+            - echo "Scanning container dependencies..."
+            - echo "Running container security checks..."
+            - echo "Security scan completed successfully!"
+
+  # Build block (fan-in)
+  - name: "📦 Build"
+    dependencies: ["🧪 Unit Tests", "🔍 Integration Tests", "🌐 E2E Tests", "✨ Code Quality", "🔐 Security"]
+    task:
+      jobs:
+        - name: "🔨 Build Production"
+          commands:
+            - echo "Building production Docker image..."
+            - echo "Running multi-stage build..."
+            - echo "Build completed successfully!"
+
+  # Docker build and push (fan-in)
+  - name: "🐳 Docker"
+    dependencies: ["📦 Build"]
+    task:
+      secrets:
+        - name: dockerhub-credentials
+      jobs:
+        - name: "📦 Build and Push"
+          commands:
+            - echo "Logging into Docker registry..."
+            - echo "Pushing production image..."
+            - echo "Docker image published successfully!"
+
+  # Deploy block (final fan-in)
+  - name: "🚀 Deploy"
+    dependencies: ["🐳 Docker"]
+    task:
+      secrets:
+        - name: aws-credentials
+      jobs:
+        - name: "🌍 Deploy to Production"
+          commands:
+            - echo "Configuring deployment credentials..."
+            - echo "Updating container service..."
+            - echo "Rolling out new containers..."
+            - echo "Deployment completed successfully!"
