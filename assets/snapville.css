@@ -77,6 +77,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 /* Claude suggestions: deal-in animation */
 .extras button{font-size:12px;padding:0 4px}
 @keyframes sv-deal{from{opacity:0;transform:perspective(500px) rotateY(85deg) translateY(-22px) scale(.82)}to{opacity:1;transform:none}}
+.board.invalid-move{animation:sv-board-reject .24s ease both}@keyframes sv-board-reject{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .board.dealing .tile:not(.empty){animation:sv-deal .46s cubic-bezier(.2,.85,.3,1.15) backwards}
 .board.dealing .tile:nth-child(1){animation-delay:0ms}
 .board.dealing .tile:nth-child(2){animation-delay:28ms}
