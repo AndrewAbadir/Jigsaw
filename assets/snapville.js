@@ -116,6 +116,13 @@ function initAudioControls(){
 }
 initAudioControls();updateLook();
 const names=["First Look","Sunny Shores","Little Wonders","Island Life","Picture Perfect"];
+const openingLevelNames=["نظرة أولى","شواطئ مشمسة","عجائب صغيرة","حياة الجزيرة","الصورة المثالية"];
+function openingLevelGuide(levelNumber){
+ if(levelNumber===1)return bi("Match the four corners of one photo.","اجمع الأركان الأربعة للصورة نفسها.");
+ if(levelNumber===2)return bi("Move a connected group together.","حرّك مجموعة القطع المتصلة معًا.");
+ if(levelNumber===3)return bi("Clear a photo, then use the new space.","أكمل صورة ثم استغل المساحة الجديدة.");
+ return "";
+}
 // Future Android applicationId: com.andrewabadir.snapville
 // EASY-TO-EDIT LEVEL SETTINGS
 // Normal: 4x4 board + 8 cards per column = 12 pictures total.
@@ -773,8 +780,10 @@ function updateStats(){
  $("score").textContent=score.toLocaleString();$("clears").textContent=totalClears;$("moves").textContent=moves;$("coins").textContent=coins.toLocaleString();updateBoosterUI();
  const undo=$("undoBtn");if(undo)undo.disabled=locked||!undoState;
  const unweld=$("unweldBtn");if(unweld){const group=selectedAnchor>=0?getComponent(selectedAnchor):[];unweld.disabled=locked||group.length<2;unweld.textContent=group.length>1?tr("↗ UNWELD")+" ("+group.length+")":tr("↗ UNWELD");}
- $("levelTitle").textContent=tr("Level")+" "+level+" · "+(levelMode==="themed"?formatFamilyTitle(levelTopic):tr(isHardLevel(level)?"HARD":"MIXED"));
- $("levelSub").textContent=tr(isHardLevel(level)?"6 × 6 HARD BOARD":"4 × 4 NORMAL BOARD")+" · "+levelClears+"/"+targetPictures+" "+tr("pictures")+" · "+currentReward+" "+tr("coins");
+ const chapter=level<=names.length?bi(names[level-1],openingLevelNames[level-1]):(levelMode==="themed"?formatFamilyTitle(levelTopic):tr(isHardLevel(level)?"HARD":"MIXED"));
+ $("levelTitle").textContent=tr("Level")+" "+level+" · "+chapter;
+ const guide=openingLevelGuide(level);
+ $("levelSub").textContent=tr(isHardLevel(level)?"6 × 6 HARD BOARD":"4 × 4 NORMAL BOARD")+" · "+levelClears+"/"+targetPictures+" "+tr("pictures")+" · "+currentReward+" "+tr("coins")+(guide?" · "+guide:"");
  $("progress").style.width=Math.min(100,levelClears/targetPictures*100)+"%";$("progressText").textContent=levelClears+" / "+targetPictures;
 }
 function resetGame(){score=0;totalClears=0;coins=0;level=1;lastThemedFamily="";setupLevel();$("overlay").classList.remove("show");}
