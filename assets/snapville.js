@@ -93,6 +93,16 @@ function playMergeSound(){
   osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+i*.055);osc.stop(now+i*.055+.25);
  });
 }
+function playInvalidSound(){
+ if(!soundEnabled)return;ensureAudio();if(!audioCtx)return;
+ const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type="sine";osc.frequency.setValueAtTime(185,now);osc.frequency.linearRampToValueAtTime(120,now+.09);
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.0001,.025*volume/.24),now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+.13);
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.14);
+}
+function rejectMoveFeedback(){
+ playInvalidSound();const boardEl=$("board");if(!boardEl)return;boardEl.classList.remove("invalid-move");void boardEl.offsetWidth;boardEl.classList.add("invalid-move");clearTimeout(rejectMoveFeedback.timer);rejectMoveFeedback.timer=setTimeout(()=>boardEl.classList.remove("invalid-move"),260);
+}
 function playMoveSound(){
  if(!soundEnabled)return;ensureAudio();if(!audioCtx)return;
  const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
@@ -687,7 +697,7 @@ document.addEventListener("pointerup",e=>{
  const centerX=e.clientX+state.cellW/2-state.grabX,centerY=e.clientY+state.cellH/2-state.grabY;
  const col=Math.floor((centerX-state.boardRect.left)/state.cellW),row=Math.floor((centerY-state.boardRect.top)/state.cellH);
  const target=row>=0&&row<rows&&col>=0&&col<cols?row*cols+col:-1;
- if(target<0||target===state.anchor||!translateGroup(state.anchor,target))animateDragBack(state);
+ if(target<0||target===state.anchor){rejectMoveFeedback();animateDragBack(state);}else if(!translateGroup(state.anchor,target)){rejectMoveFeedback();animateDragBack(state);}
 });
 document.addEventListener("pointercancel",e=>{if(dragState&&e.pointerId===dragState.pointerId){const state=dragState;dragState=null;dragFrom=-1;dragPointer=null;animateDragBack(state);}});
 function tap(i){
@@ -698,7 +708,7 @@ function tap(i){
  if(!translateGroup(from,i)){
   selectedAnchor=-1;selectedCells=[];
   if(board[i]){selectedAnchor=i;selectedCells=getComponent(i);}
-  render();if(selectedAnchor>=0)toast("SELECTED WELDED GROUP");
+  render();if(selectedAnchor>=0)toast("SELECTED WELDED GROUP");else rejectMoveFeedback();
  }
 }
 function settleAndRefill(){
