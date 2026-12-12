@@ -1,302 +1,158 @@
 {
   "category": "Category:Featured pictures on Wikimedia Commons",
   "continue": {
-    "cmcontinue": "20250719210206|162969034",
+    "cmcontinue": "20250620004603|139365211",
     "continue": "-||"
   },
   "exhausted": false,
   "pending": [
     {
-      "sourceId": "commons-174622405",
-      "sourceName": "File:St Mary's Church in Battersea.jpg"
-    },
-    {
-      "sourceId": "commons-178745882",
-      "sourceName": "File:Palpimanus male on Coacalco, Mexico 202511 p1.jpg"
-    },
-    {
-      "sourceId": "commons-173721716",
-      "sourceName": "File:Horned lark (eremophila alpestris) 01.jpg"
-    },
-    {
-      "sourceId": "commons-162191049",
-      "sourceName": "File:Black drongo in a pink carpet.jpg"
-    },
-    {
-      "sourceId": "commons-177414434",
-      "sourceName": "File:Nashville warbler immature with a caterpillar (53683).jpg"
-    },
-    {
-      "sourceId": "commons-112240833",
-      "sourceName": "File:Zwerminktzwam (Coprinellus disseminatus), Paddenstoelenreservaat. 11-10-2021. (actm.) 02.jpg"
-    },
-    {
-      "sourceId": "commons-191485848",
-      "sourceName": "File:Red fox kits playing Bombay Hook (36455).jpg"
-    },
-    {
-      "sourceId": "commons-199506146",
-      "sourceName": "File:Peking Sommerpalast Drachenboot-Ausflugsschiff-20071020-RM-120803.jpg"
-    },
-    {
-      "sourceId": "commons-202910721",
-      "sourceName": "File:2016-07-01 Mannheim Rheinkai (D300-10914M) by Achim Lammerts.jpg"
-    },
-    {
-      "sourceId": "commons-193467825",
-      "sourceName": "File:Calendrier royal indiquant le cours du soleil LCCN2004676865-restored.jpg"
-    },
-    {
-      "sourceId": "commons-182722357",
-      "sourceName": "File:Obersaxen Mundaun, 28-09-2025. (actm.) 15.jpg"
-    },
-    {
-      "sourceId": "commons-177827796",
-      "sourceName": "File:Ruby-crowned kinglet (14077).jpg"
-    },
-    {
-      "sourceId": "commons-181046696",
-      "sourceName": "File:Silvesterfeuerwerk Hamburg Willkommen 2026 Blick von Elbbrücken (cropped).jpg"
-    },
-    {
-      "sourceId": "commons-198967608",
-      "sourceName": "File:AC BD Oktagonkuppel Aachener Dom.jpg"
-    },
-    {
-      "sourceId": "commons-90950841",
-      "sourceName": "File:Carnival of venice 2020 onderkokturk 10.jpg"
-    },
-    {
-      "sourceId": "commons-171153501",
-      "sourceName": "File:Peacock (Aglais io) caterpillar Ruggeller Riet.jpg"
-    },
-    {
-      "sourceId": "commons-173496366",
-      "sourceName": "File:Semipalmated plover (32795).jpg"
-    },
-    {
-      "sourceId": "commons-36058136",
-      "sourceName": "File:St Petersbourg.- Petrogradskaïa, le croiseur \"Aurora\".jpg"
-    },
-    {
-      "sourceId": "commons-134784861",
-      "sourceName": "File:Aerial view of Portuguese calçada, Instituto Superior Técnico, Lisbon, Portugal julesvernex2.jpg"
-    },
-    {
-      "sourceId": "commons-153947889",
-      "sourceName": "File:Cary Grant, 1932.jpg"
-    },
-    {
-      "sourceId": "commons-62153453",
-      "sourceName": "File:Photograph of Members of the Mochida Family Awaiting Evacuation - NARA - 537505 - Restoration.jpg"
-    },
-    {
-      "sourceId": "commons-8260665",
-      "sourceName": "File:Spondylus.jpg"
-    },
-    {
-      "sourceId": "commons-177698281",
-      "sourceName": "File:The Gaumont Co. L'T'D. London presents the motion picture records of the undying story of Capt. Scott and animal life in the Antarctic - The Morgan Lith. Co., Cleveland, O. LCCN2002713102-restored.jpg"
-    },
-    {
-      "sourceId": "commons-148403882",
-      "sourceName": "File:At Tallinn 2024 196 - Church of Holy Spirit Timepiece.jpg"
-    },
-    {
-      "sourceId": "commons-178160881",
-      "sourceName": "File:Chimango caracara (Daptrius chimango temucoensis) female Puerto Varas.jpg"
-    },
-    {
-      "sourceId": "commons-187362870",
-      "sourceName": "File:Portale della Cattedrale di Messina.jpg"
-    },
-    {
-      "sourceId": "commons-200927926",
-      "sourceName": "File:Spotted spreadwings (80718).jpg"
-    },
-    {
-      "sourceId": "commons-141002218",
-      "sourceName": "File:Bank of America Building Baltimore MD1.jpg"
-    },
-    {
-      "sourceId": "commons-193379105",
-      "sourceName": "File:Geco de cola plana de Henkel (Uroplatus henkeli), Parque Nacional de Lokobe, Nosy Be, Madagascar, 2025-09-21, DD 50.jpg"
-    },
-    {
-      "sourceId": "commons-188577369",
-      "sourceName": "File:Reliquar-Geißelstrick-Christi-Aachener-Domschatz-2026.jpg"
-    },
-    {
-      "sourceId": "commons-189137420",
-      "sourceName": "File:Tachyglossus aculeatus – Short-beaked echidna – Kolczatka australijska.jpg"
-    },
-    {
-      "sourceId": "commons-180972403",
-      "sourceName": "File:Biskupská kupa tower, Zlaté Hory Highlands (2025) 02.jpg"
-    },
-    {
-      "sourceId": "commons-167741352",
-      "sourceName": "File:Great cormorant landing.jpg"
-    },
-    {
-      "sourceId": "commons-75870153",
-      "sourceName": "File:Ring-tailed lemur (Lemur catta) in tree.jpg"
-    },
-    {
-      "sourceId": "commons-170601370",
-      "sourceName": "File:Twice stabbed stink bug (21281).jpg"
-    },
-    {
-      "sourceId": "commons-110288622",
-      "sourceName": "File:Blick durch die Gewölbe an der Götzschtalbrücke.jpg"
-    },
-    {
-      "sourceId": "commons-194187371",
-      "sourceName": "File:Gusano de fuego (Hermodice carunculata), Catania, Sicilia, Italia, 2025-04-04, DD 21.jpg"
-    },
-    {
-      "sourceId": "commons-131097129",
-      "sourceName": "File:Sunset over Guaiba river reflected in the Claro Building windows (25725759852).jpg"
-    },
-    {
-      "sourceId": "commons-194010222",
-      "sourceName": "File:Casa Batló Barcelona May 2026-7.jpg"
+      "sourceId": "commons-165405360",
+      "sourceName": "File:Devout, Yemen (9849350914) (deJPG).jpg"
     },
     {
       "sourceId": "commons-8533327",
       "sourceName": "File:Gypse Caresse.jpg"
     },
     {
-      "sourceId": "commons-172192842",
-      "sourceName": "File:Union Square, Timișoara, Banat 02.jpg"
+      "sourceId": "commons-157612424",
+      "sourceName": "File:Rescue workers near the semi-collapsed ten-story Uranus Building on Xuanyuan Road after the 2024 Hualien earthquake.jpg"
     },
     {
-      "sourceId": "commons-54878410",
-      "sourceName": "File:De Bazel facade texture Vijzelstraat Amsterdam 2016-09-13-6630.jpg"
+      "sourceId": "commons-155084451",
+      "sourceName": "File:023 Glossy ibis fishing in the Camargue Photo by Giles Laurent.jpg"
     },
     {
-      "sourceId": "commons-158056345",
-      "sourceName": "File:Jeseník train station 2025.01.jpg"
-    },
-    {
-      "sourceId": "commons-170524541",
-      "sourceName": "File:Zaden van een Viburnum plicatum. 20-07-2025. (d.j.b).jpg"
-    },
-    {
-      "sourceId": "commons-200909089",
-      "sourceName": "File:Eleanor, Edmonton, Alberta, 2026-09-27 02.jpg"
-    },
-    {
-      "sourceId": "commons-180057408",
-      "sourceName": "File:Marie Brose Tepe carte de visite LCCN 2021630920.jpg"
-    },
-    {
-      "sourceId": "commons-174146034",
-      "sourceName": "File:Essex Gospel Community Church, Essex, Ontario, 2025-08-30 05.jpg"
-    },
-    {
-      "sourceId": "commons-172692205",
-      "sourceName": "File:Obir-Tropfsteinhöhle Haifischmaul Sintersee 01.jpg"
-    },
-    {
-      "sourceId": "commons-178231105",
-      "sourceName": "File:001 Humpback whale breaching in Ballena Marine National Park Photo by Giles Laurent.jpg"
-    },
-    {
-      "sourceId": "commons-153151863",
-      "sourceName": "File:Hamburger Planetarium bei Nacht.jpg"
-    },
-    {
-      "sourceId": "commons-193313720",
-      "sourceName": "File:Pez dragón de aleta negra (Ptereleotris evides), Nosy Kalakajoro, Madagascar, 2025-09-14, DD 109.jpg"
-    },
-    {
-      "sourceId": "commons-178480430",
-      "sourceName": "File:009 Pod of Spinner dolphins swimming in the Indian ocean Photo by Giles Laurent.jpg"
-    },
-    {
-      "sourceId": "commons-176606639",
-      "sourceName": "File:Historic Pagoda Style Architecture in Kathmandu Durbar Square-IMG 4069.jpg"
-    },
-    {
-      "sourceId": "commons-178215925",
-      "sourceName": "File:Vliegenzwam (Amanita muscaria). 08-11-2025. (d.j.b.).jpg"
-    },
-    {
-      "sourceId": "commons-169907087",
-      "sourceName": "File:018 Giant otter eating a fish in Encontro das Águas State Park Photo by Giles Laurent.jpg"
-    },
-    {
-      "sourceId": "commons-169585029",
-      "sourceName": "File:002 Asian green bee-eaters in Keoladeo National Park Photo by Giles Laurent.jpg"
-    },
-    {
-      "sourceId": "commons-203391953",
-      "sourceName": "File:Interior of the Capitol Theatre, Windsor, Ontario, 2026-11-16 01.jpg"
-    },
-    {
-      "sourceId": "commons-175893913",
-      "sourceName": "File:Мавзолей эмира Бурундука, Самарканд (Amir Burunduk Mausoleum, Shah-i-Zinda, Samarkand).jpg"
-    },
-    {
-      "sourceId": "commons-132980994",
-      "sourceName": "File:Apogónido (Ostorhinchus nigrofasciatus), mar Rojo, Egipto, 2023-04-18, DD 174.jpg"
+      "sourceId": "commons-8260665",
+      "sourceName": "File:Spondylus.jpg"
     },
     {
       "sourceId": "commons-169905077",
       "sourceName": "File:003 Ringed kingfisher flying with a fish in Encontro das Águas State Park Photo by Giles Laurent.jpg"
     },
     {
-      "sourceId": "commons-174871509",
-      "sourceName": "File:Jesuit church in Mannheim (8).jpg"
+      "sourceId": "commons-200909089",
+      "sourceName": "File:Eleanor, Edmonton, Alberta, 2026-09-27 02.jpg"
     },
     {
-      "sourceId": "commons-118437152",
-      "sourceName": "File:Babosa de mar (Felimare picta webbi), franja marina Teno-Rasca, Tenerife, España, 2022-01-09, DD 60.jpg"
+      "sourceId": "commons-142133915",
+      "sourceName": "File:Igreja de Nossa Senhora do Monte do Carmo, Rio de Janeiro, Brasil.jpg"
+    },
+    {
+      "sourceId": "commons-75870153",
+      "sourceName": "File:Ring-tailed lemur (Lemur catta) in tree.jpg"
+    },
+    {
+      "sourceId": "commons-132980994",
+      "sourceName": "File:Apogónido (Ostorhinchus nigrofasciatus), mar Rojo, Egipto, 2023-04-18, DD 174.jpg"
+    },
+    {
+      "sourceId": "commons-200927926",
+      "sourceName": "File:Spotted spreadwings (80718).jpg"
     },
     {
       "sourceId": "commons-169585735",
       "sourceName": "File:007 Asian green bee-eater in Jim Corbett National Park Photo by Giles Laurent.jpg"
     },
     {
-      "sourceId": "commons-175374970",
-      "sourceName": "File:Koksöfen in der Kokerei Zollverein.jpg"
+      "sourceId": "commons-174146034",
+      "sourceName": "File:Essex Gospel Community Church, Essex, Ontario, 2025-08-30 05.jpg"
     },
     {
-      "sourceId": "commons-164697011",
-      "sourceName": "File:Cabrilla de piedra (Epinephelus labriformis), Los Cabos, Baja California, México, 2024-12-17, DD 09.jpg"
+      "sourceId": "commons-158056345",
+      "sourceName": "File:Jeseník train station 2025.01.jpg"
     },
     {
-      "sourceId": "commons-180171372",
-      "sourceName": "File:055 Pink Ipê tree in Mato Grosso Photo by Giles Laurent.jpg"
+      "sourceId": "commons-143288432",
+      "sourceName": "File:Saint Patrick Church (Troy, Ohio) - stained-glass windows, St. Anne Educates the Virgin Mary - detail.jpg"
+    },
+    {
+      "sourceId": "commons-139514173",
+      "sourceName": "File:Arothron meleagris - Wilhelma 02.jpg"
+    },
+    {
+      "sourceId": "commons-154920954",
+      "sourceName": "File:003 Greater flamingo close-up in the Camargue Photo by Giles Laurent.jpg"
+    },
+    {
+      "sourceId": "commons-189137420",
+      "sourceName": "File:Tachyglossus aculeatus – Short-beaked echidna – Kolczatka australijska.jpg"
     },
     {
       "sourceId": "commons-169585802",
       "sourceName": "File:008 Eurasian hoopoe eating in Keoladeo National Park Photo by Giles Laurent.jpg"
     },
     {
-      "sourceId": "commons-199658361",
-      "sourceName": "File:L'ancien couvent des Récollets, l'église Saint-Nicolas et le château de Durbuy.jpg"
+      "sourceId": "commons-167586131",
+      "sourceName": "File:Gracanica Serbian Orthodox Church, Windsor, Ontario, 2025-06-11 03.jpg"
     },
     {
-      "sourceId": "commons-187563445",
-      "sourceName": "File:Cesenatico - Presepe galleggiante del Museo della Marineria - GT 12 2025 - ver 2.jpg"
+      "sourceId": "commons-158944372",
+      "sourceName": "File:Karolingisches-Evangeliar-800-Domschatz-Essen.jpg"
+    },
+    {
+      "sourceId": "commons-131097129",
+      "sourceName": "File:Sunset over Guaiba river reflected in the Claro Building windows (25725759852).jpg"
+    },
+    {
+      "sourceId": "commons-118437152",
+      "sourceName": "File:Babosa de mar (Felimare picta webbi), franja marina Teno-Rasca, Tenerife, España, 2022-01-09, DD 60.jpg"
+    },
+    {
+      "sourceId": "commons-180171372",
+      "sourceName": "File:055 Pink Ipê tree in Mato Grosso Photo by Giles Laurent.jpg"
+    },
+    {
+      "sourceId": "commons-149713162",
+      "sourceName": "File:Traquet à tête blanche Jebil NP.jpg"
+    },
+    {
+      "sourceId": "commons-155084120",
+      "sourceName": "File:009 Greater flamingos male and female in the Camargue during mating season Photo by Giles Laurent.jpg"
+    },
+    {
+      "sourceId": "commons-153151863",
+      "sourceName": "File:Hamburger Planetarium bei Nacht.jpg"
+    },
+    {
+      "sourceId": "commons-143548648",
+      "sourceName": "File:Little pied cormorant (Microcarbo melanoleucos) Freycinet.jpg"
+    },
+    {
+      "sourceId": "commons-172192842",
+      "sourceName": "File:Union Square, Timișoara, Banat 02.jpg"
+    },
+    {
+      "sourceId": "commons-149179434",
+      "sourceName": "File:Babosa de mar (Nembrotha kubaryana), Anilao, Filipinas, 2023-08-25, DD 214-215 FS.jpg"
     },
     {
       "sourceId": "commons-105389791",
       "sourceName": "File:20210508 Orchis purpurea 04.jpg"
     },
     {
+      "sourceId": "commons-170601370",
+      "sourceName": "File:Twice stabbed stink bug (21281).jpg"
+    },
+    {
       "sourceId": "commons-178480519",
       "sourceName": "File:013 Great white pelican close-up in Walvis bay Photo by Giles Laurent.jpg"
     },
     {
-      "sourceId": "commons-172595180",
-      "sourceName": "File:Lutheran church in Alma (Almen), Romania.jpg"
+      "sourceId": "commons-147596804",
+      "sourceName": "File:Hassan Tower, Rabat (صومعة حسان).jpg"
     },
     {
-      "sourceId": "commons-180976102",
-      "sourceName": "File:Common kingfisher of Ōizumi Ryokuchi, January 2019 - 8522.jpg"
+      "sourceId": "commons-143231840",
+      "sourceName": "File:Little pied cormorant (Microcarbo melanoleucos) Nusa Dua, Bali.jpg"
+    },
+    {
+      "sourceId": "commons-170524541",
+      "sourceName": "File:Zaden van een Viburnum plicatum. 20-07-2025. (d.j.b).jpg"
+    },
+    {
+      "sourceId": "commons-151308450",
+      "sourceName": "File:Babosa de mar (Phyllidia ocellata), Zanzíbar, Tanzania, 2024-05-31, DD 18.jpg"
     },
     {
       "sourceId": "commons-157481621",
@@ -307,12 +163,16 @@
       "sourceName": "File:015 Wild Golden Eagle in flight at Pfyn-Finges (Switzerland) Photo by Giles Laurent.jpg"
     },
     {
-      "sourceId": "commons-173308848",
-      "sourceName": "File:Lutheran church in Boian (Bonnesdorf).jpg"
+      "sourceId": "commons-153967091",
+      "sourceName": "File:Hassan Tower, Rabat, Marocco (صومعة حسان ).jpg"
     },
     {
-      "sourceId": "commons-149185167",
-      "sourceName": "File:Coral (Platygyra daedalea), Anilao, Filipinas, 2023-08-22, DD 281.jpg"
+      "sourceId": "commons-180057408",
+      "sourceName": "File:Marie Brose Tepe carte de visite LCCN 2021630920.jpg"
+    },
+    {
+      "sourceId": "commons-164688193",
+      "sourceName": "File:Barrilete negro (Euthynnus lineatus), San José del Cabo, Baja California, México, 2024-12-21, DD 16.jpg"
     },
     {
       "sourceId": "commons-194293159",
@@ -323,92 +183,208 @@
       "sourceName": "File:028 Usambiro barbet in the Serengeti National Park Photo by Giles Laurent.jpg"
     },
     {
-      "sourceId": "commons-95319428",
-      "sourceName": "File:Maria zu den Ketten - Right side altar 02.jpg"
+      "sourceId": "commons-176606639",
+      "sourceName": "File:Historic Pagoda Style Architecture in Kathmandu Durbar Square-IMG 4069.jpg"
     },
     {
-      "sourceId": "commons-149454119",
-      "sourceName": "File:Gobio (Lubricogobius exiguus), Anilao, Filipinas, 2023-08-23, DD 174.jpg"
+      "sourceId": "commons-144784607",
+      "sourceName": "File:Narrentag-Oberndorf 2024-Nachtumzug-07985.jpg"
+    },
+    {
+      "sourceId": "commons-151812178",
+      "sourceName": "File:Blénido (Ecsenius pulcher), islas Ad Dimaniyat, Omán, 2024-08-15, DD 53.jpg"
+    },
+    {
+      "sourceId": "commons-148018982",
+      "sourceName": "File:Allium purple sensation, 17-04-2024 (d.j.b.) 02.jpg"
+    },
+    {
+      "sourceId": "commons-151463700",
+      "sourceName": "File:041 Lilac-breasted roller in the Serengeti National Park Photo by Giles Laurent.jpg"
+    },
+    {
+      "sourceId": "commons-151531731",
+      "sourceName": "File:Immaculate Conception of the Blessed Virgin Mary Katowice (50104).jpg"
+    },
+    {
+      "sourceId": "commons-147253263",
+      "sourceName": "File:North African Thekla's lark (Galerida theklae carolinae) Kebili.jpg"
+    },
+    {
+      "sourceId": "commons-149180185",
+      "sourceName": "File:Blénido trescolas (Helcogramma striata), Anilao, Filipinas, 2023-08-25, DD 40.jpg"
     },
     {
       "sourceId": "commons-160536971",
       "sourceName": "File:Amaryllis (Hippeastrum) 18-01-2025. (actm.) 04.jpg"
     },
     {
-      "sourceId": "commons-180929116",
-      "sourceName": "File:087 Rosy-faced lovebird couple cuddling in Damaraland Photo by Giles Laurent.jpg"
+      "sourceId": "commons-151463787",
+      "sourceName": "File:046 Fischer's lovebird in the Serengeti National Park Photo by Giles Laurent.jpg"
     },
     {
-      "sourceId": "commons-174200073",
-      "sourceName": "File:Name of Mary church in Novi Sad (5).jpg"
+      "sourceId": "commons-203391953",
+      "sourceName": "File:Interior of the Capitol Theatre, Windsor, Ontario, 2026-11-16 01.jpg"
     },
     {
-      "sourceId": "commons-149643646",
-      "sourceName": "File:Pez ballesta de dientes rojos (Odonus niger), Anilao, Filipinas, 2023-08-25, DD 106.jpg"
+      "sourceId": "commons-172692205",
+      "sourceName": "File:Obir-Tropfsteinhöhle Haifischmaul Sintersee 01.jpg"
+    },
+    {
+      "sourceId": "commons-164697011",
+      "sourceName": "File:Cabrilla de piedra (Epinephelus labriformis), Los Cabos, Baja California, México, 2024-12-17, DD 09.jpg"
     },
     {
       "sourceId": "commons-160536991",
       "sourceName": "File:Amaryllis (Hippeastrum) 18-01-2025. (actm.) 05.jpg"
     },
     {
-      "sourceId": "commons-180968936",
-      "sourceName": "File:090 Rosy-faced lovebirds kissing in Otjozondjupa Region Photo by Giles Laurent.jpg"
+      "sourceId": "commons-150338807",
+      "sourceName": "File:070 Dark-capped bulbul at Bwindi Impenetrable Forest National Park Photo by Giles Laurent.jpg"
     },
     {
-      "sourceId": "commons-172099498",
-      "sourceName": "File:Negombo, St. Mary's Church, 2025-07 CN-02.jpg"
+      "sourceId": "commons-174871509",
+      "sourceName": "File:Jesuit church in Mannheim (8).jpg"
     },
     {
-      "sourceId": "commons-149645664",
-      "sourceName": "File:Pez globo (Arothron manilensis), Anilao, Filipinas, 2023-08-23, DD 170.jpg"
+      "sourceId": "commons-193313720",
+      "sourceName": "File:Pez dragón de aleta negra (Ptereleotris evides), Nosy Kalakajoro, Madagascar, 2025-09-14, DD 109.jpg"
+    },
+    {
+      "sourceId": "commons-149181368",
+      "sourceName": "File:Cangrejo porcelana (Neopetrolisthes maculatus) en una anémona alfombra de Mertens (Stichodactyla mertensii), Anilao, Filipinas, 2023-08-22, DD 223.jpg"
     },
     {
       "sourceId": "commons-176608093",
       "sourceName": "File:Bessen van een Mahonia aquifolium. 17-08-2025. (actm.) 01.jpg"
     },
     {
-      "sourceId": "commons-169650461",
-      "sourceName": "File:100 Male Streak-throated woodpecker in Jim Corbett National Park Photo by Giles Laurent.jpg"
+      "sourceId": "commons-150339117",
+      "sourceName": "File:072 Vieillot's black weaver building the start of a nest at Kibale forest National Park Photo by Giles Laurent.jpg"
     },
     {
-      "sourceId": "commons-168022191",
-      "sourceName": "File:One International Place, Boston MA.jpg"
+      "sourceId": "commons-158959513",
+      "sourceName": "File:Kapselmonstanz-Elisabeth-von-Nassau-1385.jpg"
     },
     {
-      "sourceId": "commons-151327679",
-      "sourceName": "File:Pez mariposa salpicado (Chaetodon guttatissimus), Zanzíbar, Tanzania, 2024-05-29, DD 46.jpg"
+      "sourceId": "commons-152228873",
+      "sourceName": "File:Red-tailed hawk (23114).jpg"
+    },
+    {
+      "sourceId": "commons-187563445",
+      "sourceName": "File:Cesenatico - Presepe galleggiante del Museo della Marineria - GT 12 2025 - ver 2.jpg"
     },
     {
       "sourceId": "commons-192456621",
       "sourceName": "File:Bloeiwijze Rhododendron (Rhododendron ponticum). 19-05-2026 (d.j.b.).jpg"
     },
     {
+      "sourceId": "commons-180929116",
+      "sourceName": "File:087 Rosy-faced lovebird couple cuddling in Damaraland Photo by Giles Laurent.jpg"
+    },
+    {
+      "sourceId": "commons-175374970",
+      "sourceName": "File:Koksöfen in der Kokerei Zollverein.jpg"
+    },
+    {
+      "sourceId": "commons-147551747",
+      "sourceName": "File:Residential by Carrer Sant Josep in Finestrat, Alicante, Spain, 2024 January.jpg"
+    },
+    {
+      "sourceId": "commons-180976102",
+      "sourceName": "File:Common kingfisher of Ōizumi Ryokuchi, January 2019 - 8522.jpg"
+    },
+    {
+      "sourceId": "commons-152531774",
+      "sourceName": "File:Bloeiwijze van Verbena bonariensis. 07-09-2024. (d.j.b).jpg"
+    },
+    {
+      "sourceId": "commons-180968936",
+      "sourceName": "File:090 Rosy-faced lovebirds kissing in Otjozondjupa Region Photo by Giles Laurent.jpg"
+    },
+    {
+      "sourceId": "commons-199658361",
+      "sourceName": "File:L'ancien couvent des Récollets, l'église Saint-Nicolas et le château de Durbuy.jpg"
+    },
+    {
+      "sourceId": "commons-149151099",
+      "sourceName": "File:Scoliid wasp (Megascolia bidens) male Cap Bon 2.jpg"
+    },
+    {
+      "sourceId": "commons-149185167",
+      "sourceName": "File:Coral (Platygyra daedalea), Anilao, Filipinas, 2023-08-22, DD 281.jpg"
+    },
+    {
+      "sourceId": "commons-149225590",
+      "sourceName": "File:Bloem geranium pratense 'Galactic'. 30-05-2024 (d.j.b.).jpg"
+    },
+    {
+      "sourceId": "commons-169650461",
+      "sourceName": "File:100 Male Streak-throated woodpecker in Jim Corbett National Park Photo by Giles Laurent.jpg"
+    },
+    {
+      "sourceId": "commons-172595180",
+      "sourceName": "File:Lutheran church in Alma (Almen), Romania.jpg"
+    },
+    {
+      "sourceId": "commons-178215925",
+      "sourceName": "File:Vliegenzwam (Amanita muscaria). 08-11-2025. (d.j.b.).jpg"
+    },
+    {
+      "sourceId": "commons-149454119",
+      "sourceName": "File:Gobio (Lubricogobius exiguus), Anilao, Filipinas, 2023-08-23, DD 174.jpg"
+    },
+    {
+      "sourceId": "commons-149564826",
+      "sourceName": "File:Bloem van Anthemis lemon. 18-06-2024. (d.j.b).jpg"
+    },
+    {
       "sourceId": "commons-169650967",
       "sourceName": "File:107 Female Streak-throated woodpecker in Jim Corbett National Park Photo by Giles Laurent.jpg"
     },
     {
-      "sourceId": "commons-188946805",
-      "sourceName": "File:Peking Sommerpalast Second Palace Gate, Hall of Dispelling Clouds-20071020-RM-095612.jpg"
+      "sourceId": "commons-173308848",
+      "sourceName": "File:Lutheran church in Boian (Bonnesdorf).jpg"
     },
     {
-      "sourceId": "commons-149650285",
-      "sourceName": "File:Serpiente marina de hocico ancho (Laticauda colubrina), Anilao, Filipinas, 2023-08-25, DD 129.jpg"
+      "sourceId": "commons-175893913",
+      "sourceName": "File:Мавзолей эмира Бурундука, Самарканд (Amir Burunduk Mausoleum, Shah-i-Zinda, Samarkand).jpg"
     },
     {
-      "sourceId": "commons-196489651",
-      "sourceName": "File:Bloem van een wilde cichorei (Cichorium intybus) 24-06-2026. (actm.) 01.jpg"
+      "sourceId": "commons-149642683",
+      "sourceName": "File:Peces mandarín (Synchiropus splendidus), Anilao, Filipinas, 2023-08-24, DD 233.jpg"
+    },
+    {
+      "sourceId": "commons-153591256",
+      "sourceName": "File:Bloem van een Plumbago auriculata. 04-10-2024. (d.j.b).jpg"
     },
     {
       "sourceId": "commons-83237387",
       "sourceName": "File:2019-08-13 02 Purple Sandpiper (Calidris maritima), Reykjavik Iceland.jpg"
     },
     {
-      "sourceId": "commons-75020637",
-      "sourceName": "File:Perchtoldsdorf Pfarrkirche Josefsfenster 01.jpg"
+      "sourceId": "commons-95319428",
+      "sourceName": "File:Maria zu den Ketten - Right side altar 02.jpg"
     },
     {
-      "sourceId": "commons-203193430",
-      "sourceName": "File:Taal Lake Fisherman (cropped).jpg"
+      "sourceId": "commons-149643646",
+      "sourceName": "File:Pez ballesta de dientes rojos (Odonus niger), Anilao, Filipinas, 2023-08-25, DD 106.jpg"
+    },
+    {
+      "sourceId": "commons-196489651",
+      "sourceName": "File:Bloem van een wilde cichorei (Cichorium intybus) 24-06-2026. (actm.) 01.jpg"
+    },
+    {
+      "sourceId": "commons-147440408",
+      "sourceName": "File:American robin (71307).jpg"
+    },
+    {
+      "sourceId": "commons-140043301",
+      "sourceName": "File:Mary Church Terrell - cph.3b47842.jpg"
+    },
+    {
+      "sourceId": "commons-151815280",
+      "sourceName": "File:Pez cofre azul (Ostracion cyanurus), islas Ad Dimaniyat, Omán, 2024-08-13, DD 98.jpg"
     },
     {
       "sourceId": "commons-194177783",
@@ -419,12 +395,12 @@
       "sourceName": "File:Asian Emerald Dove in Kuldiha Wildlife Sanctuary March 2025 by Tisha Mukherjee 02.jpg"
     },
     {
-      "sourceId": "commons-161083991",
-      "sourceName": "File:Priegendorf Kirche-20250302-RM-155839.jpg"
+      "sourceId": "commons-148040001",
+      "sourceName": "File:Mosaïque Université de Tlemcen - 1708005397705.jpg"
     },
     {
-      "sourceId": "commons-149650323",
-      "sourceName": "File:Tunicado (Nephtheis fascicularis), Anilao, Filipinas, 2023-08-25, DD 06.jpg"
+      "sourceId": "commons-149645664",
+      "sourceName": "File:Pez globo (Arothron manilensis), Anilao, Filipinas, 2023-08-23, DD 170.jpg"
     },
     {
       "sourceId": "commons-194745315",
@@ -435,8 +411,28 @@
       "sourceName": "File:Asian green bee-eater in Baruipur January 2025 by Tisha Mukherjee 01.jpg"
     },
     {
-      "sourceId": "commons-174885173",
-      "sourceName": "File:Pulkau Heilig-Blut-Kirche Flügelaltar 05.jpg"
+      "sourceId": "commons-174200073",
+      "sourceName": "File:Name of Mary church in Novi Sad (5).jpg"
+    },
+    {
+      "sourceId": "commons-151327679",
+      "sourceName": "File:Pez mariposa salpicado (Chaetodon guttatissimus), Zanzíbar, Tanzania, 2024-05-29, DD 46.jpg"
+    },
+    {
+      "sourceId": "commons-147085040",
+      "sourceName": "File:Bloemknop van een Magnolia, 05-03-2024. (actm.) 01.jpg"
+    },
+    {
+      "sourceId": "commons-143909231",
+      "sourceName": "File:Australian brushturkey (Alectura lathami) female head Atherton.jpg"
+    },
+    {
+      "sourceId": "commons-172099498",
+      "sourceName": "File:Negombo, St. Mary's Church, 2025-07 CN-02.jpg"
+    },
+    {
+      "sourceId": "commons-149650285",
+      "sourceName": "File:Serpiente marina de hocico ancho (Laticauda colubrina), Anilao, Filipinas, 2023-08-25, DD 129.jpg"
     },
     {
       "sourceId": "commons-190520476",
@@ -447,228 +443,340 @@
       "sourceName": "File:Banded Bay Cuckoo in Ajodhya Hills July 2024 by Tisha Mukherjee 01.jpg"
     },
     {
-      "sourceId": "commons-176219879",
-      "sourceName": "File:Reformed church in Peșteana, Romania.jpg"
+      "sourceId": "commons-168022191",
+      "sourceName": "File:One International Place, Boston MA.jpg"
     },
     {
-      "sourceId": "commons-187601459",
-      "sourceName": "File:Chrysanthemum flowers, specifically a variety known for its bi-color blooms with striped pink and white petals.jpg"
+      "sourceId": "commons-203193430",
+      "sourceName": "File:Taal Lake Fisherman (cropped).jpg"
+    },
+    {
+      "sourceId": "commons-146992941",
+      "sourceName": "File:Boehmeria nivea. 31-03-2024 (d.j.b.) 02.jpg"
     },
     {
       "sourceId": "commons-169457418",
       "sourceName": "File:Bank Myna in Ajodhya Hills June 2025 by Tisha Mukherjee 02.jpg"
     },
     {
-      "sourceId": "commons-174430604",
-      "sourceName": "File:St John the Baptist church in Alessandria (3).jpg"
+      "sourceId": "commons-188946805",
+      "sourceName": "File:Peking Sommerpalast Second Palace Gate, Hall of Dispelling Clouds-20071020-RM-095612.jpg"
     },
     {
-      "sourceId": "commons-195712253",
-      "sourceName": "File:Echinops bannaticus (la boule azurée).jpg"
+      "sourceId": "commons-149650323",
+      "sourceName": "File:Tunicado (Nephtheis fascicularis), Anilao, Filipinas, 2023-08-25, DD 06.jpg"
+    },
+    {
+      "sourceId": "commons-187601459",
+      "sourceName": "File:Chrysanthemum flowers, specifically a variety known for its bi-color blooms with striped pink and white petals.jpg"
+    },
+    {
+      "sourceId": "commons-167738247",
+      "sourceName": "File:Barn swallow taking a bath.jpg"
+    },
+    {
+      "sourceId": "commons-75020637",
+      "sourceName": "File:Perchtoldsdorf Pfarrkirche Josefsfenster 01.jpg"
+    },
+    {
+      "sourceId": "commons-153175823",
+      "sourceName": "File:Dmitrov Olsufyev House 2023-09-23 8729.jpg"
     },
     {
       "sourceId": "commons-172683428",
       "sourceName": "File:Barred Buttonquail in Bhigwan August 2025 by Tisha Mukherjee 17.jpg"
     },
     {
-      "sourceId": "commons-199341545",
-      "sourceName": "File:Town hall of St Poelten (2).jpg"
+      "sourceId": "commons-161083991",
+      "sourceName": "File:Priegendorf Kirche-20250302-RM-155839.jpg"
     },
     {
-      "sourceId": "commons-180352844",
-      "sourceName": "File:Eikenblad galappel. 16-12-2025. (d.j.b.).jpg"
+      "sourceId": "commons-195712253",
+      "sourceName": "File:Echinops bannaticus (la boule azurée).jpg"
     },
     {
       "sourceId": "commons-173073047",
       "sourceName": "File:Baya Weaver in Bhigwan August 2025 by Tisha Mukherjee 04.jpg"
     },
     {
-      "sourceId": "commons-177313839",
-      "sourceName": "File:Tuman Oko complex, Shah-i-Zinda (комплекс Туман Око, Шахи-Зинда, Tuman Oko majmuasi).jpg"
+      "sourceId": "commons-174885173",
+      "sourceName": "File:Pulkau Heilig-Blut-Kirche Flügelaltar 05.jpg"
     },
     {
-      "sourceId": "commons-193532944",
-      "sourceName": "File:Gewöhnliche Langbauchschwebfliege (Sphaerophoria scripta) auf Heidenelke (Dianthus deltoides) -20260606-RM-161527.jpg"
+      "sourceId": "commons-180352844",
+      "sourceName": "File:Eikenblad galappel. 16-12-2025. (d.j.b.).jpg"
     },
     {
       "sourceId": "commons-177637316",
       "sourceName": "File:Bengal Bushlark in Baruipur October 2025 by Tisha Mukherjee 01.jpg"
     },
     {
-      "sourceId": "commons-191746580",
-      "sourceName": "File:Vincentiuskerk in Roordahuizum, 23-03-2026. (actm.) 01.jpg"
+      "sourceId": "commons-176219879",
+      "sourceName": "File:Reformed church in Peșteana, Romania.jpg"
     },
     {
-      "sourceId": "commons-188816286",
-      "sourceName": "File:Half geopende bladknop van een lijsterbes (Sorbus) 29-03-2026. (d.j.b).jpg"
+      "sourceId": "commons-148389311",
+      "sourceName": "File:Flamant rose Thyna009 (cropped).jpg"
     },
     {
       "sourceId": "commons-180359797",
       "sourceName": "File:Birds eye view of a paddy field near Bhutiachang, Udalguri District.jpg"
     },
     {
-      "sourceId": "commons-139450775",
-      "sourceName": "File:Πύργος Τσικουρίου DJI 4634.jpg"
+      "sourceId": "commons-143548947",
+      "sourceName": "File:Riedböhringen - St. Genesius 20.jpg"
     },
     {
-      "sourceId": "commons-185372899",
-      "sourceName": "File:Hydrangea paniculata 07-02-2026. (actm.).jpg"
+      "sourceId": "commons-169165356",
+      "sourceName": "File:Flowerman.jpg"
     },
     {
       "sourceId": "commons-166900541",
       "sourceName": "File:Black alder twig and water ripples at Wolfsberger Mühle, 2019-06-29.jpg"
     },
     {
-      "sourceId": "commons-165749666",
-      "sourceName": "File:Бишкек, Воскресенская церковь, окно.jpg"
+      "sourceId": "commons-143595007",
+      "sourceName": "File:Riedböhringen - St. Genesius 22.jpg"
     },
     {
-      "sourceId": "commons-201841518",
-      "sourceName": "File:La driba - Musée Militaire la Manouba.jpg"
+      "sourceId": "commons-193532944",
+      "sourceName": "File:Gewöhnliche Langbauchschwebfliege (Sphaerophoria scripta) auf Heidenelke (Dianthus deltoides) -20260606-RM-161527.jpg"
     },
     {
       "sourceId": "commons-169456052",
       "sourceName": "File:Black Drongo in Purulia June 2025 by Tisha Mukherjee 02.jpg"
     },
     {
-      "sourceId": "commons-177200371",
-      "sourceName": "File:Бухара, Арк, стена в золотой час.jpg"
+      "sourceId": "commons-143595097",
+      "sourceName": "File:Riedböhringen - St. Genesius 23.jpg"
     },
     {
-      "sourceId": "commons-185542683",
-      "sourceName": "File:Lenteklokje (Leucojum vernum), 05-03-2026. (d.j.b.).jpg"
+      "sourceId": "commons-188816286",
+      "sourceName": "File:Half geopende bladknop van een lijsterbes (Sorbus) 29-03-2026. (d.j.b).jpg"
     },
     {
       "sourceId": "commons-163800003",
       "sourceName": "File:Black Redstart in Kaziranga National Park March 2025 by Tisha Mukherjee 02.jpg"
     },
     {
-      "sourceId": "commons-178278227",
-      "sourceName": "File:Интерьеры Румянцевского особняка 39.jpg"
+      "sourceId": "commons-143595213",
+      "sourceName": "File:Riedböhringen - St. Genesius 24.jpg"
     },
     {
-      "sourceId": "commons-183972414",
-      "sourceName": "File:Lidcactus, Schlumbergera ×buckleyi. 14-12-2025. (actm.) 02.jpg"
+      "sourceId": "commons-185372899",
+      "sourceName": "File:Hydrangea paniculata 07-02-2026. (actm.).jpg"
+    },
+    {
+      "sourceId": "commons-154353712",
+      "sourceName": "File:Black-capped chickadee (41417).jpg"
+    },
+    {
+      "sourceId": "commons-143633868",
+      "sourceName": "File:Riedböhringen - St. Genesius 25.jpg"
+    },
+    {
+      "sourceId": "commons-147097076",
+      "sourceName": "File:Hydrangea petiolaris (klimhortensia), 05-03-2024. (actm.) 01.jpg"
     },
     {
       "sourceId": "commons-147435103",
       "sourceName": "File:Black-chinned Yuhina in Kurseong April 2024 by Tisha Mukherjee 02.jpg"
     },
     {
-      "sourceId": "commons-171680863",
-      "sourceName": "File:Ротонда Мариинского дворца 05.jpg"
+      "sourceId": "commons-152070851",
+      "sourceName": "File:St Anthony of Padua church in Padua (10).jpg"
     },
     {
-      "sourceId": "commons-193217922",
-      "sourceName": "File:Ornithogale d'Arabie ou Étoile de Bethléem.jpg"
+      "sourceId": "commons-201841518",
+      "sourceName": "File:La driba - Musée Militaire la Manouba.jpg"
     },
     {
       "sourceId": "commons-165762130",
       "sourceName": "File:Black-eared Shrike-Babbler in Lava May 2025 by Tisha Mukherjee 02.jpg"
     },
     {
-      "sourceId": "commons-138636337",
-      "sourceName": "File:Самарканд.Мавзолей Аксарай,интеръер.jpg"
+      "sourceId": "commons-174430604",
+      "sourceName": "File:St John the Baptist church in Alessandria (3).jpg"
     },
     {
-      "sourceId": "commons-191819021",
-      "sourceName": "File:Rosaschneidiger Helmling (Mycena rosella) Bruderwald-20241025-RM-171219.jpg"
+      "sourceId": "commons-185542683",
+      "sourceName": "File:Lenteklokje (Leucojum vernum), 05-03-2026. (d.j.b.).jpg"
     },
     {
       "sourceId": "commons-159077822",
       "sourceName": "File:Black-rumped Flameback in Rabindra Sarobar January 2025 by Tisha Mukherjee 01.jpg"
     },
     {
-      "sourceId": "commons-177638834",
-      "sourceName": "File:Узбекистан, Коканд, дворец Худояр-хана, детали (3).jpg"
+      "sourceId": "commons-140785480",
+      "sourceName": "File:Toronto Reference Library (01618)2.jpg"
     },
     {
-      "sourceId": "commons-171265438",
-      "sourceName": "File:Staande geranium Pelargonium zonale wit. 20-06-2025. (actm.) 02.jpg"
+      "sourceId": "commons-183972414",
+      "sourceName": "File:Lidcactus, Schlumbergera ×buckleyi. 14-12-2025. (actm.) 02.jpg"
     },
     {
       "sourceId": "commons-163144321",
       "sourceName": "File:Black-throated Tit in Sillery Gaon March 2025 by Tisha Mukherjee 03.jpg"
     },
     {
-      "sourceId": "commons-153179782",
-      "sourceName": "File:Црква „Св. Наум Охридски“ - Стар Караорман 8.jpg"
+      "sourceId": "commons-199341545",
+      "sourceName": "File:Town hall of St Poelten (2).jpg"
     },
     {
-      "sourceId": "commons-189164902",
-      "sourceName": "File:Uitlopende knoppen van een esdoorn (Acer platanoides). 12-04-2026 (d.j.b.).jpg"
+      "sourceId": "commons-147032130",
+      "sourceName": "File:Meligethes aeneus Magnolia stacked-20240331-RM-102118.jpg"
     },
     {
       "sourceId": "commons-179118810",
       "sourceName": "File:Black-winged Kite in Baruipur November 2025 by Tisha Mukherjee 01.jpg"
     },
     {
-      "sourceId": "commons-185706789",
-      "sourceName": "File:Zaadbundel van een Helenium 'El Dorado'. 03-03-2026. (d.j.b).jpg"
+      "sourceId": "commons-177313839",
+      "sourceName": "File:Tuman Oko complex, Shah-i-Zinda (комплекс Туман Око, Шахи-Зинда, Tuman Oko majmuasi).jpg"
+    },
+    {
+      "sourceId": "commons-147955556",
+      "sourceName": "File:Moeraseik (Quercus palustris), 29-04-2024 (d.j.b.).jpg"
     },
     {
       "sourceId": "commons-179118811",
       "sourceName": "File:Black-winged Kite in Baruipur November 2025 by Tisha Mukherjee 02.jpg"
     },
     {
-      "sourceId": "commons-170193952",
-      "sourceName": "File:Zaden van een Allium (sierui) die rijpen. 10-07-2025. (d.j.b).jpg"
+      "sourceId": "commons-191746580",
+      "sourceName": "File:Vincentiuskerk in Roordahuizum, 23-03-2026. (actm.) 01.jpg"
+    },
+    {
+      "sourceId": "commons-147278196",
+      "sourceName": "File:Naaldvaren (Polystichum setiferum 'Herrenhausen') 10-04-2024 (d.j.b.).jpg"
     },
     {
       "sourceId": "commons-179118812",
       "sourceName": "File:Black-winged Kite in Baruipur November 2025 by Tisha Mukherjee 03.jpg"
     },
     {
-      "sourceId": "commons-116126508",
-      "sourceName": "File:Zwellende bladknop van een witte paardenkastanje (Aesculus hippocastanum) 16-03-2022. (d.j.b).jpg"
+      "sourceId": "commons-144934000",
+      "sourceName": "File:Watching the Dancers by Edward S. Curtis 1906 - restored.jpg"
+    },
+    {
+      "sourceId": "commons-191819021",
+      "sourceName": "File:Rosaschneidiger Helmling (Mycena rosella) Bruderwald-20241025-RM-171219.jpg"
     },
     {
       "sourceId": "commons-181291621",
       "sourceName": "File:Black-winged Kite in Tal Chhapar Sanctuary November 2025 by Tisha Mukherjee 03.jpg"
     },
     {
-      "sourceId": "commons-167958627",
-      "sourceName": "File:Црква „Рождество на Пресвета Богородица“ - Бориево 4.jpg"
+      "sourceId": "commons-150580078",
+      "sourceName": "File:Waterloopbos, 24-06-2024. (actm.) 09.jpg"
     },
     {
-      "sourceId": "commons-181525482",
-      "sourceName": "File:Blue Rock-Thrush in Baruipur January 2026 by Tisha Mukherjee 10.jpg"
+      "sourceId": "commons-149142938",
+      "sourceName": "File:Rosy garlic Radès beach.jpg"
     },
     {
       "sourceId": "commons-171169420",
       "sourceName": "File:Blue-tailed Bee-eater in Sundarbans National Park July 2025 by Tisha Mukherjee 03.jpg"
     },
     {
+      "sourceId": "commons-145873620",
+      "sourceName": "File:Zernez, Unterengadin, Graubünden. 20-09-2023. (actm.) 31.jpg"
+    },
+    {
+      "sourceId": "commons-171265438",
+      "sourceName": "File:Staande geranium Pelargonium zonale wit. 20-06-2025. (actm.) 02.jpg"
+    },
+    {
       "sourceId": "commons-167183823",
       "sourceName": "File:Blue-throated Barbet in Rabindra Sarobar March 2025 by Tisha Mukherjee 01.jpg"
+    },
+    {
+      "sourceId": "commons-139450775",
+      "sourceName": "File:Πύργος Τσικουρίου DJI 4634.jpg"
+    },
+    {
+      "sourceId": "commons-139570600",
+      "sourceName": "File:Window in a cafe in San Gimignano (02182)2.jpg"
+    },
+    {
+      "sourceId": "commons-154068384",
+      "sourceName": "File:Blue-throated Barbet Sasatgre West Garo Oct24 A7CR 03684.jpg"
+    },
+    {
+      "sourceId": "commons-165749666",
+      "sourceName": "File:Бишкек, Воскресенская церковь, окно.jpg"
+    },
+    {
+      "sourceId": "commons-185706789",
+      "sourceName": "File:Zaadbundel van een Helenium 'El Dorado'. 03-03-2026. (d.j.b).jpg"
     },
     {
       "sourceId": "commons-166720818",
       "sourceName": "File:Blue-winged Minla in Lava May 2025 by Tisha Mukherjee 01.jpg"
     },
     {
+      "sourceId": "commons-177200371",
+      "sourceName": "File:Бухара, Арк, стена в золотой час.jpg"
+    },
+    {
+      "sourceId": "commons-152170035",
+      "sourceName": "File:Zaadpeulen van goudenregen (Laburnum anagyroides), 31-08-2024. (d.j.b).jpg"
+    },
+    {
       "sourceId": "commons-166721146",
       "sourceName": "File:Blyth's Leaf Warbler in Lava May 2025 by Tisha Mukherjee 03.jpg"
+    },
+    {
+      "sourceId": "commons-178278227",
+      "sourceName": "File:Интерьеры Румянцевского особняка 39.jpg"
+    },
+    {
+      "sourceId": "commons-170193952",
+      "sourceName": "File:Zaden van een Allium (sierui) die rijpen. 10-07-2025. (d.j.b).jpg"
     },
     {
       "sourceId": "commons-158297285",
       "sourceName": "File:Blyth's Reed Warbler in Baruipur December 2024 by Tisha Mukherjee 02.jpg"
     },
     {
-      "sourceId": "commons-181525901",
-      "sourceName": "File:Booted Warbler in Baruipur January 2026 by Tisha Mukherjee 08.jpg"
+      "sourceId": "commons-171680863",
+      "sourceName": "File:Ротонда Мариинского дворца 05.jpg"
+    },
+    {
+      "sourceId": "commons-146143199",
+      "sourceName": "File:Zaden van een Gele lis (Iris pseudacorus). 06-03-2024. (d.j.b.).jpg"
     },
     {
       "sourceId": "commons-147436965",
       "sourceName": "File:Bristled Grassbird in Baruipur April 2024 by Tisha Mukherjee 01.jpg"
     },
     {
+      "sourceId": "commons-138636337",
+      "sourceName": "File:Самарканд.Мавзолей Аксарай,интеръер.jpg"
+    },
+    {
+      "sourceId": "commons-116126508",
+      "sourceName": "File:Zwellende bladknop van een witte paardenkastanje (Aesculus hippocastanum) 16-03-2022. (d.j.b).jpg"
+    },
+    {
       "sourceId": "commons-173888290",
       "sourceName": "File:Broad-tailed Grassbird in Mahabaleshwar August 2025 by Tisha Mukherjee 03.jpg"
     },
     {
+      "sourceId": "commons-177638834",
+      "sourceName": "File:Узбекистан, Коканд, дворец Худояр-хана, детали (3).jpg"
+    },
+    {
+      "sourceId": "commons-167958627",
+      "sourceName": "File:Црква „Рождество на Пресвета Богородица“ - Бориево 4.jpg"
+    },
+    {
       "sourceId": "commons-158304130",
       "sourceName": "File:Bronze-winged Jacana in Diara January 2025 by Tisha Mukherjee 01.jpg"
+    },
+    {
+      "sourceId": "commons-153179782",
+      "sourceName": "File:Црква „Св. Наум Охридски“ - Стар Караорман 8.jpg"
     },
     {
       "sourceId": "commons-179715012",
@@ -677,6 +785,10 @@
     {
       "sourceId": "commons-173073722",
       "sourceName": "File:Brown Crake in Bhigwan August 2025 by Tisha Mukherjee 03.jpg"
+    },
+    {
+      "sourceId": "commons-154210348",
+      "sourceName": "File:Brown creeper at a banding station (90455).jpg"
     },
     {
       "sourceId": "commons-166939112",
@@ -695,6 +807,14 @@
       "sourceName": "File:Brownish-flanked Bush Warbler in Darjeeling May 2025 by Tisha Mukherjee 10.jpg"
     },
     {
+      "sourceId": "commons-141493228",
+      "sourceName": "File:Bryophyte Leaf Cells.jpg"
+    },
+    {
+      "sourceId": "commons-148568896",
+      "sourceName": "File:California Scrub-jay with broken bill (52553719274).jpg"
+    },
+    {
       "sourceId": "commons-193708310",
       "sourceName": "File:Changeable Hawk-Eagle in Bandhavgarh National Park May 2026 by Tisha Mukherjee 08.jpg"
     },
@@ -703,16 +823,28 @@
       "sourceName": "File:Chestnut-bellied Sandgrouse in Bhigwan August 2025 by Tisha Mukherjee 05.jpg"
     },
     {
-      "sourceId": "commons-195949106",
-      "sourceName": "File:Cinereous vulture - Al- Al-Liyah reserve 3.jpg"
-    },
-    {
       "sourceId": "commons-180243142",
       "sourceName": "File:Cinereous Vulture in Jodbeed Gadhwala Conservation Reserve November 2025 by Tisha Mukherjee 15.jpg"
     },
     {
       "sourceId": "commons-25358220",
       "sourceName": "File:Clevedon MMB 77.jpg"
+    },
+    {
+      "sourceId": "commons-154900273",
+      "sourceName": "File:Collared lory (Vini solitaria) on octopus tree (Heptapleurum actinophyllum) Colo-I-Suva.jpg"
+    },
+    {
+      "sourceId": "commons-146948642",
+      "sourceName": "File:Common kingfisher in flight.jpg"
+    },
+    {
+      "sourceId": "commons-142423923",
+      "sourceName": "File:Common kingfisher in Japan, December 2023 - 4915.jpg"
+    },
+    {
+      "sourceId": "commons-147238327",
+      "sourceName": "File:Common Sandpiper (Actitis hypoleucos), Sfax, Tunisia.jpg"
     },
     {
       "sourceId": "commons-174737926",
@@ -735,6 +867,10 @@
       "sourceName": "File:Desert Wheatear in Tal Chhapar Sanctuary November 2025 by Tisha Mukherjee 03.jpg"
     },
     {
+      "sourceId": "commons-144926823",
+      "sourceName": "File:Dust storm approaching Stratford, Texas.jpg"
+    },
+    {
       "sourceId": "commons-176978131",
       "sourceName": "File:Eagle Nebula M16 and Comet C2025 R2 SWAN.png"
     },
@@ -755,20 +891,56 @@
       "sourceName": "File:European Bee-eater (Merops apiaster) at Ichkeul National Park.jpg"
     },
     {
+      "sourceId": "commons-148164119",
+      "sourceName": "File:European Bee-eater (Merops apiaster) at Ichkeul NP.jpg"
+    },
+    {
+      "sourceId": "commons-149688676",
+      "sourceName": "File:Fauvette du désert Jebil NP.jpg"
+    },
+    {
+      "sourceId": "commons-149712896",
+      "sourceName": "File:Fauvette pitchou Ichkeul NP.jpg"
+    },
+    {
+      "sourceId": "commons-167463871",
+      "sourceName": "File:Fawn-breasted Brilliant hummingbird in Ecuador - (54564276957).jpg"
+    },
+    {
+      "sourceId": "commons-139992181",
+      "sourceName": "File:Flussregenpfeifer im flachen Wasser 01.jpg"
+    },
+    {
+      "sourceId": "commons-151163302",
+      "sourceName": "File:Fratercula arctica in flight, Borgarfjörður eystri, Iceland, 20240717 1136 1678.jpg"
+    },
+    {
       "sourceId": "commons-151163904",
       "sourceName": "File:Fratercula arctica, Borgarfjörður eystri, Iceland, 20240717 1152 1838.jpg"
+    },
+    {
+      "sourceId": "commons-157329464",
+      "sourceName": "File:Ginkgo-Blatt -- 2024 -- 6855.jpg"
+    },
+    {
+      "sourceId": "commons-154210358",
+      "sourceName": "File:Golden-crowned kinglet at a banding station (90437).jpg"
     },
     {
       "sourceId": "commons-181411339",
       "sourceName": "File:Great Grey Shrike in Tal Chhapar Sanctuary November 2025 by Tisha Mukherjee 03.jpg"
     },
     {
-      "sourceId": "commons-163163514",
-      "sourceName": "File:Grey Bushchat in Sillery Gaon March 2025 by Tisha Mukherjee 01.jpg"
+      "sourceId": "commons-157292675",
+      "sourceName": "File:Great kiskadee (70240).jpg"
     },
     {
-      "sourceId": "commons-187454101",
-      "sourceName": "File:Half geopende bladknop van een paardenkastanje (Aesculus) 29-03-2026. (d.j.b).jpg"
+      "sourceId": "commons-159575252",
+      "sourceName": "File:Green Heron - in early light v2.jpg"
+    },
+    {
+      "sourceId": "commons-163163514",
+      "sourceName": "File:Grey Bushchat in Sillery Gaon March 2025 by Tisha Mukherjee 01.jpg"
     },
     {
       "sourceId": "commons-173317735",
@@ -799,40 +971,64 @@
       "sourceName": "File:Lesser yellowlegs (32690).jpg"
     },
     {
-      "sourceId": "commons-175405422",
-      "sourceName": "File:Lincoln's sparrow (14367).jpg"
+      "sourceId": "commons-147056278",
+      "sourceName": "File:Lijsterbes (Sorbus). 31-03-2024 (d.j.b.) 02.jpg"
+    },
+    {
+      "sourceId": "commons-157686470",
+      "sourceName": "File:Mantled howler monkey and baby (81337)2.jpg"
+    },
+    {
+      "sourceId": "commons-159182398",
+      "sourceName": "File:Merops apiaster pair (Hungary).jpg"
+    },
+    {
+      "sourceId": "commons-150935803",
+      "sourceName": "File:Nest box “Birdies Welcome”, Chico, 2024-03-12.jpg"
     },
     {
       "sourceId": "commons-130227370",
       "sourceName": "File:Ocellated turkey (Meleagris ocellata) male head Peten.jpg"
     },
     {
-      "sourceId": "commons-191684925",
-      "sourceName": "File:Ohrenlerche (Eremophila alpestris flava) am Belchengipfel 02.jpg"
+      "sourceId": "commons-147433628",
+      "sourceName": "File:Palm warbler (41597).jpg"
     },
     {
       "sourceId": "commons-173464941",
       "sourceName": "File:Pied Bushchat in Bhigwan August 2025 by Tisha Mukherjee 01.jpg"
     },
     {
-      "sourceId": "commons-175830993",
-      "sourceName": "File:Pine warbler (81059).jpg"
+      "sourceId": "commons-148586450",
+      "sourceName": "File:Pinson d'Afrique Jbel Serj.jpg"
     },
     {
       "sourceId": "commons-173465535",
       "sourceName": "File:Plain Prinia in Bhigwan August 2025 by Tisha Mukherjee 02.jpg"
     },
     {
+      "sourceId": "commons-148485388",
+      "sourceName": "File:Purple martin in flight (30977).jpg"
+    },
+    {
       "sourceId": "commons-173466304",
       "sourceName": "File:Purple Sunbird in Bhigwan August 2025 by Tisha Mukherjee 01.jpg"
+    },
+    {
+      "sourceId": "commons-145267746",
+      "sourceName": "File:Rainbow bee-eater (Merops ornatus) Fogg Dam.jpg"
+    },
+    {
+      "sourceId": "commons-145307363",
+      "sourceName": "File:Rainbow lorikeet (Trichoglossus moluccanus moluccanus) Sydney.jpg"
     },
     {
       "sourceId": "commons-68066624",
       "sourceName": "File:Reclining man looming over New York City subway station LCCN2017645506.jpg"
     },
     {
-      "sourceId": "commons-175093298",
-      "sourceName": "File:Red Avadavat in Baruipur September 2025 by Tisha Mukherjee 06.jpg"
+      "sourceId": "commons-140476342",
+      "sourceName": "File:Redshank on a pole.jpg"
     },
     {
       "sourceId": "commons-173362838",
@@ -845,6 +1041,14 @@
     {
       "sourceId": "commons-166944605",
       "sourceName": "File:Rusty-flanked Treecreeper in Senchal Wildlife Sanctuary May 2025 by Tisha Mukherjee 10.jpg"
+    },
+    {
+      "sourceId": "commons-155171417",
+      "sourceName": "File:Samoan myzomela (Myzomela nigriventris) male Upolu.jpg"
+    },
+    {
+      "sourceId": "commons-151116614",
+      "sourceName": "File:Secretario (Sagittarius serpentarius), parque nacional de Amboseli, Kenia, 2024-05-23, DD 13.jpg"
     },
     {
       "sourceId": "commons-184149392",
@@ -867,16 +1071,24 @@
       "sourceName": "File:Small Minivet in Saswad August 2025 by Tisha Mukherjee 01.jpg"
     },
     {
-      "sourceId": "commons-179366483",
-      "sourceName": "File:Sparrowhawk - Accipiter nisus 2.jpg"
+      "sourceId": "commons-148766430",
+      "sourceName": "File:Spectacled weaver (Ploceus ocularis ocularis) male Mbombela.jpg"
     },
     {
       "sourceId": "commons-174742318",
       "sourceName": "File:Spot-breasted Fantail in Saswad August 2025 by Tisha Mukherjee 02.jpg"
     },
     {
+      "sourceId": "commons-159983563",
+      "sourceName": "File:Steinwälzer (Arenaria interpres) im Schlichtkleid am Strand von Oostkapelle 01.jpg"
+    },
+    {
       "sourceId": "commons-174742516",
       "sourceName": "File:Striolated Bunting in Saswad August 2025 by Tisha Mukherjee 03.jpg"
+    },
+    {
+      "sourceId": "commons-167463878",
+      "sourceName": "File:Sword-billed hummingbird in Ecuador - (54572220117).jpg"
     },
     {
       "sourceId": "commons-166643965",
@@ -885,6 +1097,14 @@
     {
       "sourceId": "commons-100803904",
       "sourceName": "File:The dunnock (Prunella modularis).jpg"
+    },
+    {
+      "sourceId": "commons-145171596",
+      "sourceName": "File:The great egret (Ardea alba).jpg"
+    },
+    {
+      "sourceId": "commons-156694264",
+      "sourceName": "File:Tropical kingbird in the rain (60130).jpg"
     },
     {
       "sourceId": "commons-174743713",
@@ -897,6 +1117,18 @@
     {
       "sourceId": "commons-173974069",
       "sourceName": "File:Vigors's Sunbird in Mahabaleshwar August 2025 by Tisha Mukherjee 03.jpg"
+    },
+    {
+      "sourceId": "commons-155141968",
+      "sourceName": "File:Western wattled-honeyeater (Foulehaio procerior) on octopus tree (Heptapleurum actinophyllum) Colo-I-Suva.jpg"
+    },
+    {
+      "sourceId": "commons-148646621",
+      "sourceName": "File:White ibis (10268) cropped.jpg"
+    },
+    {
+      "sourceId": "commons-167738227",
+      "sourceName": "File:White rumped vulture flexing its wings.jpg"
     },
     {
       "sourceId": "commons-137924596",
@@ -929,7 +1161,11 @@
     {
       "sourceId": "commons-170056772",
       "sourceName": "File:Кудрявый пеликан. Озеро Караколь, Мангистау.jpg"
+    },
+    {
+      "sourceId": "commons-161850463",
+      "sourceName": "File:সাহেব বুলবুল, নওগাঁ.jpg"
     }
   ],
-  "updatedAt": "2026-12-12T17:14:38.597522+00:00"
+  "updatedAt": "2026-12-12T17:58:56.891666+00:00"
 }
